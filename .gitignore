@@ -1,0 +1,7 @@
+/target
+# reproducible from seeds: `make sim`, `make report`, `make web`
+/data
+/web/pkg
+/analysis/*.html
+/analysis/*_files
+/web/reports

@@ -1,0 +1,266 @@
+# Explanations in the web app's right-hand panel, at three depths.
+#   everyday   – no charts, one number, what it means in real life
+#   understand – the distribution chart and how to read it
+#   maths      – formulas, live estimates, link to the derivation
+# `ba` / `er`: text for the Barabási–Albert or the random network.
+# `{name}`: a live number from `facts` in src/explain.rs (a test checks that each one exists).
+# A line ending in a backslash continues the paragraph; an empty line starts a new one.
+
+[degree.everyday]
+question = "Wer hat die meisten Kontakte?"
+headline = "Die obersten 5 % der Knoten halten {top5} % aller Verbindungen."
+bar = "top5"
+ba = """
+Wer früh da ist und schon viele Kontakte hat, bekommt die meisten neuen dazu: \
+Wer hat, dem wird gegeben. So entstehen Stars bei Followern, Zitationen und Links im Web.
+
+In diesem Modell hat das nichts mit Qualität zu tun, nur mit Zeitpunkt und Zufall. \
+Ein kleiner Vorsprung wächst von selbst."""
+er = """
+Hier werden die Verbindungen blind verteilt. Fast alle haben ungefähr gleich viele, Stars gibt es nicht.
+
+So sähe die Welt aus, wenn niemand bevorzugt würde, der schon bekannt ist. \
+Dass echte Netze anders aussehen, zeigt: Aufmerksamkeit folgt Aufmerksamkeit."""
+
+[degree.understand]
+label = "Grad"
+summary = "{n} Knoten · größter Hub: {kmax} Verbindungen · Mittel {mean}"
+measures = "Zahl der Verbindungen eines Knotens."
+reading = "Anteil der Knoten mit mindestens k Verbindungen, log-log."
+ba = """
+Fast eine Gerade: ein Potenzgesetz – wenige Hubs, sehr viele Kleine. \
+Orange: BA-Theorie m(m+1)/(k(k+1))."""
+er = """
+Bricht steil ab: Fast alle liegen nahe am Mittel, Hubs gibt es nicht. \
+Orange: Poisson-Verteilung."""
+
+[degree.maths]
+link = "reports/network_metrics.html#grad"
+ba = """
+Wachstum + bevorzugtes Anhängen: Π(k_i) = k_i / Σ_j k_j
+Kontinuum: dk_i/dt = k_i / 2t, also k_i(t) = m·(t / t_i)^½
+Exakt: P(K ≥ k) = m(m+1) / (k(k+1)),  p(k) = 2m(m+1) / (k(k+1)(k+2)) ~ k^−3
+
+Live: geschätztes γ = {gamma} (diskreter MLE, k ≥ {kmin}); k_max = {kmax}, erwartet ≈ m·√N = {kmax_pred}
+
+Bei wenigen hundert Knoten streut die Schätzung stark. Belastbar ist der Fit im Report (N = 100 000)."""
+er = """
+G(N, M): M Kanten auf zufällige der N(N−1)/2 Paare.
+Grad binomial ≈ Poisson: p(k) = e^−λ · λ^k / k!,  λ = <k> = 2M/N
+Poisson heißt: Varianz = Mittel. Live: <k> = {mean}, Varianz = {var}
+
+Der größte Grad wächst nur langsam mit N, etwa wie ln N / ln ln N: Hubs bleiben aus.
+Riesenkomponente ab <k> > 1, ganz zusammenhängend ab <k> > ln N = {lnn}."""
+
+[distance.everyday]
+question = "Wie weit ist jeder von jedem entfernt?"
+headline = "Zwischen zwei beliebigen Knoten liegen im Mittel {avg} Schritte."
+ba = """
+Jeder hat nur wenige direkte Kontakte, und trotzdem erreicht jeder jeden über eine Handvoll Ecken: \
+die „sechs Handschläge“.
+
+Hubs wirken wie Drehkreuz-Flughäfen: Fast jede Reise führt über sie. \
+Der kürzeste Weg zu einem Fremden läuft meist über eine gut vernetzte Person."""
+er = """
+Auch zufällige Verbindungen machen die Welt klein, nur braucht es mehr Umwege, weil Drehkreuze fehlen.
+
+Solange es zu wenige Verbindungen gibt, zerfällt das Netz in Inseln: \
+Gerade erreichen sich {connected} % aller Paare überhaupt."""
+
+[distance.understand]
+label = "Kürzeste Wege"
+summary = "Mittlere Distanz {avg} · Durchmesser {diam} · verbunden: {connected} % der Paare"
+measures = "Kleinste Zahl an Schritten zwischen zwei Knoten."
+reading = "Anteil der verbundenen Knotenpaare je Distanz."
+ba = "Wenige Schritte trotz vieler Knoten: eine kleine Welt. Hubs kürzen die Wege ab."
+er = """
+Auch eine kleine Welt, aber ohne Hubs sind die Wege länger. \
+Solange das Netz zerfallen ist, zählen nur erreichbare Paare."""
+
+[distance.maths]
+link = "reports/network_metrics.html#wege"
+ba = """
+Ultrakleine Welt: <d> ~ ln N / ln ln N für γ = 3 (Cohen & Havlin 2003);
+im Zufallsnetz dagegen <d> ~ ln N / ln <k>.
+
+Live: <d> = {avg}, Durchmesser {diam}; ln N / ln ln N = {pred_ba}
+
+Die Formel beschreibt, wie <d> mit N wächst, nicht den genauen Wert."""
+er = """
+Kleine Welt: <d> ≈ ln N / ln <k>. Jeder Schritt vervielfacht die Erreichbaren um etwa <k>.
+
+Live: <d> = {avg}, ln N / ln <k> = {pred_er}, Durchmesser {diam}
+
+Phasenübergang: Riesenkomponente ab <k> = 1, ganz zusammenhängend ab <k> ≈ ln N = {lnn}.
+Verbunden sind {connected} % der Paare."""
+
+[clustering.everyday]
+question = "Kennen sich meine Kontakte untereinander?"
+headline = "Von den Kontakten eines Knotens kennen sich im Mittel {c_pct} % untereinander."
+ba = """
+In echten Freundeskreisen kennen sich viele Freunde gegenseitig, oft jedes zehnte Paar und mehr. \
+Hier fast nie: Das Modell erklärt Stars, aber keine Cliquen.
+
+Ein Modell nur aus „Wer hat, dem wird gegeben“ übersieht also, \
+wie Gruppen zusammenhalten und Neuigkeiten unter sich behalten."""
+er = """
+Bei rein zufälligen Kontakten kennen sich deine Bekannten so gut wie nie.
+
+Dass es in echten Freundeskreisen anders ist, zeigt: \
+Wir lernen Leute über Leute kennen, nicht per Zufall."""
+
+[clustering.understand]
+label = "Clustering"
+summary = "Mittleres Clustering {c}"
+measures = "Wie viele meiner Kontakte kennen sich untereinander (0 bis 1)."
+reading = "Mittleres Clustering je Grad, x logarithmisch."
+ba = "Klein und mit wachsendem Netz sinkend: Ihm fehlen die Dreiecke echter sozialer Netze."
+er = "Fast null: Dreiecke entstehen nur zufällig."
+
+[clustering.maths]
+link = "reports/network_metrics.html#clustering"
+ba = """
+Lokal: C_i = 2·L_i / (k_i(k_i − 1)), L_i = Kanten zwischen den Nachbarn von i
+
+BA: <C> ~ (ln N)² / N. Sinkt mit N, nur langsamer als im Zufallsnetz.
+
+Live: <C> = {c}; (ln N)²/N = {pred_ba} (nur die Größenordnung, der Vorfaktor fehlt)"""
+er = """
+Lokal: C_i = 2·L_i / (k_i(k_i − 1)), L_i = Kanten zwischen den Nachbarn von i
+
+Zufallsnetz: Jedes Paar ist mit p verbunden, also auch zwei Nachbarn.
+Daher C = p ≈ <k> / N, unabhängig vom Grad.
+
+Live: <C> = {c}; <k>/N = {pred_er}"""
+
+[betweenness.everyday]
+question = "Wer vermittelt zwischen den anderen?"
+headline = "Durch den wichtigsten Vermittler laufen {top} % aller kürzesten Wege."
+bar = "top"
+ba = """
+Wenige Knoten tragen fast den ganzen Verkehr, wie Drehkreuz-Flughäfen, \
+große Internet-Knoten oder ein Großhändler in der Lieferkette.
+
+Fällt irgendein zufälliger Knoten aus, merkt man kaum etwas. Fällt gezielt ein Vermittler aus, \
+werden viele Wege länger oder reißen ab: robust gegen Zufall, verwundbar gegen Angriff."""
+er = """
+Die Last verteilt sich auf viele Schultern, kein einzelner Knoten ist unersetzlich. \
+Dafür fehlen die Abkürzungen: Die Wege sind länger.
+
+Ein gezielter Angriff trifft dieses Netz kaum härter als ein zufälliger Ausfall."""
+
+[betweenness.understand]
+label = "Betweenness (Vermittler)"
+summary = "Größter Vermittler liegt auf {top} % aller kürzesten Wege"
+measures = "Anteil aller kürzesten Wege, die durch einen Knoten laufen: Wer vermittelt?"
+reading = "Anteil der Knoten mit mindestens diesem Wert, log-log."
+ba = "Die Vermittlung ballt sich bei wenigen Hubs – sie trifft ein gezielter Angriff."
+er = "Die Vermittlung verteilt sich breit, kein Knoten ist unersetzlich."
+
+[betweenness.maths]
+link = "reports/network_metrics.html#betweenness"
+ba = """
+b_i = Σ über Paare s<t ohne i: σ_st(i) / σ_st, normiert durch (N−1)(N−2)/2
+σ_st = Zahl kürzester Wege von s nach t, σ_st(i) = davon durch i
+Berechnung: Brandes-Algorithmus, O(N·E)
+
+In zusammenhängenden Netzen gilt Σ_i b_i (unnormiert) = Σ_Paare (d_st − 1):
+Jeder Weg braucht d − 1 Vermittler.
+
+BA: Die Verteilung hat einen schweren Rand (Goh et al. 2001). Hubs sammeln den Großteil.
+Live: max b = {top} %, Mittel {mean} %"""
+er = """
+b_i = Σ über Paare s<t ohne i: σ_st(i) / σ_st, normiert durch (N−1)(N−2)/2
+σ_st = Zahl kürzester Wege von s nach t, σ_st(i) = davon durch i
+
+In zusammenhängenden Netzen gilt Σ_i b_i (unnormiert) = Σ_Paare (d_st − 1):
+Jeder Weg braucht d − 1 Vermittler.
+
+Zufallsnetz: Die Verteilung ist schmal, der größte Wert liegt nicht weit über dem Mittel.
+Live: max b = {top} %, Mittel {mean} %"""
+
+[core.everyday]
+question = "Gibt es einen harten Kern?"
+headline = "{core_share} % der Knoten gehören zum innersten Kern (Stufe {kcore})."
+bar = "core_share"
+ba = """
+Hier gibt es keinen inneren Zirkel, der sich gegenseitig stützt: \
+Jeder hängt mit genau {m} Verbindungen am Netz, die Stars eingeschlossen.
+
+Stars sind hier Sterne mit vielen Fans, kein Klub von Stars, die sich untereinander kennen."""
+er = """
+Schält man nach und nach die schwach Verbundenen ab, bleibt ein harter Kern, \
+in dem jeder mehrere Kontakte im Kern hat.
+
+So ein Kern hält ein Netz zusammen, wenn außen etwas wegbricht. \
+Ein Verein überlebt, solange seine Stammmitglieder bleiben, auch wenn die Gelegenheitsgäste gehen."""
+
+[core.understand]
+label = "k-Kern"
+summary = "Höchste Kernzahl {kcore}"
+measures = "Größtes k, für das der Knoten in einem Teilnetz liegt, in dem jeder ≥ k Nachbarn darin hat."
+reading = "Anteil der Knoten je Kernzahl."
+ba = """
+Alle haben genau m: Jeder Neue bringt m Kanten mit, dichtere Kerne entstehen nicht. \
+Hubs sind Sterne, keine Klubs."""
+er = "Die Kernzahlen streuen: ein dichterer Kern, dazu ein Rand aus schwach verbundenen Knoten."
+
+[core.maths]
+link = "reports/network_metrics.html#kern"
+ba = """
+k-Kern: größtes Teilnetz, in dem jeder Knoten ≥ k Nachbarn im Teilnetz hat.
+Kernzahl eines Knotens: das größte solche k. Berechnung: wiederholt den kleinsten Grad abschälen.
+
+BA: Beim Eintreffen hat jeder Knoten genau m Kanten zu Älteren.
+Schält man in umgekehrter Ankunftsreihenfolge, hat jeder ≥ m, aber der Neueste nur m.
+Also ist die Kernzahl für alle genau m (hier m = {m}). Live: höchste Kernzahl {kcore}"""
+er = """
+k-Kern: größtes Teilnetz, in dem jeder Knoten ≥ k Nachbarn im Teilnetz hat.
+Kernzahl eines Knotens: das größte solche k. Berechnung: wiederholt den kleinsten Grad abschälen.
+
+Zufallsnetz: Für k ≥ 3 taucht der k-Kern schlagartig auf, sobald <k> eine Schwelle
+überschreitet, und umfasst dann gleich einen festen Anteil des Netzes (Pittel, Spencer & Wormald 1996).
+
+Live: höchste Kernzahl {kcore}, {core_share} % im innersten Kern"""
+
+[neighbour.everyday]
+question = "Haben meine Freunde mehr Freunde als ich?"
+headline = "Ein zufällig gewählter Kontakt hat im Mittel {friend} Kontakte, der Durchschnitt liegt bei {mean}."
+ba = """
+Das Freundschaftsparadox: Deine Freunde haben im Schnitt mehr Freunde als du. \
+Nicht weil du unbeliebt bist, sondern weil Vielvernetzte in vielen Freundeslisten auftauchen. \
+Im BA-Netz ist der Effekt stark, weil fast jeder an einem Hub hängt.
+
+Praktisch: Wer eine Grippewelle früh bemerken oder knappe Impfdosen gut verteilen will, \
+fragt Zufällige nach einem ihrer Kontakte. Der ist im Mittel besser vernetzt."""
+er = """
+Auch hier haben deine Kontakte etwas mehr Kontakte als du, aber kaum: \
+Ohne Hubs ist der Abstand klein.
+
+Wer mit wem verbunden ist, hängt nicht davon ab, wie beliebt jemand schon ist."""
+
+[neighbour.understand]
+label = "Nachbargrad"
+summary = "Freundschaftsparadox: Am Ende einer zufälligen Kante sitzt im Mittel Grad {friend}, der Durchschnitt ist {mean}"
+measures = "Mittlerer Grad meiner Nachbarn, gegen meinen eigenen Grad."
+reading = "Fällt die Kurve, hängen Kleine an Großen (disassortativ)."
+ba = "Sie fällt: Wer wenig Kontakte hat, ist oft mit einem Hub verbunden."
+er = "Sie ist flach: Der Grad der Nachbarn hängt nicht vom eigenen ab."
+
+[neighbour.maths]
+link = "reports/network_metrics.html#nachbargrad"
+ba = """
+k_nn(k) = mittlerer Grad der Nachbarn von Knoten mit Grad k
+Am Ende einer zufälligen Kante: <k²>/<k> = <k> + σ²/<k> ≥ <k> (Freundschaftsparadox)
+Live: <k²>/<k> = {friend}, <k> = {mean}. Die breite Gradverteilung (großes σ²) macht den Abstand groß.
+
+Assortativität r = Pearson-Korrelation der Grade an beiden Kantenenden (Newman 2002).
+Live: r = {r}. Im BA-Modell geht r für großes N gegen 0;
+in endlichen Netzen ist es leicht negativ: Hubs finden nicht genug andere Hubs."""
+er = """
+k_nn(k) = mittlerer Grad der Nachbarn von Knoten mit Grad k
+Am Ende einer zufälligen Kante: <k²>/<k> = <k> + σ²/<k> ≥ <k> (Freundschaftsparadox)
+Poisson: σ² = <k>, also <k²>/<k> = <k> + 1. Live: {friend} bei <k> = {mean}
+
+Assortativität r = Pearson-Korrelation der Grade an beiden Kantenenden (Newman 2002).
+Live: r = {r}. Kanten wählen ihre Enden unabhängig vom Grad, also r ≈ 0 und k_nn(k) flach."""

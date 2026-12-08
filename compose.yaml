@@ -1,0 +1,34 @@
+services:
+  # Web app: serves web/ (index.html + wasm from `make web`). Local: http://127.0.0.1:8788
+  web:
+    image: nginx:1.29-alpine
+    mem_limit: 128m
+    ports: ["127.0.0.1:8788:80"]
+    volumes: ["./web:/usr/share/nginx/html:ro"] # rebuild with `make web`, then reload the page
+
+  # Free Cloudflare quick tunnel for the phone. Address: `make url`. Changes on every restart.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    mem_limit: 128m
+    command: tunnel --no-autoupdate --url http://web:80
+    depends_on: [web]
+
+  # Rust toolchain; the host has none. `make test`, `make sim`, `make web`
+  rust:
+    build: .
+    profiles: [dev]
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - .:/app
+      - cargo:/cargo
+      - target:/target
+
+volumes:
+  cargo:
+  target:
+
+# Fixed range: Docker's default address pools are used up on the mini-PC.
+networks:
+  default:
+    ipam:
+      config: [{ subnet: 10.89.48.0/24 }]

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BA-Netzwerk</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+    canvas { display: block; outline: none; }
+    #rotate { display: none; position: fixed; left: 0; right: 0; bottom: 0; padding: 8px; text-align: center;
+      font: 14px system-ui, sans-serif; color: #555; background: #ffffffe0; }
+    @media (orientation: portrait) and (max-width: 700px) { #rotate { display: block; } }
+    #loading { position: fixed; inset: 0; display: grid; place-items: center; font: 16px system-ui, sans-serif; color: #555; }
+  </style>
+</head>
+<body>
+  <div id="loading">Simulation lädt …</div>
+  <div id="rotate">Tipp: Handy quer halten – das Netz bekommt mehr Platz.</div>
+  <script type="module">
+    import init from "./pkg/viz.js";
+    init().catch((e) => {
+      // Bevy/winit exits via an exception on wasm; only real failures reach the page
+      if (!String(e).includes("Using exceptions for control flow")) {
+        document.getElementById("loading").textContent = "Fehler: " + e;
+        throw e;
+      }
+    });
+    new MutationObserver(() => document.querySelector("canvas") && document.getElementById("loading")?.remove())
+      .observe(document.body, { childList: true });
+  </script>
+</body>
+</html>
