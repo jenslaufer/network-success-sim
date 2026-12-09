@@ -1,0 +1,207 @@
+---
+title: "Fitness: Können Spätstarter die Hubs überholen?"
+subtitle: "Schritt 2 – Bianconi–Barabási-Modell"
+date: today
+lang: de
+format:
+  html:
+    embed-resources: true
+    toc: true
+    fig-width: 4.6
+    fig-height: 3.6
+    fig-dpi: 200
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(poweRlaw)
+
+blue <- "#257de0"    # fitness model
+orange <- "#f47230"  # theory
+grey <- "#8a8a8a"    # BA for comparison
+theme_set(theme_minimal(base_size = 13) +
+  theme(panel.grid.minor = element_blank(), legend.position = "top"))
+
+read_runs <- function(dir) {
+  list.files(here::here(dir), "^nodes_seed\\d+\\.csv$", full.names = TRUE) |>
+    set_names(\(f) str_extract(f, "\\d+(?=\\.csv)")) |>
+    map(read_csv, show_col_types = FALSE) |>
+    list_rbind(names_to = "seed")
+}
+fit_nodes <- read_runs("data/fitness")
+ba_nodes <- read_runs("data/ba")
+m <- 3
+n <- n_distinct(fit_nodes$id)
+
+# C solves  ∫ η / (C − η) dη = 1  for η ~ U[0, 1),  i.e.  C·ln(C / (C − 1)) = 2
+C <- uniroot(\(c) c * log(c / (c - 1)) - 2, c(1.0001, 3))$root
+fmt <- \(x, d = 2) format(round(x, d), decimal.mark = ",", nsmall = d)
+```
+
+**Frage.** Im BA-Modell gewinnt, wer früh kommt (Schritt 1). Gibt es einen zweiten Weg zum
+Hub? Bianconi & Barabási (2001) geben jedem Knoten eine Fitness η, ein Maß für seine
+Anziehungskraft, etwa die Qualität eines Papers oder eines Produkts.
+
+**Modell.** Wie BA, aber ein Neuer wählt Knoten $i$ mit Wahrscheinlichkeit
+$\Pi_i \propto \eta_i k_i$, mit $\eta \sim U[0, 1)$. $N = `r format(n, big.mark = ".", decimal.mark = ",")`$, $m = `r m`$,
+`r n_distinct(fit_nodes$seed)` Seeds. Zum Vergleich: die BA-Läufe aus Schritt 1, gleiche Größe.
+
+**Theorie.** Jeder Knoten wächst mit eigenem Exponenten:
+$k_i(t) = m\,(t / t_i)^{\beta(\eta_i)}$ mit $\beta(\eta) = \eta / C$. Für gleichverteilte Fitness
+ist $C$ die Lösung von $C \ln\frac{C}{C-1} = 2$, also $C = `r fmt(C, 3)`$. Die Gradverteilung
+folgt $p(k) \sim k^{-(1+C)} / \ln k$, also $\gamma \approx `r fmt(1 + C, 3)`$ plus eine
+logarithmische Korrektur.
+
+## Wachstum je Fitness
+
+Aus Endgrad und Ankunftszeit lässt sich β schätzen: $\ln(k_i / m) = \beta \ln(N / t_i)$.
+Die Steigung je Fitness-Klasse sollte auf der Geraden $\eta / C$ liegen.
+
+```{r}
+#| label: fig-beta
+#| fig-cap: "Wachstumsexponent β je Fitness-Klasse (Breite 0,05; Regression durch den Ursprung, alle Seeds). Orange: Theorie η/C."
+beta <- fit_nodes |>
+  filter(birth > 0) |>
+  mutate(eta = floor(fitness * 20) / 20 + 0.025,
+         x = log(n / birth), y = log(degree / m)) |>
+  summarise(beta = sum(x * y) / sum(x^2), nodes = n(), .by = eta)
+
+ggplot(beta, aes(eta, beta)) +
+  geom_abline(aes(intercept = 0, slope = 1 / C, colour = "Theorie  η / C"), linewidth = 0.8) +
+  geom_point(aes(colour = "Simulation"), size = 2) +
+  scale_colour_manual(NULL, values = c(blue, orange) |> set_names("Simulation", "Theorie  η / C")) +
+  labs(x = "Fitness η", y = "Wachstumsexponent β")
+```
+
+Die Messung folgt der Geraden, liegt aber bei hoher Fitness leicht darunter. Die Formel gilt
+für lange Zeiten; ob die Lücke mit wachsendem $N$ schrumpft, ist hier nicht geprüft.
+
+## Wer wird Hub?
+
+```{r}
+#| label: fig-hubs
+#| fig-cap: "Die 20 größten Hubs je Seed: Ankunftszeit gegen Endgrad, Farbe = Fitness. Grau: die 20 größten im BA-Modell."
+top <- \(d) d |> slice_max(degree, n = 20, by = seed)
+ggplot() +
+  geom_point(data = top(ba_nodes), aes(birth + 1, degree), colour = grey, size = 1.6, alpha = 0.6) +
+  geom_point(data = top(fit_nodes), aes(birth + 1, degree, colour = fitness), size = 2) +
+  scale_colour_gradient("Fitness η", low = "#84b9f3", high = "#0e3d7e", limits = c(0, 1)) +
+  scale_x_log10(labels = scales::label_number(big.mark = ".")) +
+  scale_y_log10(labels = scales::label_number(big.mark = ".")) +
+  labs(x = "Ankunftsschritt tᵢ + 1", y = "Endgrad k") +
+  theme(legend.position = "right")
+```
+
+```{r}
+#| label: tbl-hubs
+#| tbl-cap: "Größter Hub je Modell (Mittel über Seeds)"
+hub <- \(d) d |>
+  mutate(age_rank = rank(birth, ties.method = "first"), .by = seed) |>
+  slice_max(degree, n = 1, by = seed, with_ties = FALSE) |>
+  summarise(k_max = mean(degree), share = mean(degree / (2 * (m * (m + 1) / 2 + (n - m - 1) * m))),
+            age_rank = mean(age_rank), fitness = mean(fitness))
+bind_rows(BA = hub(ba_nodes), Fitness = hub(fit_nodes), .id = "Modell") |>
+  mutate(k_max = round(k_max), share = scales::percent(share, 0.1, decimal.mark = ","),
+         age_rank = fmt(age_rank, 1), fitness = fmt(fitness)) |>
+  knitr::kable(col.names = c("Modell", "k_max", "Anteil aller Kantenenden", "Ankunftsrang", "Fitness"))
+```
+
+```{r}
+#| label: overtake
+# P(the younger of two random nodes has more edges), pairs with different birth and degree
+overtake <- \(d) d |>
+  split(~seed) |>
+  map_dbl(\(x) {
+    set.seed(1)
+    i <- sample(nrow(x), 2e5, TRUE); j <- sample(nrow(x), 2e5, TRUE)
+    a <- x[i, ]; b <- x[j, ]
+    keep <- a$birth != b$birth & a$degree != b$degree
+    young_wins <- if_else(a$birth > b$birth, a$degree > b$degree, b$degree > a$degree)
+    mean(young_wins[keep])
+  }) |>
+  mean()
+latest <- \(d) top(d) |> summarise(t = max(birth), .by = seed) |> pull(t) |> mean()
+ov_ba <- overtake(ba_nodes); ov_fit <- overtake(fit_nodes)
+```
+
+**Überholquote.** Zieht man zwei zufällige Knoten, wie oft hat der jüngere mehr Kanten?
+BA: **`r scales::percent(ov_ba, 1)`**, Fitness: **`r scales::percent(ov_fit, 1)`**.
+Im Fitness-Modell überholt der Jüngere häufiger. Auch im BA-Modell kommt es vor: Wer zufällig
+früh ein paar Kanten mehr bekommt, zieht durch Preferential Attachment davon.
+
+**Die Spitze.** Der späteste Ankömmling unter den 20 größten Hubs kam im Mittel bei Schritt
+`r round(latest(ba_nodes))` (BA) bzw. `r round(latest(fit_nodes))` (Fitness). Fitness öffnet das
+Zeitfenster, aber bei $N = `r format(n, big.mark = ".", decimal.mark = ",")`$ stammen die
+größten Hubs weiter aus der Frühphase: fit *und* früh.
+
+**Warum so langsam?** Aus $k_i = m (t/t_i)^{\eta_i/C}$ folgt: Ein Spätstarter $j$ überholt einen
+früheren Knoten $i$ mit kleinerer Fitness zur Zeit
+$t^* = \left(t_j^{\eta_j} / t_i^{\eta_i}\right)^{1/(\eta_j - \eta_i)}$. Er überholt sicher,
+aber der Abstand der Exponenten ist klein, und die Zeit wächst exponentiell mit ihm.
+
+```{r}
+#| label: tbl-overtake
+#| tbl-cap: "Wann überholt ein Spätstarter (η = 1, Ankunft bei Schritt 1.000) einen frühen Knoten (Ankunft bei Schritt 10)? Theorie."
+tibble(eta_i = c(0.5, 0.8, 0.9, 0.95)) |>
+  mutate(log_t = (1 * log10(1000) - eta_i * log10(10)) / (1 - eta_i)) |>
+  transmute(`Fitness des frühen Knotens` = fmt(eta_i),
+            `Überholt bei Netzgröße` = if_else(log_t < 7, format(round(10^log_t), big.mark = ".", decimal.mark = ",", scientific = FALSE),
+                                               paste0("10^", round(log_t)))) |>
+  knitr::kable()
+```
+
+## Gradverteilung
+
+```{r}
+#| label: fig-ccdf
+#| fig-cap: "Komplementäre kumulative Gradverteilung, alle Seeds gepoolt."
+ccdf <- \(d) d |> count(degree) |> arrange(desc(degree)) |> mutate(p = cumsum(n) / sum(n))
+bind_rows(BA = ccdf(ba_nodes), Fitness = ccdf(fit_nodes), .id = "Modell") |>
+  ggplot(aes(degree, p, colour = Modell)) +
+  geom_point(size = 1, alpha = 0.7) +
+  scale_x_log10(labels = scales::label_number(big.mark = ".")) +
+  scale_y_log10(labels = scales::label_log()) +
+  scale_colour_manual(NULL, values = c(BA = grey, Fitness = blue)) +
+  labs(x = "Grad k", y = "P(K ≥ k)")
+```
+
+```{r}
+#| label: tbl-fit
+#| tbl-cap: "Potenzgesetz-Fit je Seed (diskreter MLE, k_min nach KS-Distanz)"
+fits <- fit_nodes |>
+  split(~seed) |>
+  map(\(d) {
+    est <- estimate_xmin(displ$new(d$degree), xmins = m:60)
+    tibble(k_min = est$xmin, gamma = est$pars, k_max = max(d$degree))
+  }) |>
+  list_rbind(names_to = "seed")
+fits |> mutate(gamma = fmt(gamma, 3)) |> knitr::kable(col.names = c("Seed", "k_min", "γ", "k_max"))
+```
+
+γ über die Seeds: **`r fmt(mean(fits$gamma))` ± `r fmt(sd(fits$gamma))`**, Theorie ohne
+Korrektur `r fmt(1 + C, 3)`. Ein reines Potenzgesetz ist das wegen der $1/\ln k$-Korrektur
+nicht; der Fit misst nur eine mittlere Steigung.
+
+## Befund
+
+- **Fitness schlägt Alter im Wachstum:** Jeder Knoten wächst wie $t^{\eta/C}$; die Messung
+  folgt der Theorie $\beta = \eta / C$, bei hoher Fitness leicht darunter.
+- **Überholen wird häufiger:** In `r scales::percent(ov_fit, 1)` zufälliger Paare hat der jüngere
+  Knoten mehr Kanten, im BA-Modell in `r scales::percent(ov_ba, 1)`.
+- **Die Spitze bleibt früh:** Die größten Hubs sind fit *und* früh angekommen
+  (größter Hub: η ≈ `r fmt(hub(fit_nodes)$fitness)`, Ankunftsrang ≈ `r round(hub(fit_nodes)$age_rank)`).
+  Einen fitten, aber frühen Hub holt ein Spätstarter erst nach astronomisch langer Zeit ein.
+  Für echte Netze heißt das: Qualität entscheidet unter Gleichaltrigen, gegen einen
+  etablierten Star mit fast gleicher Qualität hilft sie kaum.
+- **Breitere Verteilung:** γ ≈ `r fmt(mean(fits$gamma))` statt ≈ 2,9 bei BA. Die fittesten
+  Knoten wachsen wie $t^{0,8}$ statt $t^{0,5}$; der größte Hub ist `r round(hub(fit_nodes)$k_max / hub(ba_nodes)$k_max, 1) |> fmt(1)`-mal so groß.
+- **Kein Winner-takes-all:** Der größte Hub hält rund `r scales::percent(hub(fit_nodes)$share, 0.1, decimal.mark = ",")`
+  aller Kantenenden. Laut Bianconi & Barabási braucht ein Sieger, der einen festen Anteil an sich
+  zieht („Bose-Einstein-Kondensation“), eine andere Fitness-Verteilung. Hier ist das nicht
+  geprüft und mit gleichverteilter Fitness nicht zu erwarten.
+
+*Reproduzieren:* `make sim`, dann `quarto render analysis/fitness.qmd`.
