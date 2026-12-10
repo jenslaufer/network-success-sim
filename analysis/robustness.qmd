@@ -51,7 +51,7 @@ nacheinander entfernt: beim **Ausfall** in zufälliger Reihenfolge, beim **Angri
 Anfangsgrad, die größten zuerst. Gemessen wird der Anteil $S$ der Knoten in der größten
 zusammenhängenden Komponente. Berechnung rückwärts mit Union-Find (Newman & Ziff 2000).
 
-## Zerfallskurven
+## Zerfallskurven {#zerfall}
 
 ```{r}
 #| label: fig-curves

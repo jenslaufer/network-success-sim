@@ -76,16 +76,17 @@ fn model_rule(model: Model) -> &'static str {
              bis es so viele Kanten gibt wie im BA-Netz."
         }
         Model::Fitness => {
-            "Jeder Neue verbindet sich bevorzugt mit gut Vernetzten, die zugleich fit sind."
+            "Jeder Neue verbindet sich bevorzugt mit gut Vernetzten, die zugleich fit sind. \
+             Farbe: Fitness (dunkel = fit), Größe: Kontakte."
         }
     }
 }
 
 fn pick(t: &PerModel, model: Model) -> &str {
     match model {
-        // the app does not offer the fitness model yet; content/explain.toml has no texts for it
-        Model::Ba | Model::Fitness => &t.ba,
+        Model::Ba => &t.ba,
         Model::Er => &t.er,
+        Model::Fitness => &t.fitness,
     }
 }
 
@@ -267,7 +268,7 @@ pub fn show_panel(
         let key = (s.graph.n_nodes(), s.graph.n_edges(), panel.metric as usize);
         if key != panel.key {
             panel.series = compute(panel.metric, &s.graph, s.params.model, s.params.m);
-            panel.facts = explain::facts(panel.metric.id(), &s.graph, s.params.m);
+            panel.facts = explain::facts(panel.metric.id(), &s);
             panel.key = key;
         }
         s.params.model
@@ -323,7 +324,11 @@ pub fn show_panel(
                         ui.label(f(pick(&t.maths.text, chosen)));
                         ui.add_space(4.0);
                         if ui.link("Herleitung und große Läufe im Report").clicked() {
-                            open_tab(&t.maths.link);
+                            let link = match (chosen, &t.maths.fitness_link) {
+                                (Model::Fitness, Some(l)) => l,
+                                _ => &t.maths.link,
+                            };
+                            open_tab(link);
                         }
                     }
                 }
@@ -336,7 +341,7 @@ fn model_switch(ui: &mut egui::Ui, model: Model) -> Model {
     let mut chosen = model;
     ui.horizontal(|ui| {
         ui.label("Modell:");
-        for m in [Model::Ba, Model::Er] {
+        for m in [Model::Ba, Model::Er, Model::Fitness] {
             ui.selectable_value(&mut chosen, m, model_label(m));
         }
     });

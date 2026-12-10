@@ -31,7 +31,7 @@ with Bevy visualization in the browser.
 | `src/export.rs` | node CSV (`id,birth,degree,fitness`), edge list (`from,to`) |
 | `src/layout.rs` | force-directed layout for the web app |
 | `src/metrics.rs` | degree CCDF, distances, clustering, betweenness, coreness, neighbour degree |
-| `src/bin/viz/` | web app: growing network, switch BA ↔ random network, live metric panel at three depths (`panel.rs`) |
+| `src/bin/viz/` | web app: growing network, switch BA ↔ random network ↔ fitness, live metric panel at three depths (`panel.rs`) |
 | `src/explain.rs`, `content/explain.toml` | panel texts per metric × depth (everyday / understand / maths) × model, with live numbers |
 | `tests/` | model and layout tests |
 | `analysis/ba_powerlaw.qmd` | step 1 report: power-law fit |
@@ -56,7 +56,7 @@ make down
 CLI: `docker compose run --rm rust cargo run --release -- --model ba|er|fitness --n 100000 --m 3 --seed 1 --out nodes.csv --edges edges.csv --attack attack.csv`
 (ER gets the same edge count as BA(n, m). `--attack` writes the giant component per removed node, for random and degree order.)
 
-The web app's right panel has two switches. **Model** picks Barabási–Albert or the random network; switching restarts growth.
+The web app's right panel has two switches. **Model** picks Barabási–Albert, the random network or the fitness model; switching restarts growth. In the fitness model, node shade shows fitness (dark = fit) and size shows degree.
 **Depth** sets how the chosen metric is explained:
 
 - *Alltag* (everyday): one live number, a plain question as the menu entry, and what it means in real life.
@@ -111,5 +111,5 @@ The more concentrated the hubs, the faster an attack breaks the network. Molloy�
 
 ## Roadmap
 
-- Fitness model in the web app (needs texts in `content/explain.toml`); attack mode for watching.
+- Attack mode for watching: remove nodes live, at random or hubs first.
 - Step 3: laws of success as scenarios with parameter sweeps (krABMaga `explore`).

@@ -56,7 +56,7 @@ ist $C$ die Lösung von $C \ln\frac{C}{C-1} = 2$, also $C = `r fmt(C, 3)`$. Die 
 folgt $p(k) \sim k^{-(1+C)} / \ln k$, also $\gamma \approx `r fmt(1 + C, 3)`$ plus eine
 logarithmische Korrektur.
 
-## Wachstum je Fitness
+## Wachstum je Fitness {#wachstum}
 
 Aus Endgrad und Ankunftszeit lässt sich β schätzen: $\ln(k_i / m) = \beta \ln(N / t_i)$.
 Die Steigung je Fitness-Klasse sollte auf der Geraden $\eta / C$ liegen.
@@ -141,7 +141,8 @@ größten Hubs weiter aus der Frühphase: fit *und* früh.
 **Warum so langsam?** Aus $k_i = m (t/t_i)^{\eta_i/C}$ folgt: Ein Spätstarter $j$ überholt einen
 früheren Knoten $i$ mit kleinerer Fitness zur Zeit
 $t^* = \left(t_j^{\eta_j} / t_i^{\eta_i}\right)^{1/(\eta_j - \eta_i)}$. Er überholt sicher,
-aber der Abstand der Exponenten ist klein, und die Zeit wächst exponentiell mit ihm.
+aber der Abstand der Exponenten ist klein. Er steht im Nenner des Exponenten: Je kleiner er ist,
+desto schneller explodiert $t^*$.
 
 ```{r}
 #| label: tbl-overtake
