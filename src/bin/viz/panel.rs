@@ -64,6 +64,7 @@ fn model_label(model: Model) -> &'static str {
     match model {
         Model::Ba => "Barabási–Albert",
         Model::Er => "Zufallsnetz",
+        Model::Fitness => "Fitness",
     }
 }
 
@@ -74,12 +75,16 @@ fn model_rule(model: Model) -> &'static str {
             "Alle Knoten sind von Anfang an da. Zufällige Paare werden verbunden, \
              bis es so viele Kanten gibt wie im BA-Netz."
         }
+        Model::Fitness => {
+            "Jeder Neue verbindet sich bevorzugt mit gut Vernetzten, die zugleich fit sind."
+        }
     }
 }
 
 fn pick(t: &PerModel, model: Model) -> &str {
     match model {
-        Model::Ba => &t.ba,
+        // the app does not offer the fitness model yet; content/explain.toml has no texts for it
+        Model::Ba | Model::Fitness => &t.ba,
         Model::Er => &t.er,
     }
 }
@@ -168,6 +173,8 @@ fn compute(metric: Metric, g: &Graph, model: Model, m: usize) -> Series {
                 Model::Er => (1..=k_max as usize + 2)
                     .map(|k| (k as f64, stats::poisson_ccdf(mean(&degrees), k)))
                     .collect(),
+                // no closed form worth drawing: γ ≈ 2.255 with a logarithmic correction
+                Model::Fitness => Vec::new(),
             };
             Series {
                 points: log10(metrics::ccdf(&degrees)),

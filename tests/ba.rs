@@ -111,9 +111,9 @@ fn nodes_csv_has_header_and_one_row_per_node() {
     write_nodes_csv(&s, &mut buf).unwrap();
     let text = String::from_utf8(buf).unwrap();
     let lines: Vec<&str> = text.lines().collect();
-    assert_eq!(lines[0], "id,birth,degree");
+    assert_eq!(lines[0], "id,birth,degree,fitness");
     assert_eq!(lines.len(), 51);
-    assert_eq!(lines[1], format!("0,0,{}", s.graph.degree(0)));
+    assert_eq!(lines[1], format!("0,0,{},1", s.graph.degree(0)));
 }
 
 #[test]

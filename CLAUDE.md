@@ -17,7 +17,8 @@ Barabási's network findings as agent-based simulation (krABMaga + Bevy). Overvi
 ## Quirks
 
 - Host has no free Docker address pools → fixed subnet 10.89.48.0/24 in `compose.yaml` (web-game uses .47). Do not prune others' networks.
-- The tunnel address changes on every restart; it is public to anyone who has it.
+- `compose.yaml` pins `name: network-success-sim`, so worktrees share network, cache volumes and image. Run `make up` only from `~/repos/network-success-sim`: the web service mounts the caller's `web/`.
+- The tunnel address changes on every restart, including the automatic one after a reboot (`restart: unless-stopped`); it is public to anyone who has it.
 - krABMaga always links plotters → fontconfig; the image installs `libfontconfig1-dev`.
 - krABMaga's `preferential_attachment_BA` is a static O(N²) generator. Growth lives in `src/net.rs` (`Arrival` agent, endpoint-list sampling); the same state also grows the ER null model, so the web app switches models by swapping the state.
 - `wasm-bindgen-cli` version in `Dockerfile` must equal `wasm-bindgen` in `Cargo.lock`.
