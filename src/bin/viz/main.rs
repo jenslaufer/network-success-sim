@@ -13,7 +13,7 @@ use krabmaga::visualization::{
     visualization_state::VisualizationState, wrappers::ActiveState,
 };
 use network_success_sim::layout::Layout;
-use network_success_sim::net::{NetParams, NetState};
+use network_success_sim::net::{Model, NetParams, NetState};
 
 const SIZE: f32 = 600.0;
 const PARAMS: NetParams = NetParams::ba(400, 2, 1);
@@ -43,7 +43,8 @@ impl VisualizationState<NetState> for VisState {
 #[derive(Resource, Deref, DerefMut)]
 struct NetLayout(Layout);
 
-/// Edges thin and grey; node size and shade grow with degree, so hubs stand out.
+/// Edges thin and grey; node size grows with degree, so hubs stand out.
+/// Shade: fitness in the fitness model, degree otherwise.
 fn draw_network(
     state: Res<ActiveState<NetState>>,
     mut layout: ResMut<NetLayout>,
@@ -62,10 +63,15 @@ fn draw_network(
         }
     }
     let k_max = g.degrees().into_iter().max().unwrap_or(1).max(2) as f32;
+    let by_fitness = s.params.model == Model::Fitness;
     for u in 0..g.n_nodes() as u32 {
         let k = g.degree(u) as f32;
-        let t = k.ln() / k_max.ln();
-        // sequential blue: #84b9f3 (small) -> #0e3d7e (hub)
+        let t = if by_fitness {
+            s.fitness[u as usize] as f32
+        } else {
+            k.ln() / k_max.ln()
+        };
+        // sequential blue: #84b9f3 (small / unfit) -> #0e3d7e (hub / fit)
         let light = Color::srgb_u8(0x84, 0xb9, 0xf3);
         let dark = Color::srgb_u8(0x0e, 0x3d, 0x7e);
         let color = light.mix(&dark, t.clamp(0.0, 1.0));
@@ -97,7 +103,7 @@ fn main() {
     let mut app = Visualization::default()
         .with_simulation_dimensions(SIZE, SIZE)
         .with_background_color(Color::WHITE)
-        .with_name("Netzwerk-Wachstum: BA vs. Zufallsnetz")
+        .with_name("Netzwerk-Wachstum: BA, Zufallsnetz, Fitness")
         .setup::<VisState, NetState>(VisState, NetState::new(PARAMS));
 
     // The primary window exists but its canvas is not created yet: let it fill the page.

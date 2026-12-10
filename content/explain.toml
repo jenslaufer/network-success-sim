@@ -2,7 +2,8 @@
 #   everyday   – no charts, one number, what it means in real life
 #   understand – the distribution chart and how to read it
 #   maths      – formulas, live estimates, link to the derivation
-# `ba` / `er`: text for the Barabási–Albert or the random network.
+# `ba` / `er` / `fitness`: text for the Barabási–Albert, the random or the fitness network.
+# `fitness_link` (maths): report section for the fitness network, if it differs from `link`.
 # `{name}`: a live number from `facts` in src/explain.rs (a test checks that each one exists).
 # A line ending in a backslash continues the paragraph; an empty line starts a new one.
 
@@ -21,6 +22,15 @@ Hier werden die Verbindungen blind verteilt. Fast alle haben ungefähr gleich vi
 
 So sähe die Welt aus, wenn niemand bevorzugt würde, der schon bekannt ist. \
 Dass echte Netze anders aussehen, zeigt: Aufmerksamkeit folgt Aufmerksamkeit."""
+fitness = """
+Hier zählt nicht nur, wer früh da ist, sondern auch, wie anziehend jemand ist: die Fitness. \
+Ein guter Song, ein starkes Paper, ein nützliches Produkt zieht mehr Verbindungen an. \
+Im Bild: je dunkler, desto fitter; je größer, desto mehr Kontakte.
+
+Der größte Hub hat Fitness {hub_eta} (Durchschnitt 0,50) und kam als {hub_rank}. an. \
+Von den zehn größten kamen {late} erst nach dem ersten Zehntel. \
+Qualität verstärkt den Vorsprung, ersetzt ihn aber nicht: Fitte Spätstarter wachsen schneller, \
+überholen die frühen Hubs aber erst nach sehr langer Zeit."""
 
 [degree.understand]
 label = "Grad"
@@ -33,8 +43,12 @@ Orange: BA-Theorie m(m+1)/(k(k+1))."""
 er = """
 Bricht steil ab: Fast alle liegen nahe am Mittel, Hubs gibt es nicht. \
 Orange: Poisson-Verteilung."""
+fitness = """
+Breiter als im BA-Netz: Der Rand reicht weiter, die größten Hubs sind größer. \
+Die zehn größten haben im Mittel Fitness {fit_top}. Keine orange Kurve: Für kleine Netze gibt es keine einfache Formel."""
 
 [degree.maths]
+fitness_link = "reports/fitness.html#wachstum"
 link = "reports/network_metrics.html#grad"
 ba = """
 Wachstum + bevorzugtes Anhängen: Π(k_i) = k_i / Σ_j k_j
@@ -51,6 +65,17 @@ Poisson heißt: Varianz = Mittel. Live: <k> = {mean}, Varianz = {var}
 
 Der größte Grad wächst nur langsam mit N, etwa wie ln N / ln ln N: Hubs bleiben aus.
 Riesenkomponente ab <k> > 1, ganz zusammenhängend ab <k> > ln N = {lnn}."""
+fitness = """
+Bevorzugtes Anhängen mit Fitness: Π_i = η_i·k_i / Σ_j η_j·k_j,  η ~ gleichverteilt auf [0, 1)
+Kontinuum: k_i(t) = m·(t / t_i)^β(η_i),  β(η) = η / C
+C löst C·ln(C / (C − 1)) = 2, also C ≈ 1,255. Fittere wachsen mit größerem Exponenten.
+Grad: p(k) ~ k^−(1+C) / ln k, also γ ≈ 2,255 mit log-Korrektur (Bianconi & Barabási 2001).
+
+Live: geschätztes γ = {gamma} (k ≥ {kmin}); größter Hub {kmax}, Fitness {hub_eta}, Ankunft Nr. {hub_rank}
+Im Report (N = 100 000): γ = 2,56 ± 0,06, β folgt η/C.
+
+Überholen: Ein Spätstarter j mit η_j > η_i überholt i zur Zeit t* = (t_j^η_j / t_i^η_i)^(1/(η_j − η_i)).
+Kleiner Fitness-Abstand im Nenner: t* wird astronomisch groß."""
 
 [distance.everyday]
 question = "Wie weit ist jeder von jedem entfernt?"
@@ -66,6 +91,9 @@ Auch zufällige Verbindungen machen die Welt klein, nur braucht es mehr Umwege, 
 
 Solange es zu wenige Verbindungen gibt, zerfällt das Netz in Inseln: \
 Gerade erreichen sich {connected} % aller Paare überhaupt."""
+fitness = """
+Noch kürzer als im BA-Netz: Die fitten Hubs werden größer und sind damit bessere Drehkreuze. \
+Fast jeder Weg läuft über einen von ihnen."""
 
 [distance.understand]
 label = "Kürzeste Wege"
@@ -76,6 +104,7 @@ ba = "Wenige Schritte trotz vieler Knoten: eine kleine Welt. Hubs kürzen die We
 er = """
 Auch eine kleine Welt, aber ohne Hubs sind die Wege länger. \
 Solange das Netz zerfallen ist, zählen nur erreichbare Paare."""
+fitness = "Noch weniger Schritte als im BA-Netz: Größere Hubs kürzen die Wege stärker ab."
 
 [distance.maths]
 link = "reports/network_metrics.html#wege"
@@ -93,6 +122,13 @@ Live: <d> = {avg}, ln N / ln <k> = {pred_er}, Durchmesser {diam}
 
 Phasenübergang: Riesenkomponente ab <k> = 1, ganz zusammenhängend ab <k> ≈ ln N = {lnn}.
 Verbunden sind {connected} % der Paare."""
+fitness = """
+Die Gradverteilung ist breiter als im BA-Netz (γ ≈ 2,26 statt 3).
+Für 2 < γ < 3 gilt <d> ~ ln ln N (Cohen & Havlin 2003): noch kleiner als die kleine Welt des BA-Netzes.
+
+Live: <d> = {avg}, Durchmesser {diam}
+
+Die Formel beschreibt, wie <d> mit N wächst, nicht den genauen Wert."""
 
 [clustering.everyday]
 question = "Kennen sich meine Kontakte untereinander?"
@@ -108,6 +144,12 @@ Bei rein zufälligen Kontakten kennen sich deine Bekannten so gut wie nie.
 
 Dass es in echten Freundeskreisen anders ist, zeigt: \
 Wir lernen Leute über Leute kennen, nicht per Zufall."""
+fitness = """
+Hier kennen sich die Kontakte öfter als im reinen BA-Netz. \
+Neue hängen sich bevorzugt an dieselben wenigen fitten Hubs, und die sind oft selbst verbunden: \
+So entstehen Dreiecke.
+
+Freundeskreise erklärt das trotzdem nicht. Die Dreiecke hängen an Hubs, nicht an Gruppen, die sich gegenseitig kennen."""
 
 [clustering.understand]
 label = "Clustering"
@@ -116,6 +158,9 @@ measures = "Wie viele meiner Kontakte kennen sich untereinander (0 bis 1)."
 reading = "Mittleres Clustering je Grad, x logarithmisch."
 ba = "Klein und mit wachsendem Netz sinkend: Ihm fehlen die Dreiecke echter sozialer Netze."
 er = "Fast null: Dreiecke entstehen nur zufällig."
+fitness = """
+Höher als im BA-Netz. Ein Neuer mit zwei Kanten hat Clustering 1, wenn seine beiden Ziele verbunden sind. \
+Im Fitness-Netz zielen viele auf dieselben fitten Hubs."""
 
 [clustering.maths]
 link = "reports/network_metrics.html#clustering"
@@ -132,6 +177,13 @@ Zufallsnetz: Jedes Paar ist mit p verbunden, also auch zwei Nachbarn.
 Daher C = p ≈ <k> / N, unabhängig vom Grad.
 
 Live: <C> = {c}; <k>/N = {pred_er}"""
+fitness = """
+Lokal: C_i = 2·L_i / (k_i(k_i − 1)), L_i = Kanten zwischen den Nachbarn von i
+
+Ein Knoten mit k = 2 hat C = 1, wenn seine beiden Ziele verbunden sind, sonst 0.
+Fitness bündelt die Ziele auf wenige Hubs, also schließen mehr Neue ein Dreieck.
+
+Live: <C> = {c}; zum Vergleich die BA-Größenordnung (ln N)²/N = {pred_ba}"""
 
 [betweenness.everyday]
 question = "Wer vermittelt zwischen den anderen?"
@@ -148,6 +200,12 @@ Die Last verteilt sich auf viele Schultern, kein einzelner Knoten ist unersetzli
 Dafür fehlen die Abkürzungen: Die Wege sind länger.
 
 Ein gezielter Angriff trifft dieses Netz kaum härter als ein zufälliger Ausfall."""
+fitness = """
+Noch stärker gebündelt als im BA-Netz: Wenige fitte Hubs tragen fast den ganzen Verkehr.
+
+Das macht das Netz gegen gezielte Angriffe noch empfindlicher. Im Report mit 10 000 Knoten \
+zerfällt es schon, wenn die größten 18 % gezielt ausfallen, das BA-Netz erst bei 27 %. \
+Zufällige Ausfälle verkraften beide gleich gut."""
 
 [betweenness.understand]
 label = "Betweenness (Vermittler)"
@@ -156,8 +214,10 @@ measures = "Anteil aller kürzesten Wege, die durch einen Knoten laufen: Wer ver
 reading = "Anteil der Knoten mit mindestens diesem Wert, log-log."
 ba = "Die Vermittlung ballt sich bei wenigen Hubs – sie trifft ein gezielter Angriff."
 er = "Die Vermittlung verteilt sich breit, kein Knoten ist unersetzlich."
+fitness = "Noch stärker bei wenigen Hubs geballt als im BA-Netz: Ein gezielter Angriff trifft hier am härtesten."
 
 [betweenness.maths]
+fitness_link = "reports/robustness.html#zerfall"
 link = "reports/network_metrics.html#betweenness"
 ba = """
 b_i = Σ über Paare s<t ohne i: σ_st(i) / σ_st, normiert durch (N−1)(N−2)/2
@@ -178,6 +238,15 @@ Jeder Weg braucht d − 1 Vermittler.
 
 Zufallsnetz: Die Verteilung ist schmal, der größte Wert liegt nicht weit über dem Mittel.
 Live: max b = {top} %, Mittel {mean} %"""
+fitness = """
+b_i = Σ über Paare s<t ohne i: σ_st(i) / σ_st, normiert durch (N−1)(N−2)/2
+σ_st = Zahl kürzester Wege von s nach t, σ_st(i) = davon durch i
+
+Live: max b = {top} %, Mittel {mean} %
+
+Robustheit (Molloy–Reed): Das Netz zerfällt bei zufälligem Ausfall erst bei f_c = 1 − 1/(κ − 1), κ = <k²>/<k>.
+Je breiter die Gradverteilung, desto größer κ: robust gegen Zufall. Ein gezielter Angriff
+nimmt aber zuerst die Hubs, und mit ihnen fällt κ schnell."""
 
 [core.everyday]
 question = "Gibt es einen harten Kern?"
@@ -194,6 +263,11 @@ in dem jeder mehrere Kontakte im Kern hat.
 
 So ein Kern hält ein Netz zusammen, wenn außen etwas wegbricht. \
 Ein Verein überlebt, solange seine Stammmitglieder bleiben, auch wenn die Gelegenheitsgäste gehen."""
+fitness = """
+Wie im BA-Netz: Jeder kommt mit genau {m} Verbindungen an. \
+Die Fitness entscheidet, wer die Kanten bekommt, nicht, wie viele jeder mitbringt.
+
+Auch hier gibt es keinen inneren Zirkel, nur sehr große Sterne."""
 
 [core.understand]
 label = "k-Kern"
@@ -204,6 +278,7 @@ ba = """
 Alle haben genau m: Jeder Neue bringt m Kanten mit, dichtere Kerne entstehen nicht. \
 Hubs sind Sterne, keine Klubs."""
 er = "Die Kernzahlen streuen: ein dichterer Kern, dazu ein Rand aus schwach verbundenen Knoten."
+fitness = "Wie im BA-Netz haben alle genau m: Fitness verteilt die Kanten um, dichtere Kerne entstehen nicht."
 
 [core.maths]
 link = "reports/network_metrics.html#kern"
@@ -222,6 +297,12 @@ Zufallsnetz: Für k ≥ 3 taucht der k-Kern schlagartig auf, sobald <k> eine Sch
 überschreitet, und umfasst dann gleich einen festen Anteil des Netzes (Pittel, Spencer & Wormald 1996).
 
 Live: höchste Kernzahl {kcore}, {core_share} % im innersten Kern"""
+fitness = """
+k-Kern: größtes Teilnetz, in dem jeder Knoten ≥ k Nachbarn im Teilnetz hat.
+
+Das Argument aus dem BA-Modell gilt unverändert: Jeder Neue bringt genau m Kanten zu Älteren mit.
+Schält man in umgekehrter Ankunftsreihenfolge, hat der Neueste nur m.
+Also ist die Kernzahl für alle genau m (hier m = {m}). Live: höchste Kernzahl {kcore}"""
 
 [neighbour.everyday]
 question = "Haben meine Freunde mehr Freunde als ich?"
@@ -238,6 +319,11 @@ Auch hier haben deine Kontakte etwas mehr Kontakte als du, aber kaum: \
 Ohne Hubs ist der Abstand klein.
 
 Wer mit wem verbunden ist, hängt nicht davon ab, wie beliebt jemand schon ist."""
+fitness = """
+Das Freundschaftsparadox ist hier noch stärker als im BA-Netz: \
+Die fitten Hubs sind größer und tauchen in noch mehr Kontaktlisten auf.
+
+Wer per Zufall jemanden fragt und dann einen seiner Kontakte, landet oft direkt bei einem Hub."""
 
 [neighbour.understand]
 label = "Nachbargrad"
@@ -246,6 +332,7 @@ measures = "Mittlerer Grad meiner Nachbarn, gegen meinen eigenen Grad."
 reading = "Fällt die Kurve, hängen Kleine an Großen (disassortativ)."
 ba = "Sie fällt: Wer wenig Kontakte hat, ist oft mit einem Hub verbunden."
 er = "Sie ist flach: Der Grad der Nachbarn hängt nicht vom eigenen ab."
+fitness = "Sie fällt steiler als im BA-Netz: Kleine hängen an wenigen sehr großen Hubs."
 
 [neighbour.maths]
 link = "reports/network_metrics.html#nachbargrad"
@@ -264,3 +351,10 @@ Poisson: σ² = <k>, also <k²>/<k> = <k> + 1. Live: {friend} bei <k> = {mean}
 
 Assortativität r = Pearson-Korrelation der Grade an beiden Kantenenden (Newman 2002).
 Live: r = {r}. Kanten wählen ihre Enden unabhängig vom Grad, also r ≈ 0 und k_nn(k) flach."""
+fitness = """
+k_nn(k) = mittlerer Grad der Nachbarn von Knoten mit Grad k
+Am Ende einer zufälligen Kante: <k²>/<k> = <k> + σ²/<k> ≥ <k>
+Live: <k²>/<k> = {friend}, <k> = {mean}. Die Varianz ist größer als im BA-Netz, der Abstand also auch.
+
+Assortativität r = Pearson-Korrelation der Grade an beiden Kantenenden (Newman 2002).
+Live: r = {r}. Wenige große Hubs finden kaum ihresgleichen: r ist negativer als im BA-Netz."""

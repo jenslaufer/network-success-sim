@@ -1,7 +1,7 @@
 //! Explanations at three depths (everyday, understanding, mathematics), per metric and model.
 //! The texts live in `content/explain.toml`; `{name}` placeholders are filled from `facts`.
 
-use crate::graph::Graph;
+use crate::net::NetState;
 use crate::{metrics, stats};
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -21,6 +21,7 @@ pub const METRICS: [&str; 6] = [
 pub struct PerModel {
     pub ba: String,
     pub er: String,
+    pub fitness: String,
 }
 
 #[derive(Deserialize)]
@@ -48,6 +49,8 @@ pub struct Understand {
 pub struct Maths {
     /// Report section with the derivation, relative to the web root.
     pub link: String,
+    /// Report section for the fitness model, where it has its own.
+    pub fitness_link: Option<String>,
     #[serde(flatten)]
     pub text: PerModel,
 }
@@ -67,11 +70,14 @@ impl MetricText {
             &e.headline,
             &e.text.ba,
             &e.text.er,
+            &e.text.fitness,
             &u.summary,
             &u.text.ba,
             &u.text.er,
+            &u.text.fitness,
             &m.text.ba,
             &m.text.er,
+            &m.text.fitness,
         ]
     }
 }
@@ -101,7 +107,8 @@ fn mean(v: &[f64]) -> f64 {
 }
 
 /// The numbers the texts of one metric refer to, already formatted.
-pub fn facts(metric: &str, g: &Graph, m: usize) -> Vec<(&'static str, String)> {
+pub fn facts(metric: &str, s: &NetState) -> Vec<(&'static str, String)> {
+    let (g, m) = (&s.graph, s.params.m);
     let n = g.n_nodes() as f64;
     let deg = g.degrees();
     let k: Vec<f64> = deg.iter().map(|&k| k as f64).collect();
@@ -111,6 +118,13 @@ pub fn facts(metric: &str, g: &Graph, m: usize) -> Vec<(&'static str, String)> {
         "degree" => {
             let var = mean(&k.iter().map(|x| (x - k_mean).powi(2)).collect::<Vec<_>>());
             let kmin = 2 * m;
+            // node ids are arrival order; ties go to the older node
+            let mut ids: Vec<usize> = (0..deg.len()).collect();
+            ids.sort_by_key(|&i| (std::cmp::Reverse(deg[i]), i));
+            let top = &ids[..ids.len().min(10)];
+            let early = deg.len() / 10;
+            let hub = ids.first().copied().unwrap_or(0);
+            let eta = |i: usize| s.fitness.get(i).copied().unwrap_or(f64::NAN);
             vec![
                 ("n", de(n, 0)),
                 ("kmax", de(deg.iter().copied().max().unwrap_or(0) as f64, 0)),
@@ -121,6 +135,16 @@ pub fn facts(metric: &str, g: &Graph, m: usize) -> Vec<(&'static str, String)> {
                 ("gamma", de(stats::powerlaw_alpha_mle(&deg, kmin), 2)),
                 ("kmin", kmin.to_string()),
                 ("lnn", de(ln_n, 1)),
+                ("hub_eta", de(eta(hub), 2)),
+                ("hub_rank", (hub + 1).to_string()),
+                (
+                    "late",
+                    top.iter().filter(|&&i| i >= early).count().to_string(),
+                ),
+                (
+                    "fit_top",
+                    de(mean(&top.iter().map(|&i| eta(i)).collect::<Vec<_>>()), 2),
+                ),
             ]
         }
         "distance" => {
