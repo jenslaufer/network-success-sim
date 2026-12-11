@@ -373,7 +373,7 @@ fn metric_menu(ui: &mut egui::Ui, panel: &mut Panel) {
 /// Opens a page relative to the web app in a new tab (egui's own opener rejects relative URLs).
 fn open_tab(url: &str) {
     if let Some(w) = web_sys::window() {
-        let _ = w.open_with_url_and_target(url, "_blank");
+        let _ = w.open_with_url_and_target_and_features(url, "_blank", "noopener");
     }
 }
 

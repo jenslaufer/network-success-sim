@@ -66,15 +66,36 @@ fn degree_facts_describe_the_largest_hub() {
     assert_eq!(fact(&f, "hub_rank"), (hub + 1).to_string());
 }
 
-/// Of the ten largest hubs, how many arrived after the first tenth of the nodes.
+/// Hand-built: node 15 is the hub, node 0 second, then ties by arrival among degree-1 nodes.
 #[test]
-fn late_counts_latecomers_among_the_top_ten() {
-    let s = run(&NetParams::fitness(300, 2, 1));
-    let deg = s.graph.degrees();
-    let mut ids: Vec<usize> = (0..deg.len()).collect();
-    ids.sort_by_key(|&i| (std::cmp::Reverse(deg[i]), i));
-    let late = ids[..10].iter().filter(|&&i| i >= 30).count();
-    assert_eq!(fact(&facts("degree", &s), "late"), late.to_string());
+fn degree_facts_rank_a_known_network() {
+    let mut s = NetState::new(NetParams::er(20, 2, 1)); // 20 nodes, no edges
+    for v in 0..6 {
+        s.graph.add_edge(15, v);
+    }
+    for v in 6..10 {
+        s.graph.add_edge(0, v);
+    }
+    s.fitness[15] = 0.5;
+    let f = facts("degree", &s);
+    // top ten: 15, 0, 1..=8; the first tenth is nodes 0 and 1
+    assert_eq!(fact(&f, "hub_rank"), "16");
+    assert_eq!(fact(&f, "hub_eta"), "0,50");
+    assert_eq!(fact(&f, "late"), "8");
+    assert_eq!(fact(&f, "fit_top"), "0,95");
+}
+
+/// Report links open in a new tab; they must stay relative paths into our own reports.
+#[test]
+fn maths_links_point_into_reports() {
+    for (id, t) in texts() {
+        for link in std::iter::once(&t.maths.link).chain(t.maths.fitness_link.as_ref()) {
+            assert!(
+                link.starts_with("reports/") && !link.contains(':') && !link.contains(".."),
+                "[{id}] link {link}"
+            );
+        }
+    }
 }
 
 #[test]

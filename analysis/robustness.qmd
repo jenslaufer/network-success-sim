@@ -71,7 +71,7 @@ attack |>
   labs(x = "Entfernter Anteil f", y = "Riesenkomponente S / N")
 ```
 
-## Kritische Schwelle
+## Kritische Schwelle {#schwelle}
 
 Für zufälligen Ausfall gibt es eine Vorhersage aus der Gradverteilung (Molloy-Reed-Kriterium,
 Cohen et al. 2000): Eine Riesenkomponente existiert, solange

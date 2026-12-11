@@ -24,13 +24,12 @@ So sähe die Welt aus, wenn niemand bevorzugt würde, der schon bekannt ist. \
 Dass echte Netze anders aussehen, zeigt: Aufmerksamkeit folgt Aufmerksamkeit."""
 fitness = """
 Hier zählt nicht nur, wer früh da ist, sondern auch, wie anziehend jemand ist: die Fitness. \
-Ein guter Song, ein starkes Paper, ein nützliches Produkt zieht mehr Verbindungen an. \
-Im Bild: je dunkler, desto fitter; je größer, desto mehr Kontakte.
+Ein guter Song, ein starkes Paper, ein nützliches Produkt zieht mehr Verbindungen an.
 
 Der größte Hub hat Fitness {hub_eta} (Durchschnitt 0,50) und kam als {hub_rank}. an. \
 Von den zehn größten kamen {late} erst nach dem ersten Zehntel. \
 Qualität verstärkt den Vorsprung, ersetzt ihn aber nicht: Fitte Spätstarter wachsen schneller, \
-überholen die frühen Hubs aber erst nach sehr langer Zeit."""
+überholen frühe, weniger fitte Hubs aber erst nach sehr langer Zeit."""
 
 [degree.understand]
 label = "Grad"
@@ -45,10 +44,10 @@ Bricht steil ab: Fast alle liegen nahe am Mittel, Hubs gibt es nicht. \
 Orange: Poisson-Verteilung."""
 fitness = """
 Breiter als im BA-Netz: Der Rand reicht weiter, die größten Hubs sind größer. \
-Die zehn größten haben im Mittel Fitness {fit_top}. Keine orange Kurve: Für kleine Netze gibt es keine einfache Formel."""
+Die zehn größten haben im Mittel Fitness {fit_top}. Keine orange Kurve: Es gibt nur ein Gesetz für große k mit log-Korrektur, keine exakte Formel wie im BA-Modell."""
 
 [degree.maths]
-fitness_link = "reports/fitness.html#wachstum"
+fitness_link = "reports/fitness.html"
 link = "reports/network_metrics.html#grad"
 ba = """
 Wachstum + bevorzugtes Anhängen: Π(k_i) = k_i / Σ_j k_j
@@ -190,7 +189,7 @@ question = "Wer vermittelt zwischen den anderen?"
 headline = "Durch den wichtigsten Vermittler laufen {top} % aller kürzesten Wege."
 bar = "top"
 ba = """
-Wenige Knoten tragen fast den ganzen Verkehr, wie Drehkreuz-Flughäfen, \
+Wenige Knoten tragen einen großen Teil des Verkehrs, wie Drehkreuz-Flughäfen, \
 große Internet-Knoten oder ein Großhändler in der Lieferkette.
 
 Fällt irgendein zufälliger Knoten aus, merkt man kaum etwas. Fällt gezielt ein Vermittler aus, \
@@ -201,7 +200,7 @@ Dafür fehlen die Abkürzungen: Die Wege sind länger.
 
 Ein gezielter Angriff trifft dieses Netz kaum härter als ein zufälliger Ausfall."""
 fitness = """
-Noch stärker gebündelt als im BA-Netz: Wenige fitte Hubs tragen fast den ganzen Verkehr.
+Noch stärker gebündelt als im BA-Netz: Wenige fitte Hubs tragen einen großen Teil des Verkehrs.
 
 Das macht das Netz gegen gezielte Angriffe noch empfindlicher. Im Report mit 10 000 Knoten \
 zerfällt es schon, wenn die größten 18 % gezielt ausfallen, das BA-Netz erst bei 27 %. \
@@ -217,7 +216,7 @@ er = "Die Vermittlung verteilt sich breit, kein Knoten ist unersetzlich."
 fitness = "Noch stärker bei wenigen Hubs geballt als im BA-Netz: Ein gezielter Angriff trifft hier am härtesten."
 
 [betweenness.maths]
-fitness_link = "reports/robustness.html#zerfall"
+fitness_link = "reports/robustness.html#schwelle"
 link = "reports/network_metrics.html#betweenness"
 ba = """
 b_i = Σ über Paare s<t ohne i: σ_st(i) / σ_st, normiert durch (N−1)(N−2)/2
@@ -244,8 +243,9 @@ b_i = Σ über Paare s<t ohne i: σ_st(i) / σ_st, normiert durch (N−1)(N−2)
 
 Live: max b = {top} %, Mittel {mean} %
 
-Robustheit (Molloy–Reed): Das Netz zerfällt bei zufälligem Ausfall erst bei f_c = 1 − 1/(κ − 1), κ = <k²>/<k>.
-Je breiter die Gradverteilung, desto größer κ: robust gegen Zufall. Ein gezielter Angriff
+Robustheit (Molloy–Reed; Cohen et al. 2000): Das Netz zerfällt bei zufälligem Ausfall erst bei f_c = 1 − 1/(κ − 1), κ = <k²>/<k>.
+Je breiter die Gradverteilung, desto größer κ: robust gegen Zufall. Das zeigt sich erst bei großem N;
+bei 10 000 Knoten zerfallen BA und Fitness beide bei 84 %. Ein gezielter Angriff
 nimmt aber zuerst die Hubs, und mit ihnen fällt κ schnell."""
 
 [core.everyday]
