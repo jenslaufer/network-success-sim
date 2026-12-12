@@ -296,6 +296,8 @@ fn story_is_short_plain_text() {
             let at = format!("chapter{}", n + 1);
             for s in c.templates() {
                 assert!(!s.contains('$'), "{lang} {at}: {s}");
+                // the tour shows chapter texts as they are; a placeholder would stay visible
+                assert!(!s.contains('{'), "{lang} {at}: placeholder in {s}");
             }
             assert_words(lang, &at, &c.title, 6);
             assert_words(lang, &at, &c.lead, 25);

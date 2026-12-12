@@ -1,6 +1,7 @@
 <script setup>
 // The growing network on a canvas, d3-force layout. Size = contacts; fill = one blue, or quality
 // in "Quality + timing". Accent = look here: newcomers and their links, the pinned hub label.
+import { linkKey } from '../lib/links.js'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { forceSimulation, forceLink, forceManyBody, forceX, forceY } from 'd3-force'
 import { format } from '../content.js'
@@ -49,7 +50,7 @@ function sync(g) {
   for (let i = 0; i < e.length; i += 2) {
     const [u, v] = [e[i], e[i + 1]]
     if (v >= nodes.length && u < nodes.length && !anchor.has(v)) anchor.set(v, nodes[u])
-    const key = u * g.n + v
+    const key = linkKey(u, v)
     if (!seen.has(key)) {
       seen.set(key, nodes.length ? now : -Infinity) // the seed is not news
       if (nodes.length) fresh.push(key)
@@ -63,7 +64,7 @@ function sync(g) {
     nodes.push({ id, x: (a?.x ?? 0) + r * Math.cos(t), y: (a?.y ?? 0) + r * Math.sin(t) })
   }
   links = []
-  for (let i = 0; i < e.length; i += 2) links.push({ source: nodes[e[i]], target: nodes[e[i + 1]], key: e[i] * g.n + e[i + 1] })
+  for (let i = 0; i < e.length; i += 2) links.push({ source: nodes[e[i]], target: nodes[e[i + 1]], key: linkKey(e[i], e[i + 1]) })
   // newest: the last newcomer and its links; in pure chance the last links drawn
   if (fresh.length) {
     const growing = g.model !== 'er'

@@ -45,7 +45,7 @@ fitness = "Rechne als Spätstarter nicht damit, dass etwas mehr Qualität reicht
 [degree.understand]
 label = "Grad"
 summary = "{n} Punkte · größter Hub: {kmax} Verbindungen · Mittel {mean}"
-measures = "Grad: die Zahl der Verbindungen eines Punkts (Fachwort: Knoten). Ein Punkt kann eine Person, eine Website oder ein Paper sein, eine Verbindung eine Freundschaft, ein Link oder ein Zitat. Ein Hub ist ein Punkt mit weit überdurchschnittlich vielen Verbindungen."
+measures = "Grad: die Zahl der Verbindungen eines Punkts (Fachwort: Knoten). Ein Punkt kann eine Person, eine Website oder ein Fachartikel sein, eine Verbindung eine Freundschaft, ein Link oder ein Zitat. Ein Hub ist ein Punkt mit weit überdurchschnittlich vielen Verbindungen."
 reading = "Jeder Punkt der Kurve zeigt: Welcher Anteil hat mindestens $k$ Verbindungen? Beide Achsen sind gestaucht: Jeder Teilstrich ist ein Vielfaches des vorigen (log-log). So passen 2 und 2000 Kontakte in ein Bild."
 axes = ["Grad k", "Anteil mit Grad ≥ k"]
 ba = """
@@ -235,7 +235,7 @@ Fitness bündelt die Ziele auf wenige Hubs, also können mehr Neue ein Dreieck s
 Live: $\langle C \rangle$ = {c}; zum Vergleich die BA-Größenordnung $(\ln N)^2 / N$ = {pred_ba}'''
 [betweenness.everyday]
 question = "Über wen läuft alles?"
-headline = "Durch den wichtigsten Vermittler laufen {top} % aller kürzesten Wege."
+headline = "Durch die belebteste Kreuzung laufen {top} % aller kürzesten Wege."
 bar = "top"
 compare = "{top} % der Wege"
 mark = "top5"
@@ -253,7 +253,7 @@ Wie ein Netz aus Landstraßen ohne Autobahnkreuz: \
 Die Wege sind länger, aber keine einzelne Kreuzung legt alles lahm."""
 fitness = """
 Mit Qualität werden die umrandeten Hubs noch größer. \
-In den großen Läufen zerfällt das Netz, wenn die größten 18 % gezielt ausfallen. Ohne Qualität hält es bis 27 %.
+In unseren Läufen mit 10.000 Punkten zerfällt das Netz, wenn die größten 18 % gezielt ausfallen. Ohne Qualität hält es bis 27 %.
 
 Je mehr über wenige Anbieter läuft, desto mehr hängt an ihnen. \
 Fällt ein großer Cloud-Anbieter aus, stehen viele Websites zugleich still."""
@@ -395,7 +395,7 @@ Wer zufällige Menschen nach einem Kontakt fragt, landet oft bei einem Hub. \
 So lassen sich knappe Impfdosen gezielter verteilen, ohne das ganze Netz zu kennen."""
 
 [neighbour.everyday.takeaway]
-ba = "Miss dich nicht an den Freundes- und Followerzahlen deiner Kontakte. Dass alle mehr zu haben scheinen, liegt zum Teil am Blickwinkel."
+ba = "Miss dich nicht an den Freundes- und Followerzahlen deiner Kontakte. Dass alle mehr zu haben scheinen, liegt zum Teil daran, wo du stehst."
 er = "Rechne mit dem Paradox überall, wo manche mehr Kontakte haben als andere. Wie stark es ist, hängt an den Hubs."
 fitness = "Frag einen zufälligen Bekannten nach seinen Kontakten, wenn du jemanden Gutvernetzten suchst. So landest du oft bei einem Hub."
 

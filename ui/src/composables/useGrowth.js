@@ -35,6 +35,7 @@ export function useGrowth({ onComplete } = {}) {
     model = rule
     sim = new Sim(model, N, M, 1 + Math.floor(Math.random() * 1e6))
     run++
+    acc = 0
     complete.value = false
     running.value = true
     read()

@@ -235,7 +235,7 @@ Fitness concentrates the targets on a few hubs, so more newcomers can close a tr
 Live: $\langle C \rangle$ = {c}; for comparison, the BA order of magnitude $(\ln N)^2 / N$ = {pred_ba}'''
 [betweenness.everyday]
 question = "Who does everything run through?"
-headline = "{top}% of all shortest paths run through the most important broker."
+headline = "{top}% of all shortest paths run through the busiest crossroads."
 bar = "top"
 compare = "{top}% of paths"
 mark = "top5"
@@ -253,7 +253,7 @@ Like a web of country roads without motorway junctions: \
 paths are longer, but no single crossing brings everything to a halt."""
 fitness = """
 With quality, the outlined hubs grow even bigger. \
-In the large runs the network falls apart once the biggest 18% fail on purpose. Without quality it holds until 27%.
+In our runs with 10,000 dots the network falls apart once the biggest 18% fail on purpose. Without quality it holds until 27%.
 
 The more runs through a few providers, the more depends on them. \
 When a big cloud provider fails, many websites stop at once."""
@@ -395,7 +395,7 @@ Ask random people for one of their contacts, and you often land on a hub. \
 That way scarce vaccine doses can be targeted better without knowing the whole network."""
 
 [neighbour.everyday.takeaway]
-ba = "Don't measure yourself by your contacts' friend and follower counts. That everyone seems to have more is partly the vantage point."
+ba = "Don't measure yourself by your contacts' friend and follower counts. That everyone seems to have more is partly where you stand."
 er = "Expect the paradox wherever some have more contacts than others. How strong it is depends on the hubs."
 fitness = "Ask a random acquaintance about their contacts when you look for someone well connected. You often land on a hub."
 
