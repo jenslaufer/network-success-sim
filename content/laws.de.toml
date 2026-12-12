@@ -1,0 +1,75 @@
+# Barabási's five laws of success (The Formula, 2018). English twin: laws.en.toml.
+# title   – the law
+# says    – what it means
+# formula – optional TeX, shown as a display formula
+# here    – what the chosen network model shows of it, with live numbers from the
+#           degree `facts` in src/explain.rs. Without `here`: not simulated yet.
+
+[[law]]
+title = "Leistung treibt den Erfolg. Wo sich Leistung nicht messen lässt, treibt das Netzwerk den Erfolg."
+says = """
+Im Sport zeigt die Stoppuhr, wer vorne liegt. In Kunst, Wissenschaft oder bei Wein lässt sich Qualität \
+kaum messen. Dann entscheidet, wer wen kennt, wo jemand ausstellt und wer davon erzählt."""
+
+[law.here]
+ba = """
+Hier gibt es keine Leistung: Alle sind gleich gut. Trotzdem entstehen Stars. \
+Der größte Hub hat {kmax} Kontakte und kam als {hub_rank}. an. Allein das Netz entscheidet, \
+und es belohnt den frühen Zeitpunkt."""
+er = """
+Hier gibt es weder Leistung noch einen Netzwerkeffekt: Die Verbindungen fallen blind. \
+Niemand hebt ab, der größte Knoten hat {kmax} Kontakte bei einem Mittel von {mean}."""
+fitness = """
+Hier gibt es Leistung, die Fitness, und sie wirkt: Die zehn größten Hubs haben im Mittel \
+Fitness {fit_top}, der Durchschnitt liegt bei 0,50. Das Netz verstärkt sie aber, \
+und wer früh kommt, behält seinen Vorsprung lange."""
+
+[[law]]
+title = "Leistung ist begrenzt, Erfolg ist unbegrenzt."
+says = """
+Die Besten liegen oft nur knapp vor den Zweitbesten, denn Leistung stößt an Grenzen. \
+Beim Erfolg gibt es keine solche Grenze: Der Erste kann ein Vielfaches des Zweiten bekommen."""
+formula = '$\eta \le 1, \qquad k_{\max} \sim N^{1/(\gamma - 1)} \to \infty$'
+
+[law.here]
+ba = """
+Alle haben dieselbe Fitness, die Leistung ist also überall gleich. Der Erfolg nicht: \
+Der größte Hub hat {ratio}-mal so viele Kontakte wie der Durchschnitt."""
+er = """
+Ohne Rückkopplung bleibt der Erfolg nah am Durchschnitt: Der größte Knoten hat nur \
+{ratio}-mal so viele Kontakte wie der Durchschnitt, und mit dem Netz wächst er nur sehr langsam."""
+fitness = """
+Die Fitness liegt zwischen 0 und 1, der Fitteste ist also höchstens doppelt so fit wie der Durchschnitt. \
+Der größte Hub hat aber {ratio}-mal so viele Kontakte wie der Durchschnitt."""
+
+[[law]]
+title = "Früherer Erfolg × Fitness = künftiger Erfolg."
+says = """
+Erfolg zieht Erfolg an, aber nicht für alle gleich stark. Wie schnell ein Vorsprung wächst, \
+hängt an der Qualität. Erst das Produkt aus beidem sagt voraus, wer künftig gewinnt."""
+formula = '$\Pi_i = \dfrac{\eta_i \, k_i}{\sum_j \eta_j \, k_j}$'
+
+[law.here]
+ba = """
+Hier wirkt nur der frühere Erfolg $k_i$: Alle haben dieselbe Fitness, also gewinnt, wer früh kommt. \
+Der größte Hub kam als {hub_rank}. an."""
+er = """
+Weder früherer Erfolg noch Fitness zählen: Jedes Paar wird gleich wahrscheinlich verbunden. \
+Deshalb gibt es keine Hubs."""
+fitness = """
+Beides wirkt, multipliziert: Ein früher Hub hat Vorsprung, ein fitter Spätstarter wächst schneller. \
+Von den zehn größten kamen {late} erst nach dem ersten Zehntel; ihre mittlere Fitness ist {fit_top}."""
+
+[[law]]
+title = "Teamerfolg braucht Vielfalt und Balance, die Anerkennung bekommt aber eine einzelne Person."
+says = """
+Ein Team braucht verschiedene Fähigkeiten und eine klare Führung. Gefeiert wird trotzdem meist eine Person: \
+die, die man als Urheber wahrnimmt, nicht unbedingt die, die am meisten beigetragen hat."""
+
+[[law]]
+title = "Mit Ausdauer kann der Erfolg jederzeit kommen."
+says = """
+Der Erfolg einer Arbeit ist das Produkt aus der Fähigkeit $Q$ einer Person und Glück $p$. \
+Der größte Treffer kann daher an jeder Stelle einer Karriere liegen, auch spät. \
+Wer weiter Neues versucht, behält seine Chance."""
+formula = '$S = Q \cdot p$'

@@ -1,7 +1,10 @@
 /target
 # reproducible from seeds: `make sim`, `make report`, `make web`
 /data
-/web/pkg
+/web/index.html
+/web/assets
 /analysis/*.html
 /analysis/*_files
 /web/reports
+/ui/node_modules
+/ui/src/wasm

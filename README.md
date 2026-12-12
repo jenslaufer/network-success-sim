@@ -1,8 +1,8 @@
 # network-success-sim
 
 Agent-based simulations of Albert-László Barabási's network science and his "laws of success"
-(*The Formula*), built on [krABMaga](https://github.com/krABMaga/krABMaga) (Rust ABM framework)
-with Bevy visualization in the browser.
+(*The Formula*), built on [krABMaga](https://github.com/krABMaga/krABMaga) (Rust ABM framework),
+watched in a browser app in German and English.
 
 ## Research questions
 
@@ -18,7 +18,7 @@ with Bevy visualization in the browser.
 
 - **Model** (`src/`): pure Rust plus krABMaga's `State`/`Schedule`/`Agent`. Each step an `Arrival` agent adds one node.
 - **Measuring**: headless runs write CSV to `data/`; R/Quarto reports in `analysis/` do the fitting.
-- **Watching**: `src/bin/viz/` – Bevy via krABMaga's `visualization_wasm`, a web app in `web/`, served by nginx and reachable from the phone through a Cloudflare quick tunnel. Never used for findings.
+- **Watching**: `webcore/` compiles the same `NetState` and krABMaga schedule to a wasm module; `ui/` draws it with Vue, d3-force, Observable Plot and KaTeX into `web/`, served by nginx and reachable from the phone through a Cloudflare quick tunnel. Never used for findings.
 - **Toolchain**: Rust only in Docker (`Dockerfile`, `compose.yaml`). R, Quarto and `poweRlaw` on the host.
 
 | Path | Content |
@@ -29,11 +29,13 @@ with Bevy visualization in the browser.
 | `src/er.rs` | Erdős–Rényi G(n, M), the null model |
 | `src/stats.rs` | degree counts, discrete power-law MLE (sanity check) |
 | `src/export.rs` | node CSV (`id,birth,degree,fitness`), edge list (`from,to`) |
-| `src/layout.rs` | force-directed layout for the web app |
 | `src/metrics.rs` | degree CCDF, distances, clustering, betweenness, coreness, neighbour degree |
-| `src/bin/viz/` | web app: growing network, switch BA ↔ random network ↔ fitness, live metric panel at three depths (`panel.rs`) |
-| `src/explain.rs`, `content/explain.toml` | panel texts per metric × depth (everyday / understand / maths) × model, with live numbers |
-| `tests/` | model and layout tests |
+| `src/series.rs` | chart data per metric (points, theory, log axes) |
+| `webcore/` | wasm module for the web app: `Sim` (grow, nodes, edges, facts, series), texts and laws as JSON |
+| `ui/` | web app (Vue, Vite, Tailwind, d3-force, Observable Plot, KaTeX) → `web/`; `npm test` typesets every formula |
+| `src/explain.rs`, `content/explain.{de,en}.toml` | panel texts per metric × depth (everyday / understand / maths) × model, with live numbers and TeX |
+| `content/laws.{de,en}.toml` | Barabási's five laws of success, and what each model shows of them live |
+| `tests/` | model, metric and text tests |
 | `analysis/ba_powerlaw.qmd` | step 1 report: power-law fit |
 | `analysis/network_metrics.qmd` | eight metric distributions, BA vs. ER, with explanations |
 | `analysis/fitness.qmd` | step 2 report: growth exponent per fitness, who becomes a hub, overtaking |
@@ -47,7 +49,7 @@ make test     # tests
 make sim      # BA and fitness, N=100,000, m=3, seeds 1–5 → data/ba/, data/fitness/;
               # BA + ER edge lists, N=10,000 → data/metrics/; attack runs, 3 models × 5 seeds → data/robust/
 make report   # analysis/*.html
-make web      # wasm web app → web/pkg/
+make web      # web app → web/ (wasm core in Docker, UI tests + build with Node on the host)
 make up       # web app: http://127.0.0.1:8788 + HTTPS tunnel
 make url      # tunnel address for the phone (new on every restart)
 make down
@@ -56,14 +58,16 @@ make down
 CLI: `docker compose run --rm rust cargo run --release -- --model ba|er|fitness --n 100000 --m 3 --seed 1 --out nodes.csv --edges edges.csv --attack attack.csv`
 (ER gets the same edge count as BA(n, m). `--attack` writes the giant component per removed node, for random and degree order.)
 
-The web app's right panel has two switches. **Model** picks Barabási–Albert, the random network or the fitness model; switching restarts growth. In the fitness model, node shade shows fitness (dark = fit) and size shows degree.
-**Depth** sets how the chosen metric is explained:
+The header picks the **model** (Barabási–Albert, random network, fitness; switching restarts growth), the speed and the language (DE/EN). In the fitness model, node shade shows fitness (dark = fit); size shows degree. Hover or tap a node for its arrival step, contacts and fitness.
+
+The panel has two views. **Five laws** lists Barabási's laws of success (*The Formula*, 2018); for laws 1–3 it shows what the chosen model does, with live numbers. Laws 4 (team credit) and 5 (Q-factor) are not simulated yet.
+**Measures** explains one metric at three depths:
 
 - *Alltag* (everyday): one live number, a plain question as the menu entry, and what it means in real life.
 - *Verstehen* (understand): the distribution chart and how to read it.
 - *Mathematik* (maths): the chart, formulas, live estimates against theory, and a link to the report section.
 
-To edit the wording, change `content/explain.toml` and run `make test web`.
+To edit the wording, change `content/*.de.toml` and `content/*.en.toml` together and run `make test web`. Formulas are TeX between `$…$`.
 
 ## Results
 

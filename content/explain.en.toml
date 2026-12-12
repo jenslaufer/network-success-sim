@@ -1,0 +1,383 @@
+# Explanations in the web app's panel, at three depths. German twin: explain.de.toml.
+#   everyday   – no charts, one number, what it means in real life
+#   understand – the distribution chart and how to read it
+#   maths      – formulas, live estimates, link to the derivation
+# `ba` / `er` / `fitness`: text for the Barabási–Albert, the random or the fitness network.
+# `fitness_link` (maths): report section for the fitness network, if it differs from `link`.
+# `{name}`: a live number from `facts` in src/explain.rs (tests check each one exists in both languages).
+# `$…$`: TeX (KaTeX); a line that is only `$…$` is shown as a display formula.
+#   Placeholders inside TeX stay unfilled; put live numbers outside the dollars.
+# `axes` (understand): chart labels, x then y.
+# A line ending in a backslash continues the paragraph; an empty line starts a new one.
+# Texts with TeX use literal strings ('''), where a backslash stays a backslash.
+
+[degree.everyday]
+question = "Who has the most contacts?"
+headline = "The top 5% of nodes hold {top5}% of all links."
+bar = "top5"
+ba = """
+Whoever arrives early and already has many contacts gets most of the new ones: \
+the rich get richer. That is how stars emerge in followers, citations and links on the web.
+
+In this model it has nothing to do with quality, only with timing and chance. \
+A small head start grows on its own."""
+er = """
+Here the links are handed out blindly. Almost everyone has about the same number, and there are no stars.
+
+This is what the world would look like if nobody favored those who are already known. \
+Real networks look different, and that shows: attention follows attention."""
+fitness = """
+Here it is not just about who arrives early, but also about how attractive someone is: their fitness. \
+A good song, a strong paper, a useful product attracts more links.
+
+The biggest hub has fitness {hub_eta} (average 0.50) and arrived as number {hub_rank}. \
+Of the ten biggest, {late} arrived only after the first tenth. \
+Quality amplifies a head start but does not replace it: fit latecomers grow faster, \
+but they overtake early, less fit hubs only after a very long time."""
+
+[degree.understand]
+label = "Degree"
+summary = "{n} nodes · biggest hub: {kmax} links · mean {mean}"
+measures = "Number of links a node has."
+reading = "Share of nodes with at least $k$ links, log-log."
+axes = ["Degree k", "Share with degree ≥ k"]
+ba = """
+Almost a straight line: a power law – few hubs, very many small nodes. \
+Orange: BA theory $m(m+1)/(k(k+1))$."""
+er = """
+Drops off steeply: almost all nodes sit close to the mean, and there are no hubs. \
+Orange: Poisson distribution."""
+fitness = """
+Wider than in the BA network: the tail reaches further, the biggest hubs are bigger. \
+The ten biggest have a mean fitness of {fit_top}. No orange curve: there is only a law for large k with a log correction, no exact formula as in the BA model."""
+
+[degree.maths]
+fitness_link = "reports/fitness.html"
+link = "reports/network_metrics.html#grad"
+ba = '''
+Growth and preferential attachment:
+$\Pi(k_i) = \dfrac{k_i}{\sum_j k_j}$
+In the continuum, every node grows with the square root of time:
+$\dfrac{dk_i}{dt} = \dfrac{k_i}{2t} \;\Rightarrow\; k_i(t) = m\left(\dfrac{t}{t_i}\right)^{1/2}$
+Exact solution:
+$P(K \ge k) = \dfrac{m(m+1)}{k(k+1)}$
+$p(k) = \dfrac{2m(m+1)}{k(k+1)(k+2)} \sim k^{-3}$
+
+Live: estimated $\gamma$ = {gamma} (discrete MLE, $k \ge$ {kmin}); $k_{\max}$ = {kmax}, expected $\approx m\sqrt{N}$ = {kmax_pred}
+
+With a few hundred nodes the estimate scatters widely. The fit in the report ($N$ = 100,000) is the reliable one.'''
+er = '''
+$G(N, M)$: $M$ edges placed on random pairs out of $N(N-1)/2$. The degree is binomial, Poisson for large $N$:
+$p(k) = e^{-\lambda}\,\dfrac{\lambda^k}{k!}, \qquad \lambda = \langle k \rangle = \dfrac{2M}{N}$
+Poisson means: variance = mean. Live: $\langle k \rangle$ = {mean}, variance = {var}
+
+The largest degree grows only slowly with $N$, roughly like $\ln N / \ln \ln N$: no hubs appear.
+Giant component from $\langle k \rangle > 1$, fully connected from $\langle k \rangle > \ln N$ = {lnn}.'''
+fitness = '''
+Preferential attachment with fitness, $\eta$ uniform on $[0, 1)$:
+$\Pi_i = \dfrac{\eta_i k_i}{\sum_j \eta_j k_j}$
+In the continuum, fitter nodes grow with a larger exponent:
+$k_i(t) = m\left(\dfrac{t}{t_i}\right)^{\beta(\eta_i)}, \qquad \beta(\eta) = \dfrac{\eta}{C}$
+$C$ solves $C \ln \frac{C}{C-1} = 2$, so $C \approx 1.255$. The degree distribution (Bianconi & Barabási 2001):
+$p(k) \sim \dfrac{k^{-(1+C)}}{\ln k}$
+So $\gamma \approx 2.255$ with a log correction.
+
+Live: estimated $\gamma$ = {gamma} ($k \ge$ {kmin}); biggest hub {kmax}, fitness {hub_eta}, arrival no. {hub_rank}
+In the report ($N$ = 100,000): $\gamma = 2.56 \pm 0.06$, $\beta$ follows $\eta / C$.
+
+Overtaking: a latecomer $j$ with $\eta_j > \eta_i$ overtakes $i$ at time
+$t^* = \left(\dfrac{t_j^{\,\eta_j}}{t_i^{\,\eta_i}}\right)^{1/(\eta_j - \eta_i)}$
+A small fitness gap in the denominator makes $t^*$ astronomically large.'''
+[distance.everyday]
+question = "How far is everyone from everyone else?"
+headline = "On average, {avg} steps lie between any two nodes."
+ba = """
+Everyone has only a few direct contacts, and yet everyone reaches everyone else through a handful of links: \
+the "six degrees of separation".
+
+Hubs act like airline hubs: almost every trip goes through them. \
+The shortest path to a stranger usually runs through a well-connected person."""
+er = """
+Random links make the world small too, but it takes more detours, because there are no hubs.
+
+As long as there are too few links, the network falls apart into islands: \
+right now only {connected}% of all pairs can reach each other at all."""
+fitness = """
+Even shorter than in the BA network: the fit hubs grow bigger and so make better hubs for traffic. \
+Almost every path runs through one of them."""
+
+[distance.understand]
+label = "Shortest paths"
+summary = "Mean distance {avg} · diameter {diam} · connected: {connected}% of pairs"
+measures = "Smallest number of steps between two nodes."
+reading = "Share of connected node pairs per distance."
+axes = ["Distance (steps)", "Share of pairs"]
+ba = "Few steps despite many nodes: a small world. Hubs shorten the paths."
+er = """
+A small world too, but without hubs the paths are longer. \
+While the network is fragmented, only reachable pairs count."""
+fitness = "Even fewer steps than in the BA network: bigger hubs shorten the paths more."
+
+[distance.maths]
+link = "reports/network_metrics.html#wege"
+ba = '''
+Ultra-small world for $\gamma = 3$ (Cohen & Havlin 2003); in the random network, by contrast, the small world on the right:
+$\langle d \rangle \sim \dfrac{\ln N}{\ln \ln N} \quad \text{instead of} \quad \langle d \rangle \sim \dfrac{\ln N}{\ln \langle k \rangle}$
+
+Live: $\langle d \rangle$ = {avg}, diameter {diam}; $\ln N / \ln \ln N$ = {pred_ba}
+
+The formula describes how $\langle d \rangle$ grows with $N$, not the exact value.'''
+er = '''
+Small world: every step multiplies the reachable nodes by about $\langle k \rangle$.
+$\langle d \rangle \approx \dfrac{\ln N}{\ln \langle k \rangle}$
+
+Live: $\langle d \rangle$ = {avg}, $\ln N / \ln \langle k \rangle$ = {pred_er}, diameter {diam}
+
+Phase transition: giant component from $\langle k \rangle = 1$, fully connected from $\langle k \rangle \approx \ln N$ = {lnn}.
+{connected}% of pairs are connected.'''
+fitness = '''
+The degree distribution is wider than in the BA network ($\gamma \approx 2.26$ instead of 3).
+For $2 < \gamma < 3$, the world is even smaller than the BA network's small world (Cohen & Havlin 2003):
+$\langle d \rangle \sim \ln \ln N$
+
+Live: $\langle d \rangle$ = {avg}, diameter {diam}
+
+The formula describes how $\langle d \rangle$ grows with $N$, not the exact value.'''
+[clustering.everyday]
+question = "Do my contacts know each other?"
+headline = "On average, {c_pct}% of a node's contacts know each other."
+ba = """
+In real circles of friends, many friends know each other, often one pair in ten or more. \
+Here almost never: the model explains stars, but not cliques.
+
+So a model built only on "the rich get richer" misses \
+how groups stick together and keep news among themselves."""
+er = """
+With purely random contacts, your acquaintances almost never know each other.
+
+Real circles of friends are different, and that shows: \
+we meet people through people, not by chance."""
+fitness = """
+Here contacts know each other more often than in the plain BA network. \
+Newcomers prefer to attach to the same few fit hubs, and those are often linked themselves: \
+that is how triangles form.
+
+It still does not explain circles of friends. The triangles hang on hubs, not on groups that all know each other."""
+
+[clustering.understand]
+label = "Clustering"
+summary = "Mean clustering {c}"
+measures = "How many of my contacts know each other (0 to 1)."
+reading = "Mean clustering per degree, x on a log scale."
+axes = ["Degree k", "Mean clustering"]
+ba = "Small, and falling as the network grows: it lacks the triangles of real social networks."
+er = "Almost zero: triangles form only by chance."
+fitness = """
+Higher than in the BA network. A newcomer with two edges has clustering 1 if its two targets are linked. \
+In the fitness network, many aim at the same fit hubs."""
+
+[clustering.maths]
+link = "reports/network_metrics.html#clustering"
+ba = '''
+Local, with $L_i$ = edges between the neighbors of $i$:
+$C_i = \dfrac{2 L_i}{k_i (k_i - 1)}$
+
+BA: falls with $N$, only more slowly than in the random network.
+$\langle C \rangle \sim \dfrac{(\ln N)^2}{N}$
+
+Live: $\langle C \rangle$ = {c}; $(\ln N)^2 / N$ = {pred_ba} (only the order of magnitude, the prefactor is missing)'''
+er = '''
+Local, with $L_i$ = edges between the neighbors of $i$:
+$C_i = \dfrac{2 L_i}{k_i (k_i - 1)}$
+
+Random network: every pair is linked with probability $p$, including two neighbors. Hence, independent of degree:
+$C = p \approx \dfrac{\langle k \rangle}{N}$
+
+Live: $\langle C \rangle$ = {c}; $\langle k \rangle / N$ = {pred_er}'''
+fitness = '''
+Local, with $L_i$ = edges between the neighbors of $i$:
+$C_i = \dfrac{2 L_i}{k_i (k_i - 1)}$
+
+A node with $k = 2$ has $C = 1$ if its two targets are linked, otherwise 0.
+Fitness concentrates the targets on a few hubs, so more newcomers close a triangle.
+
+Live: $\langle C \rangle$ = {c}; for comparison, the BA order of magnitude $(\ln N)^2 / N$ = {pred_ba}'''
+[betweenness.everyday]
+question = "Who connects the others?"
+headline = "{top}% of all shortest paths run through the most important broker."
+bar = "top"
+ba = """
+A few nodes carry a large share of the traffic, like airline hubs, \
+major internet exchanges or a wholesaler in a supply chain.
+
+If some random node fails, you barely notice. If a broker is taken out on purpose, \
+many paths get longer or break: robust against chance, vulnerable to attack."""
+er = """
+The load is spread over many shoulders, and no single node is irreplaceable. \
+In exchange, the shortcuts are missing: paths are longer.
+
+A targeted attack hits this network hardly harder than a random failure."""
+fitness = """
+Even more concentrated than in the BA network: a few fit hubs carry a large share of the traffic.
+
+That makes the network even more sensitive to targeted attacks. In the report with 10,000 nodes \
+it falls apart once the biggest 18% are taken out on purpose, the BA network only at 27%. \
+Both cope equally well with random failures."""
+
+[betweenness.understand]
+label = "Betweenness (brokers)"
+summary = "The biggest broker lies on {top}% of all shortest paths"
+measures = "Share of all shortest paths that run through a node: who brokers?"
+reading = "Share of nodes with at least this value, log-log."
+axes = ["Betweenness", "Share with value ≥ x"]
+ba = "Brokerage clusters at a few hubs – a targeted attack hits them."
+er = "Brokerage is spread widely, no node is irreplaceable."
+fitness = "Even more concentrated at a few hubs than in the BA network: a targeted attack hits hardest here."
+
+[betweenness.maths]
+fitness_link = "reports/robustness.html#schwelle"
+link = "reports/network_metrics.html#betweenness"
+ba = '''
+With $\sigma_{st}$ = number of shortest paths from $s$ to $t$ and $\sigma_{st}(i)$ = those through $i$:
+$b_i = \dfrac{2}{(N-1)(N-2)} \sum_{s<t;\; s,t \ne i} \dfrac{\sigma_{st}(i)}{\sigma_{st}}$
+Computation: Brandes algorithm, $O(N \cdot E)$
+
+In connected networks, every path needs $d - 1$ brokers; without the normalization:
+$\sum_i b_i = \sum_{s<t} (d_{st} - 1)$
+
+BA: the distribution has a heavy tail (Goh et al. 2001). Hubs collect the bulk.
+Live: largest $b$ = {top}%, mean {mean}%'''
+er = '''
+With $\sigma_{st}$ = number of shortest paths from $s$ to $t$ and $\sigma_{st}(i)$ = those through $i$:
+$b_i = \dfrac{2}{(N-1)(N-2)} \sum_{s<t;\; s,t \ne i} \dfrac{\sigma_{st}(i)}{\sigma_{st}}$
+
+In connected networks, every path needs $d - 1$ brokers; without the normalization:
+$\sum_i b_i = \sum_{s<t} (d_{st} - 1)$
+
+Random network: the distribution is narrow, the largest value lies not far above the mean.
+Live: largest $b$ = {top}%, mean {mean}%'''
+fitness = '''
+With $\sigma_{st}$ = number of shortest paths from $s$ to $t$ and $\sigma_{st}(i)$ = those through $i$:
+$b_i = \dfrac{2}{(N-1)(N-2)} \sum_{s<t;\; s,t \ne i} \dfrac{\sigma_{st}(i)}{\sigma_{st}}$
+
+Live: largest $b$ = {top}%, mean {mean}%
+
+Robustness (Molloy–Reed; Cohen et al. 2000): under random failure the network falls apart only at the fraction
+$f_c = 1 - \dfrac{1}{\kappa - 1}, \qquad \kappa = \dfrac{\langle k^2 \rangle}{\langle k \rangle}$
+The wider the degree distribution, the larger $\kappa$: robust against chance. This shows only at large $N$;
+with 10,000 nodes, BA and fitness both fall apart at 84%. A targeted attack, however,
+removes the hubs first, and with them $\kappa$ drops fast.'''
+[core.everyday]
+question = "Is there a hard core?"
+headline = "{core_share}% of nodes belong to the innermost core (level {kcore})."
+bar = "core_share"
+ba = """
+There is no inner circle here whose members support each other: \
+everyone hangs on the network with exactly {m} links, stars included.
+
+Stars here are stars with many fans, not a club of stars who know each other."""
+er = """
+Peel off the weakly connected nodes one by one, and a hard core remains \
+in which everyone has several contacts inside the core.
+
+A core like that holds a network together when things break away at the edge. \
+A club survives as long as its regulars stay, even when the occasional guests leave."""
+fitness = """
+As in the BA network: everyone arrives with exactly {m} links. \
+Fitness decides who gets the edges, not how many each newcomer brings.
+
+Here, too, there is no inner circle, only very large stars."""
+
+[core.understand]
+label = "k-core"
+summary = "Highest core number {kcore}"
+measures = "Largest $k$ for which the node lies in a subnetwork where everyone has ≥ k neighbors inside it."
+reading = "Share of nodes per core number."
+axes = ["Core number", "Share of nodes"]
+ba = """
+All have exactly m: every newcomer brings m edges, no denser cores form. \
+Hubs are stars, not clubs."""
+er = "Core numbers vary: a denser core, plus a fringe of weakly connected nodes."
+fitness = "As in the BA network, all have exactly m: fitness redistributes the edges, no denser cores form."
+
+[core.maths]
+link = "reports/network_metrics.html#kern"
+ba = '''
+$k$-core: largest subnetwork in which every node has $\ge k$ neighbors in the subnetwork.
+Core number of a node: the largest such $k$. Computation: repeatedly peel off the smallest degree.
+
+BA: on arrival, every node has exactly $m$ edges to older nodes.
+Peeling in reverse order of arrival, everyone has $\ge m$, but the newest only $m$.
+So the core number is exactly $m$ for all (here $m$ = {m}). Live: highest core number {kcore}'''
+er = '''
+$k$-core: largest subnetwork in which every node has $\ge k$ neighbors in the subnetwork.
+Core number of a node: the largest such $k$. Computation: repeatedly peel off the smallest degree.
+
+Random network: for $k \ge 3$ the $k$-core appears abruptly once $\langle k \rangle$ crosses a threshold,
+and then at once covers a fixed fraction of the network (Pittel, Spencer & Wormald 1996).
+
+Live: highest core number {kcore}, {core_share}% in the innermost core'''
+fitness = '''
+$k$-core: largest subnetwork in which every node has $\ge k$ neighbors in the subnetwork.
+
+The argument from the BA model holds unchanged: every newcomer brings exactly $m$ edges to older nodes.
+Peeling in reverse order of arrival, the newest has only $m$.
+So the core number is exactly $m$ for all (here $m$ = {m}). Live: highest core number {kcore}'''
+[neighbour.everyday]
+question = "Do my friends have more friends than I do?"
+headline = "At the end of a random link sits someone with {friend} contacts on average. The overall average is {mean}."
+ba = """
+The friendship paradox: on average, your friends have more friends than you do. \
+Not because you are unpopular, but because well-connected people show up on many friend lists. \
+In the BA network the effect is strong, because almost everyone hangs on a hub.
+
+In practice: to spot a flu wave early or to distribute scarce vaccine doses well, \
+ask random people for one of their contacts. That contact is better connected on average."""
+er = """
+Here too your contacts have slightly more contacts than you do, but barely: \
+without hubs the gap is small.
+
+Who is linked to whom does not depend on how popular someone already is."""
+fitness = """
+The friendship paradox is even stronger here than in the BA network: \
+the fit hubs are bigger and show up on even more contact lists.
+
+Ask someone at random, then one of their contacts, and you often land straight on a hub."""
+
+[neighbour.understand]
+label = "Neighbor degree"
+summary = "Friendship paradox: a random edge leads to a node of degree {friend} on average; the overall average is {mean}"
+measures = "Mean degree of my neighbors, against my own degree."
+reading = "If the curve falls, small nodes hang on big ones (disassortative)."
+axes = ["Own degree k", "Degree of neighbors"]
+ba = "It falls: those with few contacts are often linked to a hub."
+er = "It is flat: the neighbors' degree does not depend on your own."
+fitness = "It falls more steeply than in the BA network: small nodes hang on a few very big hubs."
+
+[neighbour.maths]
+link = "reports/network_metrics.html#nachbargrad"
+ba = '''
+$k_{nn}(k)$ = mean degree of the neighbors of nodes with degree $k$.
+A random edge leads to an above-average degree (friendship paradox):
+$\dfrac{\langle k^2 \rangle}{\langle k \rangle} = \langle k \rangle + \dfrac{\sigma^2}{\langle k \rangle} \ge \langle k \rangle$
+Live: $\langle k^2 \rangle / \langle k \rangle$ = {friend}, $\langle k \rangle$ = {mean}. The wide degree distribution (large $\sigma^2$) makes the gap large.
+
+Assortativity $r$ = Pearson correlation of the degrees at both ends of an edge (Newman 2002).
+Live: $r$ = {r}. In the BA model, $r$ tends to 0 for large $N$;
+in finite networks it is slightly negative: hubs do not find enough other hubs.'''
+er = '''
+$k_{nn}(k)$ = mean degree of the neighbors of nodes with degree $k$.
+A random edge leads to an above-average degree (friendship paradox):
+$\dfrac{\langle k^2 \rangle}{\langle k \rangle} = \langle k \rangle + \dfrac{\sigma^2}{\langle k \rangle} \ge \langle k \rangle$
+Poisson: $\sigma^2 = \langle k \rangle$, so $\langle k^2 \rangle / \langle k \rangle = \langle k \rangle + 1$. Live: {friend} at $\langle k \rangle$ = {mean}
+
+Assortativity $r$ = Pearson correlation of the degrees at both ends of an edge (Newman 2002).
+Live: $r$ = {r}. Edges pick their ends independent of degree, so $r \approx 0$ and $k_{nn}(k)$ is flat.'''
+fitness = '''
+$k_{nn}(k)$ = mean degree of the neighbors of nodes with degree $k$.
+A random edge leads to an above-average degree:
+$\dfrac{\langle k^2 \rangle}{\langle k \rangle} = \langle k \rangle + \dfrac{\sigma^2}{\langle k \rangle} \ge \langle k \rangle$
+Live: $\langle k^2 \rangle / \langle k \rangle$ = {friend}, $\langle k \rangle$ = {mean}. The variance is larger than in the BA network, and so is the gap.
+
+Assortativity $r$ = Pearson correlation of the degrees at both ends of an edge (Newman 2002).
+Live: $r$ = {r}. Few big hubs hardly find their peers: $r$ is more negative than in the BA network.'''
