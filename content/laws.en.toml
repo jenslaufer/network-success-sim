@@ -1,0 +1,75 @@
+# Barabási's five laws of success (The Formula, 2018). German twin: laws.de.toml.
+# title   – the law
+# says    – what it means
+# formula – optional TeX, shown as a display formula
+# here    – what the chosen network model shows of it, with live numbers from the
+#           degree `facts` in src/explain.rs. Without `here`: not simulated yet.
+
+[[law]]
+title = "Performance drives success, but when performance can't be measured, networks drive success."
+says = """
+In sports, the stopwatch shows who is ahead. In art, science or wine, quality \
+is hard to measure. Then it comes down to who knows whom, where someone exhibits and who talks about it."""
+
+[law.here]
+ba = """
+There is no performance here: everyone is equally good. Stars emerge anyway. \
+The biggest hub has {kmax} contacts and arrived as number {hub_rank}. The network alone decides, \
+and it rewards arriving early."""
+er = """
+Here there is neither performance nor a network effect: links fall blindly. \
+Nobody takes off; the biggest node has {kmax} contacts against a mean of {mean}."""
+fitness = """
+Here there is performance, the fitness, and it works: the ten biggest hubs have a mean \
+fitness of {fit_top}, while the average is 0.50. But the network amplifies it, \
+and whoever comes early keeps their head start for a long time."""
+
+[[law]]
+title = "Performance is bounded, but success is unbounded."
+says = """
+The best are often only slightly ahead of the second best, because performance hits limits. \
+Success has no such limit: the first can get many times what the second gets."""
+formula = '$\eta \le 1, \qquad k_{\max} \sim N^{1/(\gamma - 1)} \to \infty$'
+
+[law.here]
+ba = """
+Everyone has the same fitness, so performance is equal everywhere. Success is not: \
+the biggest hub has {ratio} times as many contacts as the average."""
+er = """
+Without feedback, success stays bounded too: \
+the biggest node has only {ratio} times as many contacts as the average."""
+fitness = """
+Fitness lies between 0 and 1, so the fittest is at most twice as fit as the average. \
+Yet the biggest hub has {ratio} times as many contacts as the average."""
+
+[[law]]
+title = "Previous success × fitness = future success."
+says = """
+Success attracts success, but not equally strongly for everyone. How fast a head start grows \
+depends on quality. Only the product of both predicts who will win in the future."""
+formula = '$\Pi_i = \dfrac{\eta_i \, k_i}{\sum_j \eta_j \, k_j}$'
+
+[law.here]
+ba = """
+Here only previous success $k_i$ matters: everyone has the same fitness, so whoever comes early wins. \
+The biggest hub arrived as number {hub_rank}."""
+er = """
+Neither previous success nor fitness counts: every pair is equally likely to be linked. \
+That is why there are no hubs."""
+fitness = """
+Both matter, multiplied: an early hub has a head start, a fit latecomer grows faster. \
+Of the ten biggest, {late} arrived only after the first tenth; their mean fitness is {fit_top}."""
+
+[[law]]
+title = "While team success requires diversity and balance, a single individual will receive credit for the group's achievements."
+says = """
+A team needs different skills and clear leadership. Yet usually one person gets celebrated: \
+the one seen as the author, not necessarily the one who contributed most."""
+
+[[law]]
+title = "With persistence, success can come at any time."
+says = """
+The success of a piece of work is the product of a person's ability $Q$ and luck $p$. \
+So the biggest hit can come at any point in a career, even late. \
+Whoever keeps trying new things keeps their chance."""
+formula = '$S = Q \cdot p$'

@@ -1,4 +1,4 @@
-# The simulation core for the JavaScript web app (web/v2): no Bevy, a small wasm module.
+# The simulation core for the web app (web/): no Bevy app, a small wasm module.
 [package]
 name = "webcore"
 version = "0.1.0"

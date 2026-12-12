@@ -3,9 +3,9 @@
 // or fitness in the fitness model. Hover (or tap) shows a node and its links.
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { forceSimulation, forceLink, forceManyBody, forceX, forceY } from 'd3-force'
-import { de } from '../content.js'
+import { format } from '../content.js'
 
-const props = defineProps({ graph: Object })
+const props = defineProps({ graph: Object, ui: Object })
 const canvas = ref(null)
 const box = ref(null)
 const hover = ref(null) // { id, x, y } in CSS pixels
@@ -145,10 +145,10 @@ onBeforeUnmount(() => {
       class="pointer-events-none absolute z-10 rounded-md bg-stone-900/90 px-3 py-2 text-xs leading-5 text-white shadow-lg"
       :style="{ left: `${Math.min(hover.x + 14, (box?.clientWidth ?? 300) - 190)}px`, top: `${hover.y + 14}px` }"
     >
-      <div class="font-semibold">Knoten {{ hover.id + 1 }}</div>
-      <div>kam in Schritt {{ graph.birth[hover.id] }}</div>
-      <div>{{ graph.degrees[hover.id] }} Kontakte</div>
-      <div v-if="graph.model === 'fitness'">Fitness {{ de(graph.fitness[hover.id]) }}</div>
+      <div class="font-semibold">{{ ui.node }} {{ hover.id + 1 }}</div>
+      <div>{{ ui.arrived }} {{ graph.birth[hover.id] }}</div>
+      <div>{{ graph.degrees[hover.id] }} {{ ui.contacts }}</div>
+      <div v-if="graph.model === 'fitness'">{{ ui.fitness }} {{ format(ui.locale, graph.fitness[hover.id]) }}</div>
     </div>
   </div>
 </template>

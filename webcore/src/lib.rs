@@ -1,4 +1,4 @@
-//! Simulation core for the JavaScript web app. krABMaga's schedule grows the network
+//! Simulation core for the web app. krABMaga's schedule grows the network
 //! (same `NetState` as the headless runs); JS draws it and the explanation panel.
 //! Structured data crosses as JSON strings, node data as typed arrays.
 
@@ -85,8 +85,12 @@ impl Sim {
     }
 
     /// The live numbers for one metric's texts: {"name": "formatted value"}.
-    pub fn facts(&self, metric: &str) -> String {
-        let facts: BTreeMap<_, _> = explain::facts(metric, &self.state).into_iter().collect();
+    /// German uses a decimal comma, English a point.
+    pub fn facts(&self, metric: &str, lang: &str) -> String {
+        let facts: BTreeMap<_, _> = explain::facts(metric, &self.state)
+            .into_iter()
+            .map(|(k, v)| (k, if lang == "en" { v.replace(',', ".") } else { v }))
+            .collect();
         serde_json::to_string(&facts).expect("facts json")
     }
 
@@ -96,10 +100,16 @@ impl Sim {
     }
 }
 
-/// All panel texts (content/explain.toml) as JSON.
+/// All panel texts (content/explain.<lang>.toml) as JSON.
 #[wasm_bindgen]
-pub fn texts() -> String {
-    serde_json::to_string(&explain::texts()).expect("texts json")
+pub fn texts(lang: &str) -> String {
+    serde_json::to_string(&explain::texts(lang)).expect("texts json")
+}
+
+/// The five laws of success (content/laws.<lang>.toml) as JSON.
+#[wasm_bindgen]
+pub fn laws(lang: &str) -> String {
+    serde_json::to_string(&explain::laws(lang)).expect("laws json")
 }
 
 /// Metric ids in menu order.

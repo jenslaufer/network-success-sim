@@ -1,11 +1,15 @@
-# Explanations in the web app's right-hand panel, at three depths.
+# Explanations in the web app's panel, at three depths. English twin: explain.en.toml.
 #   everyday   – no charts, one number, what it means in real life
 #   understand – the distribution chart and how to read it
 #   maths      – formulas, live estimates, link to the derivation
 # `ba` / `er` / `fitness`: text for the Barabási–Albert, the random or the fitness network.
 # `fitness_link` (maths): report section for the fitness network, if it differs from `link`.
-# `{name}`: a live number from `facts` in src/explain.rs (a test checks that each one exists).
+# `{name}`: a live number from `facts` in src/explain.rs (tests check each one exists in both languages).
+# `$…$`: TeX (KaTeX); a line that is only `$…$` is shown as a display formula.
+#   Placeholders inside TeX stay unfilled; put live numbers outside the dollars.
+# `axes` (understand): chart labels, x then y.
 # A line ending in a backslash continues the paragraph; an empty line starts a new one.
+# Texts with TeX use literal strings ('''), where a backslash stays a backslash.
 
 [degree.everyday]
 question = "Wer hat die meisten Kontakte?"
@@ -35,10 +39,11 @@ Qualität verstärkt den Vorsprung, ersetzt ihn aber nicht: Fitte Spätstarter w
 label = "Grad"
 summary = "{n} Knoten · größter Hub: {kmax} Verbindungen · Mittel {mean}"
 measures = "Zahl der Verbindungen eines Knotens."
-reading = "Anteil der Knoten mit mindestens k Verbindungen, log-log."
+reading = "Anteil der Knoten mit mindestens $k$ Verbindungen, log-log."
+axes = ["Grad k", "Anteil mit Grad ≥ k"]
 ba = """
 Fast eine Gerade: ein Potenzgesetz – wenige Hubs, sehr viele Kleine. \
-Orange: BA-Theorie m(m+1)/(k(k+1))."""
+Orange: BA-Theorie $m(m+1)/(k(k+1))$."""
 er = """
 Bricht steil ab: Fast alle liegen nahe am Mittel, Hubs gibt es nicht. \
 Orange: Poisson-Verteilung."""
@@ -49,33 +54,40 @@ Die zehn größten haben im Mittel Fitness {fit_top}. Keine orange Kurve: Es gib
 [degree.maths]
 fitness_link = "reports/fitness.html"
 link = "reports/network_metrics.html#grad"
-ba = """
-Wachstum + bevorzugtes Anhängen: Π(k_i) = k_i / Σ_j k_j
-Kontinuum: dk_i/dt = k_i / 2t, also k_i(t) = m·(t / t_i)^½
-Exakt: P(K ≥ k) = m(m+1) / (k(k+1)),  p(k) = 2m(m+1) / (k(k+1)(k+2)) ~ k^−3
+ba = '''
+Wachstum und bevorzugtes Anhängen:
+$\Pi(k_i) = \dfrac{k_i}{\sum_j k_j}$
+Im Kontinuum wächst jeder Knoten mit der Wurzel der Zeit:
+$\dfrac{dk_i}{dt} = \dfrac{k_i}{2t} \;\Rightarrow\; k_i(t) = m\left(\dfrac{t}{t_i}\right)^{1/2}$
+Exakte Lösung:
+$P(K \ge k) = \dfrac{m(m+1)}{k(k+1)}$
+$p(k) = \dfrac{2m(m+1)}{k(k+1)(k+2)} \sim k^{-3}$
 
-Live: geschätztes γ = {gamma} (diskreter MLE, k ≥ {kmin}); k_max = {kmax}, erwartet ≈ m·√N = {kmax_pred}
+Live: geschätztes $\gamma$ = {gamma} (diskreter MLE, $k \ge$ {kmin}); $k_{\max}$ = {kmax}, erwartet $\approx m\sqrt{N}$ = {kmax_pred}
 
-Bei wenigen hundert Knoten streut die Schätzung stark. Belastbar ist der Fit im Report (N = 100 000)."""
-er = """
-G(N, M): M Kanten auf zufällige der N(N−1)/2 Paare.
-Grad binomial ≈ Poisson: p(k) = e^−λ · λ^k / k!,  λ = <k> = 2M/N
-Poisson heißt: Varianz = Mittel. Live: <k> = {mean}, Varianz = {var}
+Bei wenigen hundert Knoten streut die Schätzung stark. Belastbar ist der Fit im Report ($N$ = 100 000).'''
+er = '''
+$G(N, M)$: $M$ Kanten auf zufällige der $N(N-1)/2$ Paare. Der Grad ist binomial, für großes $N$ Poisson:
+$p(k) = e^{-\lambda}\,\dfrac{\lambda^k}{k!}, \qquad \lambda = \langle k \rangle = \dfrac{2M}{N}$
+Poisson heißt: Varianz = Mittel. Live: $\langle k \rangle$ = {mean}, Varianz = {var}
 
-Der größte Grad wächst nur langsam mit N, etwa wie ln N / ln ln N: Hubs bleiben aus.
-Riesenkomponente ab <k> > 1, ganz zusammenhängend ab <k> > ln N = {lnn}."""
-fitness = """
-Bevorzugtes Anhängen mit Fitness: Π_i = η_i·k_i / Σ_j η_j·k_j,  η ~ gleichverteilt auf [0, 1)
-Kontinuum: k_i(t) = m·(t / t_i)^β(η_i),  β(η) = η / C
-C löst C·ln(C / (C − 1)) = 2, also C ≈ 1,255. Fittere wachsen mit größerem Exponenten.
-Grad: p(k) ~ k^−(1+C) / ln k, also γ ≈ 2,255 mit log-Korrektur (Bianconi & Barabási 2001).
+Der größte Grad wächst nur langsam mit $N$, etwa wie $\ln N / \ln \ln N$: Hubs bleiben aus.
+Riesenkomponente ab $\langle k \rangle > 1$, ganz zusammenhängend ab $\langle k \rangle > \ln N$ = {lnn}.'''
+fitness = '''
+Bevorzugtes Anhängen mit Fitness, $\eta$ gleichverteilt auf $[0, 1)$:
+$\Pi_i = \dfrac{\eta_i k_i}{\sum_j \eta_j k_j}$
+Im Kontinuum wachsen Fittere mit größerem Exponenten:
+$k_i(t) = m\left(\dfrac{t}{t_i}\right)^{\beta(\eta_i)}, \qquad \beta(\eta) = \dfrac{\eta}{C}$
+$C$ löst $C \ln \frac{C}{C-1} = 2$, also $C \approx 1{,}255$. Die Gradverteilung (Bianconi & Barabási 2001):
+$p(k) \sim \dfrac{k^{-(1+C)}}{\ln k}$
+Also $\gamma \approx 2{,}255$ mit log-Korrektur.
 
-Live: geschätztes γ = {gamma} (k ≥ {kmin}); größter Hub {kmax}, Fitness {hub_eta}, Ankunft Nr. {hub_rank}
-Im Report (N = 100 000): γ = 2,56 ± 0,06, β folgt η/C.
+Live: geschätztes $\gamma$ = {gamma} ($k \ge$ {kmin}); größter Hub {kmax}, Fitness {hub_eta}, Ankunft Nr. {hub_rank}
+Im Report ($N$ = 100 000): $\gamma = 2{,}56 \pm 0{,}06$, $\beta$ folgt $\eta / C$.
 
-Überholen: Ein Spätstarter j mit η_j > η_i überholt i zur Zeit t* = (t_j^η_j / t_i^η_i)^(1/(η_j − η_i)).
-Kleiner Fitness-Abstand im Nenner: t* wird astronomisch groß."""
-
+Überholen: Ein Spätstarter $j$ mit $\eta_j > \eta_i$ überholt $i$ zur Zeit
+$t^* = \left(\dfrac{t_j^{\,\eta_j}}{t_i^{\,\eta_i}}\right)^{1/(\eta_j - \eta_i)}$
+Kleiner Fitness-Abstand im Nenner: $t^*$ wird astronomisch groß.'''
 [distance.everyday]
 question = "Wie weit ist jeder von jedem entfernt?"
 headline = "Zwischen zwei beliebigen Knoten liegen im Mittel {avg} Schritte."
@@ -99,6 +111,7 @@ label = "Kürzeste Wege"
 summary = "Mittlere Distanz {avg} · Durchmesser {diam} · verbunden: {connected} % der Paare"
 measures = "Kleinste Zahl an Schritten zwischen zwei Knoten."
 reading = "Anteil der verbundenen Knotenpaare je Distanz."
+axes = ["Distanz (Schritte)", "Anteil der Paare"]
 ba = "Wenige Schritte trotz vieler Knoten: eine kleine Welt. Hubs kürzen die Wege ab."
 er = """
 Auch eine kleine Welt, aber ohne Hubs sind die Wege länger. \
@@ -107,28 +120,29 @@ fitness = "Noch weniger Schritte als im BA-Netz: Größere Hubs kürzen die Wege
 
 [distance.maths]
 link = "reports/network_metrics.html#wege"
-ba = """
-Ultrakleine Welt: <d> ~ ln N / ln ln N für γ = 3 (Cohen & Havlin 2003);
-im Zufallsnetz dagegen <d> ~ ln N / ln <k>.
+ba = '''
+Ultrakleine Welt für $\gamma = 3$ (Cohen & Havlin 2003); im Zufallsnetz dagegen die kleine Welt rechts:
+$\langle d \rangle \sim \dfrac{\ln N}{\ln \ln N} \quad \text{statt} \quad \langle d \rangle \sim \dfrac{\ln N}{\ln \langle k \rangle}$
 
-Live: <d> = {avg}, Durchmesser {diam}; ln N / ln ln N = {pred_ba}
+Live: $\langle d \rangle$ = {avg}, Durchmesser {diam}; $\ln N / \ln \ln N$ = {pred_ba}
 
-Die Formel beschreibt, wie <d> mit N wächst, nicht den genauen Wert."""
-er = """
-Kleine Welt: <d> ≈ ln N / ln <k>. Jeder Schritt vervielfacht die Erreichbaren um etwa <k>.
+Die Formel beschreibt, wie $\langle d \rangle$ mit $N$ wächst, nicht den genauen Wert.'''
+er = '''
+Kleine Welt: Jeder Schritt vervielfacht die Erreichbaren um etwa $\langle k \rangle$.
+$\langle d \rangle \approx \dfrac{\ln N}{\ln \langle k \rangle}$
 
-Live: <d> = {avg}, ln N / ln <k> = {pred_er}, Durchmesser {diam}
+Live: $\langle d \rangle$ = {avg}, $\ln N / \ln \langle k \rangle$ = {pred_er}, Durchmesser {diam}
 
-Phasenübergang: Riesenkomponente ab <k> = 1, ganz zusammenhängend ab <k> ≈ ln N = {lnn}.
-Verbunden sind {connected} % der Paare."""
-fitness = """
-Die Gradverteilung ist breiter als im BA-Netz (γ ≈ 2,26 statt 3).
-Für 2 < γ < 3 gilt <d> ~ ln ln N (Cohen & Havlin 2003): noch kleiner als die kleine Welt des BA-Netzes.
+Phasenübergang: Riesenkomponente ab $\langle k \rangle = 1$, ganz zusammenhängend ab $\langle k \rangle \approx \ln N$ = {lnn}.
+Verbunden sind {connected} % der Paare.'''
+fitness = '''
+Die Gradverteilung ist breiter als im BA-Netz ($\gamma \approx 2{,}26$ statt 3).
+Für $2 < \gamma < 3$ gilt, noch kleiner als die kleine Welt des BA-Netzes (Cohen & Havlin 2003):
+$\langle d \rangle \sim \ln \ln N$
 
-Live: <d> = {avg}, Durchmesser {diam}
+Live: $\langle d \rangle$ = {avg}, Durchmesser {diam}
 
-Die Formel beschreibt, wie <d> mit N wächst, nicht den genauen Wert."""
-
+Die Formel beschreibt, wie $\langle d \rangle$ mit $N$ wächst, nicht den genauen Wert.'''
 [clustering.everyday]
 question = "Kennen sich meine Kontakte untereinander?"
 headline = "Von den Kontakten eines Knotens kennen sich im Mittel {c_pct} % untereinander."
@@ -155,6 +169,7 @@ label = "Clustering"
 summary = "Mittleres Clustering {c}"
 measures = "Wie viele meiner Kontakte kennen sich untereinander (0 bis 1)."
 reading = "Mittleres Clustering je Grad, x logarithmisch."
+axes = ["Grad k", "Mittleres Clustering"]
 ba = "Klein und mit wachsendem Netz sinkend: Ihm fehlen die Dreiecke echter sozialer Netze."
 er = "Fast null: Dreiecke entstehen nur zufällig."
 fitness = """
@@ -163,27 +178,30 @@ Im Fitness-Netz zielen viele auf dieselben fitten Hubs."""
 
 [clustering.maths]
 link = "reports/network_metrics.html#clustering"
-ba = """
-Lokal: C_i = 2·L_i / (k_i(k_i − 1)), L_i = Kanten zwischen den Nachbarn von i
+ba = '''
+Lokal, mit $L_i$ = Kanten zwischen den Nachbarn von $i$:
+$C_i = \dfrac{2 L_i}{k_i (k_i - 1)}$
 
-BA: <C> ~ (ln N)² / N. Sinkt mit N, nur langsamer als im Zufallsnetz.
+BA: Sinkt mit $N$, nur langsamer als im Zufallsnetz.
+$\langle C \rangle \sim \dfrac{(\ln N)^2}{N}$
 
-Live: <C> = {c}; (ln N)²/N = {pred_ba} (nur die Größenordnung, der Vorfaktor fehlt)"""
-er = """
-Lokal: C_i = 2·L_i / (k_i(k_i − 1)), L_i = Kanten zwischen den Nachbarn von i
+Live: $\langle C \rangle$ = {c}; $(\ln N)^2 / N$ = {pred_ba} (nur die Größenordnung, der Vorfaktor fehlt)'''
+er = '''
+Lokal, mit $L_i$ = Kanten zwischen den Nachbarn von $i$:
+$C_i = \dfrac{2 L_i}{k_i (k_i - 1)}$
 
-Zufallsnetz: Jedes Paar ist mit p verbunden, also auch zwei Nachbarn.
-Daher C = p ≈ <k> / N, unabhängig vom Grad.
+Zufallsnetz: Jedes Paar ist mit $p$ verbunden, also auch zwei Nachbarn. Daher, unabhängig vom Grad:
+$C = p \approx \dfrac{\langle k \rangle}{N}$
 
-Live: <C> = {c}; <k>/N = {pred_er}"""
-fitness = """
-Lokal: C_i = 2·L_i / (k_i(k_i − 1)), L_i = Kanten zwischen den Nachbarn von i
+Live: $\langle C \rangle$ = {c}; $\langle k \rangle / N$ = {pred_er}'''
+fitness = '''
+Lokal, mit $L_i$ = Kanten zwischen den Nachbarn von $i$:
+$C_i = \dfrac{2 L_i}{k_i (k_i - 1)}$
 
-Ein Knoten mit k = 2 hat C = 1, wenn seine beiden Ziele verbunden sind, sonst 0.
+Ein Knoten mit $k = 2$ hat $C = 1$, wenn seine beiden Ziele verbunden sind, sonst 0.
 Fitness bündelt die Ziele auf wenige Hubs, also schließen mehr Neue ein Dreieck.
 
-Live: <C> = {c}; zum Vergleich die BA-Größenordnung (ln N)²/N = {pred_ba}"""
-
+Live: $\langle C \rangle$ = {c}; zum Vergleich die BA-Größenordnung $(\ln N)^2 / N$ = {pred_ba}'''
 [betweenness.everyday]
 question = "Wer vermittelt zwischen den anderen?"
 headline = "Durch den wichtigsten Vermittler laufen {top} % aller kürzesten Wege."
@@ -211,6 +229,7 @@ label = "Betweenness (Vermittler)"
 summary = "Größter Vermittler liegt auf {top} % aller kürzesten Wege"
 measures = "Anteil aller kürzesten Wege, die durch einen Knoten laufen: Wer vermittelt?"
 reading = "Anteil der Knoten mit mindestens diesem Wert, log-log."
+axes = ["Betweenness", "Anteil mit Wert ≥ x"]
 ba = "Die Vermittlung ballt sich bei wenigen Hubs – sie trifft ein gezielter Angriff."
 er = "Die Vermittlung verteilt sich breit, kein Knoten ist unersetzlich."
 fitness = "Noch stärker bei wenigen Hubs geballt als im BA-Netz: Ein gezielter Angriff trifft hier am härtesten."
@@ -218,36 +237,36 @@ fitness = "Noch stärker bei wenigen Hubs geballt als im BA-Netz: Ein gezielter 
 [betweenness.maths]
 fitness_link = "reports/robustness.html#schwelle"
 link = "reports/network_metrics.html#betweenness"
-ba = """
-b_i = Σ über Paare s<t ohne i: σ_st(i) / σ_st, normiert durch (N−1)(N−2)/2
-σ_st = Zahl kürzester Wege von s nach t, σ_st(i) = davon durch i
-Berechnung: Brandes-Algorithmus, O(N·E)
+ba = '''
+Mit $\sigma_{st}$ = Zahl kürzester Wege von $s$ nach $t$ und $\sigma_{st}(i)$ = davon durch $i$:
+$b_i = \dfrac{2}{(N-1)(N-2)} \sum_{s<t;\; s,t \ne i} \dfrac{\sigma_{st}(i)}{\sigma_{st}}$
+Berechnung: Brandes-Algorithmus, $O(N \cdot E)$
 
-In zusammenhängenden Netzen gilt Σ_i b_i (unnormiert) = Σ_Paare (d_st − 1):
-Jeder Weg braucht d − 1 Vermittler.
+In zusammenhängenden Netzen braucht jeder Weg $d - 1$ Vermittler; ohne die Normierung gilt:
+$\sum_i b_i = \sum_{s<t} (d_{st} - 1)$
 
 BA: Die Verteilung hat einen schweren Rand (Goh et al. 2001). Hubs sammeln den Großteil.
-Live: max b = {top} %, Mittel {mean} %"""
-er = """
-b_i = Σ über Paare s<t ohne i: σ_st(i) / σ_st, normiert durch (N−1)(N−2)/2
-σ_st = Zahl kürzester Wege von s nach t, σ_st(i) = davon durch i
+Live: größtes $b$ = {top} %, Mittel {mean} %'''
+er = '''
+Mit $\sigma_{st}$ = Zahl kürzester Wege von $s$ nach $t$ und $\sigma_{st}(i)$ = davon durch $i$:
+$b_i = \dfrac{2}{(N-1)(N-2)} \sum_{s<t;\; s,t \ne i} \dfrac{\sigma_{st}(i)}{\sigma_{st}}$
 
-In zusammenhängenden Netzen gilt Σ_i b_i (unnormiert) = Σ_Paare (d_st − 1):
-Jeder Weg braucht d − 1 Vermittler.
+In zusammenhängenden Netzen braucht jeder Weg $d - 1$ Vermittler; ohne die Normierung gilt:
+$\sum_i b_i = \sum_{s<t} (d_{st} - 1)$
 
 Zufallsnetz: Die Verteilung ist schmal, der größte Wert liegt nicht weit über dem Mittel.
-Live: max b = {top} %, Mittel {mean} %"""
-fitness = """
-b_i = Σ über Paare s<t ohne i: σ_st(i) / σ_st, normiert durch (N−1)(N−2)/2
-σ_st = Zahl kürzester Wege von s nach t, σ_st(i) = davon durch i
+Live: größtes $b$ = {top} %, Mittel {mean} %'''
+fitness = '''
+Mit $\sigma_{st}$ = Zahl kürzester Wege von $s$ nach $t$ und $\sigma_{st}(i)$ = davon durch $i$:
+$b_i = \dfrac{2}{(N-1)(N-2)} \sum_{s<t;\; s,t \ne i} \dfrac{\sigma_{st}(i)}{\sigma_{st}}$
 
-Live: max b = {top} %, Mittel {mean} %
+Live: größtes $b$ = {top} %, Mittel {mean} %
 
-Robustheit (Molloy–Reed; Cohen et al. 2000): Das Netz zerfällt bei zufälligem Ausfall erst bei f_c = 1 − 1/(κ − 1), κ = <k²>/<k>.
-Je breiter die Gradverteilung, desto größer κ: robust gegen Zufall. Das zeigt sich erst bei großem N;
+Robustheit (Molloy–Reed; Cohen et al. 2000): Bei zufälligem Ausfall zerfällt das Netz erst beim Anteil
+$f_c = 1 - \dfrac{1}{\kappa - 1}, \qquad \kappa = \dfrac{\langle k^2 \rangle}{\langle k \rangle}$
+Je breiter die Gradverteilung, desto größer $\kappa$: robust gegen Zufall. Das zeigt sich erst bei großem $N$;
 bei 10 000 Knoten zerfallen BA und Fitness beide bei 84 %. Ein gezielter Angriff
-nimmt aber zuerst die Hubs, und mit ihnen fällt κ schnell."""
-
+nimmt aber zuerst die Hubs, und mit ihnen fällt $\kappa$ schnell.'''
 [core.everyday]
 question = "Gibt es einen harten Kern?"
 headline = "{core_share} % der Knoten gehören zum innersten Kern (Stufe {kcore})."
@@ -272,8 +291,9 @@ Auch hier gibt es keinen inneren Zirkel, nur sehr große Sterne."""
 [core.understand]
 label = "k-Kern"
 summary = "Höchste Kernzahl {kcore}"
-measures = "Größtes k, für das der Knoten in einem Teilnetz liegt, in dem jeder ≥ k Nachbarn darin hat."
+measures = "Größtes $k$, für das der Knoten in einem Teilnetz liegt, in dem jeder ≥ k Nachbarn darin hat."
 reading = "Anteil der Knoten je Kernzahl."
+axes = ["Kernzahl", "Anteil der Knoten"]
 ba = """
 Alle haben genau m: Jeder Neue bringt m Kanten mit, dichtere Kerne entstehen nicht. \
 Hubs sind Sterne, keine Klubs."""
@@ -282,28 +302,27 @@ fitness = "Wie im BA-Netz haben alle genau m: Fitness verteilt die Kanten um, di
 
 [core.maths]
 link = "reports/network_metrics.html#kern"
-ba = """
-k-Kern: größtes Teilnetz, in dem jeder Knoten ≥ k Nachbarn im Teilnetz hat.
-Kernzahl eines Knotens: das größte solche k. Berechnung: wiederholt den kleinsten Grad abschälen.
+ba = '''
+$k$-Kern: größtes Teilnetz, in dem jeder Knoten $\ge k$ Nachbarn im Teilnetz hat.
+Kernzahl eines Knotens: das größte solche $k$. Berechnung: wiederholt den kleinsten Grad abschälen.
 
-BA: Beim Eintreffen hat jeder Knoten genau m Kanten zu Älteren.
-Schält man in umgekehrter Ankunftsreihenfolge, hat jeder ≥ m, aber der Neueste nur m.
-Also ist die Kernzahl für alle genau m (hier m = {m}). Live: höchste Kernzahl {kcore}"""
-er = """
-k-Kern: größtes Teilnetz, in dem jeder Knoten ≥ k Nachbarn im Teilnetz hat.
-Kernzahl eines Knotens: das größte solche k. Berechnung: wiederholt den kleinsten Grad abschälen.
+BA: Beim Eintreffen hat jeder Knoten genau $m$ Kanten zu Älteren.
+Schält man in umgekehrter Ankunftsreihenfolge, hat jeder $\ge m$, aber der Neueste nur $m$.
+Also ist die Kernzahl für alle genau $m$ (hier $m$ = {m}). Live: höchste Kernzahl {kcore}'''
+er = '''
+$k$-Kern: größtes Teilnetz, in dem jeder Knoten $\ge k$ Nachbarn im Teilnetz hat.
+Kernzahl eines Knotens: das größte solche $k$. Berechnung: wiederholt den kleinsten Grad abschälen.
 
-Zufallsnetz: Für k ≥ 3 taucht der k-Kern schlagartig auf, sobald <k> eine Schwelle
+Zufallsnetz: Für $k \ge 3$ taucht der $k$-Kern schlagartig auf, sobald $\langle k \rangle$ eine Schwelle
 überschreitet, und umfasst dann gleich einen festen Anteil des Netzes (Pittel, Spencer & Wormald 1996).
 
-Live: höchste Kernzahl {kcore}, {core_share} % im innersten Kern"""
-fitness = """
-k-Kern: größtes Teilnetz, in dem jeder Knoten ≥ k Nachbarn im Teilnetz hat.
+Live: höchste Kernzahl {kcore}, {core_share} % im innersten Kern'''
+fitness = '''
+$k$-Kern: größtes Teilnetz, in dem jeder Knoten $\ge k$ Nachbarn im Teilnetz hat.
 
-Das Argument aus dem BA-Modell gilt unverändert: Jeder Neue bringt genau m Kanten zu Älteren mit.
-Schält man in umgekehrter Ankunftsreihenfolge, hat der Neueste nur m.
-Also ist die Kernzahl für alle genau m (hier m = {m}). Live: höchste Kernzahl {kcore}"""
-
+Das Argument aus dem BA-Modell gilt unverändert: Jeder Neue bringt genau $m$ Kanten zu Älteren mit.
+Schält man in umgekehrter Ankunftsreihenfolge, hat der Neueste nur $m$.
+Also ist die Kernzahl für alle genau $m$ (hier $m$ = {m}). Live: höchste Kernzahl {kcore}'''
 [neighbour.everyday]
 question = "Haben meine Freunde mehr Freunde als ich?"
 headline = "Ein zufällig gewählter Kontakt hat im Mittel {friend} Kontakte, der Durchschnitt liegt bei {mean}."
@@ -330,31 +349,35 @@ label = "Nachbargrad"
 summary = "Freundschaftsparadox: Am Ende einer zufälligen Kante sitzt im Mittel Grad {friend}, der Durchschnitt ist {mean}"
 measures = "Mittlerer Grad meiner Nachbarn, gegen meinen eigenen Grad."
 reading = "Fällt die Kurve, hängen Kleine an Großen (disassortativ)."
+axes = ["Eigener Grad k", "Grad der Nachbarn"]
 ba = "Sie fällt: Wer wenig Kontakte hat, ist oft mit einem Hub verbunden."
 er = "Sie ist flach: Der Grad der Nachbarn hängt nicht vom eigenen ab."
 fitness = "Sie fällt steiler als im BA-Netz: Kleine hängen an wenigen sehr großen Hubs."
 
 [neighbour.maths]
 link = "reports/network_metrics.html#nachbargrad"
-ba = """
-k_nn(k) = mittlerer Grad der Nachbarn von Knoten mit Grad k
-Am Ende einer zufälligen Kante: <k²>/<k> = <k> + σ²/<k> ≥ <k> (Freundschaftsparadox)
-Live: <k²>/<k> = {friend}, <k> = {mean}. Die breite Gradverteilung (großes σ²) macht den Abstand groß.
+ba = '''
+$k_{nn}(k)$ = mittlerer Grad der Nachbarn von Knoten mit Grad $k$.
+Am Ende einer zufälligen Kante sitzt im Mittel mehr als der Durchschnitt (Freundschaftsparadox):
+$\dfrac{\langle k^2 \rangle}{\langle k \rangle} = \langle k \rangle + \dfrac{\sigma^2}{\langle k \rangle} \ge \langle k \rangle$
+Live: $\langle k^2 \rangle / \langle k \rangle$ = {friend}, $\langle k \rangle$ = {mean}. Die breite Gradverteilung (großes $\sigma^2$) macht den Abstand groß.
 
-Assortativität r = Pearson-Korrelation der Grade an beiden Kantenenden (Newman 2002).
-Live: r = {r}. Im BA-Modell geht r für großes N gegen 0;
-in endlichen Netzen ist es leicht negativ: Hubs finden nicht genug andere Hubs."""
-er = """
-k_nn(k) = mittlerer Grad der Nachbarn von Knoten mit Grad k
-Am Ende einer zufälligen Kante: <k²>/<k> = <k> + σ²/<k> ≥ <k> (Freundschaftsparadox)
-Poisson: σ² = <k>, also <k²>/<k> = <k> + 1. Live: {friend} bei <k> = {mean}
+Assortativität $r$ = Pearson-Korrelation der Grade an beiden Kantenenden (Newman 2002).
+Live: $r$ = {r}. Im BA-Modell geht $r$ für großes $N$ gegen 0;
+in endlichen Netzen ist es leicht negativ: Hubs finden nicht genug andere Hubs.'''
+er = '''
+$k_{nn}(k)$ = mittlerer Grad der Nachbarn von Knoten mit Grad $k$.
+Am Ende einer zufälligen Kante sitzt im Mittel mehr als der Durchschnitt (Freundschaftsparadox):
+$\dfrac{\langle k^2 \rangle}{\langle k \rangle} = \langle k \rangle + \dfrac{\sigma^2}{\langle k \rangle} \ge \langle k \rangle$
+Poisson: $\sigma^2 = \langle k \rangle$, also $\langle k^2 \rangle / \langle k \rangle = \langle k \rangle + 1$. Live: {friend} bei $\langle k \rangle$ = {mean}
 
-Assortativität r = Pearson-Korrelation der Grade an beiden Kantenenden (Newman 2002).
-Live: r = {r}. Kanten wählen ihre Enden unabhängig vom Grad, also r ≈ 0 und k_nn(k) flach."""
-fitness = """
-k_nn(k) = mittlerer Grad der Nachbarn von Knoten mit Grad k
-Am Ende einer zufälligen Kante: <k²>/<k> = <k> + σ²/<k> ≥ <k>
-Live: <k²>/<k> = {friend}, <k> = {mean}. Die Varianz ist größer als im BA-Netz, der Abstand also auch.
+Assortativität $r$ = Pearson-Korrelation der Grade an beiden Kantenenden (Newman 2002).
+Live: $r$ = {r}. Kanten wählen ihre Enden unabhängig vom Grad, also $r \approx 0$ und $k_{nn}(k)$ flach.'''
+fitness = '''
+$k_{nn}(k)$ = mittlerer Grad der Nachbarn von Knoten mit Grad $k$.
+Am Ende einer zufälligen Kante sitzt im Mittel mehr als der Durchschnitt:
+$\dfrac{\langle k^2 \rangle}{\langle k \rangle} = \langle k \rangle + \dfrac{\sigma^2}{\langle k \rangle} \ge \langle k \rangle$
+Live: $\langle k^2 \rangle / \langle k \rangle$ = {friend}, $\langle k \rangle$ = {mean}. Die Varianz ist größer als im BA-Netz, der Abstand also auch.
 
-Assortativität r = Pearson-Korrelation der Grade an beiden Kantenenden (Newman 2002).
-Live: r = {r}. Wenige große Hubs finden kaum ihresgleichen: r ist negativer als im BA-Netz."""
+Assortativität $r$ = Pearson-Korrelation der Grade an beiden Kantenenden (Newman 2002).
+Live: $r$ = {r}. Wenige große Hubs finden kaum ihresgleichen: $r$ ist negativer als im BA-Netz.'''

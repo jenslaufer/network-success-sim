@@ -1,5 +1,5 @@
 //! What the explanation panel plots per metric: simulation points, optional theory curve,
-//! chart type and axes. Raw values; the caller applies log axes. Shared by both web apps.
+//! chart type and log axes. Raw values; axis labels are in the texts.
 
 use crate::metrics;
 use crate::net::{Model, NetState};
@@ -13,8 +13,6 @@ pub struct Series {
     pub bars: bool,
     pub log_x: bool,
     pub log_y: bool,
-    pub x_label: &'static str,
-    pub y_label: &'static str,
 }
 
 fn positive(points: impl IntoIterator<Item = (f64, f64)>) -> Vec<[f64; 2]> {
@@ -71,31 +69,23 @@ pub fn compute(metric: &str, s: &NetState) -> Series {
                 theory: positive(theory),
                 log_x: true,
                 log_y: true,
-                x_label: "Grad k",
-                y_label: "Anteil mit Grad ≥ k",
                 ..Default::default()
             }
         }
         "distance" => Series {
             points: shares(&metrics::distance_counts(g)),
             bars: true,
-            x_label: "Distanz (Schritte)",
-            y_label: "Anteil der Paare",
             ..Default::default()
         },
         "clustering" => Series {
             points: by_degree(s, &metrics::local_clustering(g)),
             log_x: true,
-            x_label: "Grad k",
-            y_label: "Mittleres Clustering",
             ..Default::default()
         },
         "betweenness" => Series {
             points: positive(metrics::ccdf(&metrics::betweenness(g))),
             log_x: true,
             log_y: true,
-            x_label: "Betweenness",
-            y_label: "Anteil mit Wert ≥ x",
             ..Default::default()
         },
         "core" => {
@@ -107,16 +97,12 @@ pub fn compute(metric: &str, s: &NetState) -> Series {
             Series {
                 points: shares(&counts),
                 bars: true,
-                x_label: "Kernzahl",
-                y_label: "Anteil der Knoten",
                 ..Default::default()
             }
         }
         "neighbour" => Series {
             points: by_degree(s, &metrics::neighbour_degree(g)),
             log_x: true,
-            x_label: "Eigener Grad k",
-            y_label: "Grad der Nachbarn",
             ..Default::default()
         },
         _ => panic!("unknown metric {metric}"),

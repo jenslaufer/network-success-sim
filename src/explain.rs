@@ -1,12 +1,16 @@
-//! Explanations at three depths (everyday, understanding, mathematics), per metric and model.
-//! The texts live in `content/explain.toml`; `{name}` placeholders are filled from `facts`.
+//! Explanations at three depths (everyday, understanding, mathematics), per metric and model,
+//! and Barabási's five laws of success. Texts live in `content/*.{de,en}.toml`;
+//! `{name}` placeholders are filled from `facts`, `$…$` is TeX rendered by the web app.
 
 use crate::net::NetState;
 use crate::{metrics, stats};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-/// Metric ids, in menu order; each is a table in `content/explain.toml`.
+/// Text languages; each has `content/explain.<lang>.toml` and `content/laws.<lang>.toml`.
+pub const LANGS: [&str; 2] = ["de", "en"];
+
+/// Metric ids, in menu order; each is a table in `content/explain.<lang>.toml`.
 pub const METRICS: [&str; 6] = [
     "degree",
     "distance",
@@ -41,6 +45,8 @@ pub struct Understand {
     pub summary: String,
     pub measures: String,
     pub reading: String,
+    /// Chart axis labels: x, y.
+    pub axes: [String; 2],
     #[serde(flatten)]
     pub text: PerModel,
 }
@@ -72,6 +78,8 @@ impl MetricText {
             &e.text.er,
             &e.text.fitness,
             &u.summary,
+            &u.measures,
+            &u.reading,
             &u.text.ba,
             &u.text.er,
             &u.text.fitness,
@@ -82,15 +90,71 @@ impl MetricText {
     }
 }
 
-pub fn texts() -> HashMap<String, MetricText> {
-    toml::from_str(include_str!("../content/explain.toml")).expect("content/explain.toml")
+/// One of the five laws: what it says, and what this simulation shows of it.
+#[derive(Deserialize, Serialize)]
+pub struct Law {
+    pub title: String,
+    pub says: String,
+    pub formula: Option<String>,
+    /// Per model, with live numbers from the degree `facts`; `None`: not simulated yet.
+    pub here: Option<PerModel>,
 }
 
-/// Replace each `{name}` by its value.
+impl Law {
+    pub fn templates(&self) -> Vec<&str> {
+        let mut t = vec![self.title.as_str(), &self.says];
+        t.extend(self.formula.as_deref());
+        if let Some(h) = &self.here {
+            t.extend([h.ba.as_str(), &h.er, &h.fitness]);
+        }
+        t
+    }
+}
+
+#[derive(Deserialize)]
+struct Laws {
+    law: Vec<Law>,
+}
+
+pub fn texts(lang: &str) -> HashMap<String, MetricText> {
+    let src = match lang {
+        "de" => include_str!("../content/explain.de.toml"),
+        "en" => include_str!("../content/explain.en.toml"),
+        _ => panic!("unknown language {lang}"),
+    };
+    toml::from_str(src).unwrap_or_else(|e| panic!("content/explain.{lang}.toml: {e}"))
+}
+
+pub fn laws(lang: &str) -> Vec<Law> {
+    let src = match lang {
+        "de" => include_str!("../content/laws.de.toml"),
+        "en" => include_str!("../content/laws.en.toml"),
+        _ => panic!("unknown language {lang}"),
+    };
+    let laws: Laws =
+        toml::from_str(src).unwrap_or_else(|e| panic!("content/laws.{lang}.toml: {e}"));
+    laws.law
+}
+
+/// Replace each `{name}` by its value; TeX between dollars keeps its braces.
 pub fn fill(template: &str, values: &[(&str, String)]) -> String {
-    values.iter().fold(template.to_string(), |s, (k, v)| {
-        s.replace(&format!("{{{k}}}"), v)
-    })
+    let text = |part: &str| {
+        values.iter().fold(part.to_string(), |s, (k, v)| {
+            s.replace(&format!("{{{k}}}"), v)
+        })
+    };
+    template
+        .split('$')
+        .enumerate()
+        .map(|(i, part)| {
+            if i % 2 == 0 {
+                text(part)
+            } else {
+                part.to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("$")
 }
 
 /// German number format; "–" if undefined.
@@ -125,12 +189,15 @@ pub fn facts(metric: &str, s: &NetState) -> Vec<(&'static str, String)> {
             let early = deg.len() / 10;
             let hub = ids.first().copied().unwrap_or(0);
             let eta = |i: usize| s.fitness.get(i).copied().unwrap_or(f64::NAN);
+            let deg_max = deg.iter().copied().max().unwrap_or(0) as f64;
             vec![
                 ("n", de(n, 0)),
-                ("kmax", de(deg.iter().copied().max().unwrap_or(0) as f64, 0)),
+                ("kmax", de(deg_max, 0)),
                 ("kmax_pred", de(m as f64 * n.sqrt(), 0)),
                 ("mean", de(k_mean, 1)),
                 ("var", de(var, 1)),
+                // law 2: how far success outgrows the average
+                ("ratio", de(deg_max / k_mean.max(f64::MIN_POSITIVE), 0)),
                 ("top5", de(100.0 * metrics::top_share(&deg, 0.05), 0)),
                 ("gamma", de(stats::powerlaw_alpha_mle(&deg, kmin), 2)),
                 ("kmin", kmin.to_string()),

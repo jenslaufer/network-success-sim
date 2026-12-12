@@ -6,3 +6,10 @@
   --color-sim: #257de0;
   --color-theory: #f47230;
 }
+
+/* long display formulas scroll on phones instead of breaking the panel */
+.katex-display {
+  margin: 0.4em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}

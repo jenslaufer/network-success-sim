@@ -1,9 +1,8 @@
 # All Rust runs in Docker (compose service `rust`); R/Quarto run on the host.
 RUN  := docker compose run --rm rust
-WASM := /target/wasm32-unknown-unknown/wasm/viz.wasm
 SEEDS := 1 2 3 4 5
 
-.PHONY: image test sim report web web2 up url down
+.PHONY: image test sim report web up url down
 
 image:
 	docker compose --profile dev build
@@ -25,17 +24,12 @@ report:
 	quarto render analysis/robustness.qmd
 	mkdir -p web/reports && cp analysis/*.html web/reports/
 
+# Web app → web/: Rust core as wasm (webcore/), UI in ui/ (Vue, Vite, Tailwind, KaTeX); Node on the host
 web:
-	$(RUN) sh -c 'cargo build --profile wasm --bin viz --features visualization_wasm --target wasm32-unknown-unknown \
-	  && wasm-bindgen --target web --no-typescript --out-dir web/pkg $(WASM) \
-	  && wasm-opt -Oz --strip-debug --strip-producers -o web/pkg/viz_bg.wasm web/pkg/viz_bg.wasm'
-
-# JavaScript web app → web/v2/: Rust core as wasm (webcore/), UI in ui/ (Vue, Vite, Tailwind)
-web2:
 	$(RUN) sh -c 'cd webcore && cargo build --release --target wasm32-unknown-unknown \
 	  && wasm-bindgen --target web --no-typescript --out-dir ../ui/src/wasm /target/wasm32-unknown-unknown/release/webcore.wasm \
 	  && wasm-opt -Oz --strip-debug --strip-producers -o ../ui/src/wasm/webcore_bg.wasm ../ui/src/wasm/webcore_bg.wasm'
-	cd ui && npm ci && npm run build
+	cd ui && npm ci && npm test && rm -rf ../web/assets && npm run build
 
 up:
 	docker compose up -d

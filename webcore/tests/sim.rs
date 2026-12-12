@@ -1,4 +1,4 @@
-use webcore::{Sim, metric_ids, texts};
+use webcore::{Sim, laws, metric_ids, texts};
 
 #[test]
 fn grows_to_the_ba_edge_count() {
@@ -39,10 +39,11 @@ fn json_for_the_panel() {
     let mut s = Sim::new("fitness", 80, 2, 1);
     while !s.step(100) {}
     let ids: Vec<String> = serde_json::from_str(&metric_ids()).unwrap();
-    let texts: serde_json::Value = serde_json::from_str(&texts()).unwrap();
+    let texts: serde_json::Value = serde_json::from_str(&texts("en")).unwrap();
     for id in &ids {
         assert!(texts[id]["everyday"]["fitness"].is_string(), "{id}");
-        let facts: serde_json::Value = serde_json::from_str(&s.facts(id)).unwrap();
+        assert!(texts[id]["understand"]["axes"].is_array(), "{id}");
+        let facts: serde_json::Value = serde_json::from_str(&s.facts(id, "de")).unwrap();
         assert!(
             facts.as_object().unwrap().values().all(|v| v.is_string()),
             "{id}"
@@ -50,6 +51,25 @@ fn json_for_the_panel() {
         let series: serde_json::Value = serde_json::from_str(&s.series(id)).unwrap();
         assert!(series["points"].is_array(), "{id}");
     }
+}
+
+#[test]
+fn laws_as_json() {
+    let laws: serde_json::Value = serde_json::from_str(&laws("de")).unwrap();
+    assert_eq!(laws.as_array().unwrap().len(), 5);
+    assert!(laws[3]["here"].is_null());
+}
+
+/// English numbers use a decimal point: "4.0", not "4,0".
+#[test]
+fn facts_follow_the_language() {
+    let mut s = Sim::new("ba", 300, 2, 1);
+    while !s.step(100) {}
+    let mean = |lang| {
+        let f: serde_json::Value = serde_json::from_str(&s.facts("degree", lang)).unwrap();
+        f["mean"].as_str().unwrap().to_string()
+    };
+    assert_eq!((mean("de"), mean("en")), ("4,0".into(), "4.0".into()));
 }
 
 #[test]
