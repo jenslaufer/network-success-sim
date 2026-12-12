@@ -325,7 +325,7 @@ Schält man in umgekehrter Ankunftsreihenfolge, hat der Neueste nur $m$.
 Also ist die Kernzahl für alle genau $m$ (hier $m$ = {m}). Live: höchste Kernzahl {kcore}'''
 [neighbour.everyday]
 question = "Haben meine Freunde mehr Freunde als ich?"
-headline = "Ein zufällig gewählter Kontakt hat im Mittel {friend} Kontakte, der Durchschnitt liegt bei {mean}."
+headline = "Am Ende einer zufälligen Verbindung sitzt im Mittel jemand mit {friend} Kontakten. Der Durchschnitt liegt bei {mean}."
 ba = """
 Das Freundschaftsparadox: Deine Freunde haben im Schnitt mehr Freunde als du. \
 Nicht weil du unbeliebt bist, sondern weil Vielvernetzte in vielen Freundeslisten auftauchen. \

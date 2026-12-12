@@ -6,7 +6,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends pkg-config libfontconfig1-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Web app: wasm32 target + bindgen CLI; version must match wasm-bindgen in Cargo.lock
+# Web app: wasm32 target + bindgen CLI; version must match the wasm-bindgen pin in webcore/Cargo.toml
 ARG WASM_BINDGEN=0.2.130
 RUN rustup target add wasm32-unknown-unknown && rustup component add rustfmt \
     && cargo install --locked wasm-bindgen-cli --version ${WASM_BINDGEN}

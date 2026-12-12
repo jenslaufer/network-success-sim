@@ -36,8 +36,8 @@ ba = """
 Alle haben dieselbe Fitness, die Leistung ist also überall gleich. Der Erfolg nicht: \
 Der größte Hub hat {ratio}-mal so viele Kontakte wie der Durchschnitt."""
 er = """
-Ohne Rückkopplung bleibt auch der Erfolg begrenzt: \
-Der größte Knoten hat nur {ratio}-mal so viele Kontakte wie der Durchschnitt."""
+Ohne Rückkopplung bleibt der Erfolg nah am Durchschnitt: Der größte Knoten hat nur \
+{ratio}-mal so viele Kontakte wie der Durchschnitt, und mit dem Netz wächst er nur sehr langsam."""
 fitness = """
 Die Fitness liegt zwischen 0 und 1, der Fitteste ist also höchstens doppelt so fit wie der Durchschnitt. \
 Der größte Hub hat aber {ratio}-mal so viele Kontakte wie der Durchschnitt."""

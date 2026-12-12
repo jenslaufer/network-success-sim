@@ -100,7 +100,8 @@ export const fill = (template, facts) =>
 /** Paragraphs are separated by blank lines; single line breaks stay (formulas). */
 export const paragraphs = (text) => text.trim().split(/\n\s*\n/)
 
-const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const escape = (s) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 /** One line as HTML: prose escaped, $…$ typeset; a line that is only $…$ is a display formula. */
 export function richLine(line) {

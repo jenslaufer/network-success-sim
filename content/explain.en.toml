@@ -325,7 +325,7 @@ Peeling in reverse order of arrival, the newest has only $m$.
 So the core number is exactly $m$ for all (here $m$ = {m}). Live: highest core number {kcore}'''
 [neighbour.everyday]
 question = "Do my friends have more friends than I do?"
-headline = "Pick someone at random, then one of their contacts: that contact has {friend} contacts on average. The overall average is {mean}."
+headline = "At the end of a random link sits someone with {friend} contacts on average. The overall average is {mean}."
 ba = """
 The friendship paradox: on average, your friends have more friends than you do. \
 Not because you are unpopular, but because well-connected people show up on many friend lists. \

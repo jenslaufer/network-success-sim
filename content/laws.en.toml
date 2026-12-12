@@ -36,8 +36,8 @@ ba = """
 Everyone has the same fitness, so performance is equal everywhere. Success is not: \
 the biggest hub has {ratio} times as many contacts as the average."""
 er = """
-Without feedback, success stays bounded too: \
-the biggest node has only {ratio} times as many contacts as the average."""
+Without feedback, success stays close to the average: the biggest node has only \
+{ratio} times as many contacts as the average, and it grows only very slowly with the network."""
 fitness = """
 Fitness lies between 0 and 1, so the fittest is at most twice as fit as the average. \
 Yet the biggest hub has {ratio} times as many contacts as the average."""
