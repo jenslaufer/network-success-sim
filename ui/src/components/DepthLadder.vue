@@ -1,14 +1,14 @@
 <script setup>
 // Depth adds, never replaces: "Show the chart" (understand), inside it "The maths".
 import { computed } from 'vue'
-import { fill, paragraphs, rich } from '../content.js'
+import { fill, paragraphs, rich, siteHref } from '../content.js'
 import MetricChart from './MetricChart.vue'
 
 const props = defineProps({ t: Object, model: String, facts: Object, series: Object, ui: Object })
 const chart = defineModel('chart', { type: Boolean })
 const maths = defineModel('maths', { type: Boolean })
 const f = (text) => fill(text, props.facts ?? {})
-const link = computed(() => (props.model === 'fitness' && props.t.maths.fitness_link) || props.t.maths.link)
+const link = computed(() => siteHref((props.model === 'fitness' && props.t.maths.fitness_link) || props.t.maths.link))
 const row = 'ix -mx-2 flex h-12 items-center gap-2 border-t border-hair px-2 text-left text-ui font-medium hover:bg-surface'
 </script>
 

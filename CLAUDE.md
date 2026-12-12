@@ -5,13 +5,14 @@ Barabási's network findings as agent-based simulation (krABMaga), watched in a 
 ## Commands
 
 - `make test` – Rust tests (Docker). `make sim` – headless runs → `data/ba/`. `make report` – Quarto/R on the host; renders German and English, copies HTML to `web/reports/` and `web/reports/en/` (served with the web app).
-- `make web` – wasm core (`webcore/`, Docker) + UI tests and build (`ui/`, Node on the host) → `web/`. `make up` – nginx on 127.0.0.1:8788 + Cloudflare quick tunnel; `make url` – phone address; `make down`.
+- `make web` – wasm core (`webcore/`, Docker) + UI tests, build, prerender and site check (`ui/`, Node on the host) → `web/`. `make up` – nginx on 127.0.0.1:8788 + Cloudflare quick tunnel; `make url` – phone address; `make down`.
 
 ## Rules
 
 - Rust runs only in Docker (`compose.yaml`, service `rust`, profile `dev`). Never install rustup on the host. Why: Jens's decision, 2026-12-07.
 - Findings come from headless runs + CSV + R. The web app is for watching, never for measuring.
 - Tests first. No commits without Jens's go.
+- Publish only via `make publish` (clean `main` → `solytics/network-success-sim-site` → https://network.solytics.de). Only `web/` is public. Why: `docs/redesign/design-variant-2.html` loads Google Fonts and a CDN and must never be published.
 
 ## Quirks
 

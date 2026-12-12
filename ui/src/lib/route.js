@@ -1,17 +1,43 @@
-// The URL hash names the state, so it can be linked and the browser's Back button works:
-// #tour/3 (chapters 1-based) or #explore/<rule>/<question>.
-export function parseHash(hash, { chapters, models, metrics }) {
+// The URL names the state, so it can be linked, indexed and the browser's Back button works:
+// /<lang>/tour/<n>/ (chapters 1-based) or /<lang>/explore/#<rule>/<question>.
+// `/` names no language; old hash links (#tour/3, #explore/ba/distance) still name their state there.
+
+/** {lang, route}: lang null if the path names none, route null if it names no valid state. */
+export function parseUrl(pathname, hash, opts) {
+  const parts = pathname.split('/').filter((p) => p && p !== 'index.html')
+  if (!parts.length) return { lang: null, route: parseHash(hash, opts) }
+  const [lang, mode, ...rest] = parts
+  if (!opts.langs.includes(lang)) return { lang: null, route: null }
+  if (!mode) return { lang, route: null }
+  if (mode === 'tour') return { lang, route: rest.length === 1 ? tourRoute(rest[0], opts) : null }
+  if (mode === 'explore' && !rest.length) {
+    const r = exploreRoute(hash.replace(/^#/, '').split('/').filter(Boolean), opts)
+    return { lang, route: r ?? exploreRoute([], opts) }
+  }
+  return { lang: null, route: null }
+}
+
+export const toPath = (lang, r) => (r.mode === 'tour' ? `/${lang}/tour/${r.chapter}/` : `/${lang}/explore/#${r.model}/${r.metric}`)
+
+/** Every indexable page: each chapter and Explore, in each language. */
+export const pagePaths = (opts) =>
+  opts.langs.flatMap((l) => [...Array.from({ length: opts.chapters }, (_, i) => `/${l}/tour/${i + 1}/`), `/${l}/explore/`])
+
+/** Old links: #tour/3 or #explore/<rule>/<question>. */
+export function parseHash(hash, opts) {
   if (!hash.startsWith('#')) return null
   const [mode, ...rest] = hash.slice(1).split('/')
-  if (mode === 'tour' && rest.length <= 1) {
-    const chapter = rest.length ? Number(rest[0]) : 1
-    return Number.isInteger(chapter) && chapter >= 1 && chapter <= chapters ? { mode, chapter } : null
-  }
-  if (mode === 'explore' && rest.length <= 2) {
-    const [model = models[0], metric = metrics[0]] = rest
-    return models.includes(model) && metrics.includes(metric) ? { mode, model, metric } : null
-  }
+  if (mode === 'tour' && rest.length <= 1) return tourRoute(rest[0] ?? '1', opts)
+  if (mode === 'explore' && rest.length <= 2) return exploreRoute(rest, opts)
   return null
 }
 
-export const toHash = (r) => (r.mode === 'tour' ? `#tour/${r.chapter}` : `#explore/${r.model}/${r.metric}`)
+function tourRoute(s, { chapters }) {
+  const chapter = Number(s)
+  return /^\d+$/.test(s) && chapter >= 1 && chapter <= chapters ? { mode: 'tour', chapter } : null
+}
+
+function exploreRoute([model = '', metric = ''], { models, metrics }) {
+  const r = { mode: 'explore', model: model || models[0], metric: metric || metrics[0] }
+  return models.includes(r.model) && metrics.includes(r.metric) ? r : null
+}

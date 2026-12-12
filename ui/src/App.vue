@@ -1,9 +1,10 @@
 <script setup>
-// Tour or Explore over one growing network. The URL hash names the state (#tour/3,
-// #explore/ba/distance); completed runs are kept per rule for the compare strip.
+// Tour or Explore over one growing network. The URL path names language and state
+// (/en/tour/3/, /de/explore/#ba/distance); completed runs are kept per rule for the compare strip.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchEffect } from 'vue'
 import { LANGS, MODEL_IDS, UI, fill, loadMetrics, loadTexts } from './content.js'
-import { parseHash, toHash } from './lib/route.js'
+import { parseUrl, toPath } from './lib/route.js'
+import { pageTitle } from './lib/site.js'
 import { compareEntry, compareRows } from './lib/compare.js'
 import { lawChapters } from './lib/story.js'
 import { useGrowth } from './composables/useGrowth.js'
@@ -19,7 +20,7 @@ const TEXTS = loadTexts()
 const METRICS = loadMetrics()
 const TOTAL = TEXTS.en.story.length
 const SEEN = lawChapters(TEXTS.en.story)
-const OPTS = { chapters: TOTAL, models: MODEL_IDS, metrics: METRICS }
+const OPTS = { chapters: TOTAL, models: MODEL_IDS, metrics: METRICS, langs: LANGS }
 
 const lang = usePersisted('lang', navigator.language.startsWith('de') ? 'de' : 'en', (l) => LANGS.includes(l))
 const mode = usePersisted('mode', 'tour', (m) => m === 'tour' || m === 'explore')
@@ -30,13 +31,27 @@ const texts = computed(() => TEXTS[lang.value])
 
 // --- route ---
 const fallback = () => (mode.value === 'explore' ? { mode: 'explore', model: 'ba', metric: 'degree' } : { mode: 'tour', chapter: 1 })
+// the path's language wins over the stored one; `/` and old hash links get the full path
 const route = ref(null)
-function readHash() {
-  route.value = parseHash(location.hash, OPTS) ?? fallback()
-  if (location.hash !== toHash(route.value)) history.replaceState(null, '', toHash(route.value))
+function writeUrl(push) {
+  const target = toPath(lang.value, route.value)
+  if (location.pathname + location.hash !== target) history[push ? 'pushState' : 'replaceState'](null, '', target)
 }
-readHash()
-const go = (r) => (location.hash = toHash(r))
+function readUrl() {
+  const u = parseUrl(location.pathname, location.hash, OPTS)
+  if (u.lang) lang.value = u.lang
+  route.value = u.route ?? fallback()
+  writeUrl(false)
+}
+readUrl()
+const go = (r) => {
+  route.value = r
+  writeUrl(true)
+}
+const switchLang = () => {
+  lang.value = lang.value === 'de' ? 'en' : 'de'
+  writeUrl(true)
+}
 const last = { tour: { mode: 'tour', chapter: 1 }, explore: null }
 watch(route, (r) => {
   mode.value = r.mode
@@ -109,16 +124,16 @@ function onKey(e) {
   if (e.key === 'ArrowLeft') toChapter(route.value.chapter - 1)
 }
 onMounted(() => {
-  addEventListener('hashchange', readHash)
+  addEventListener('popstate', readUrl)
   addEventListener('keydown', onKey)
 })
 onBeforeUnmount(() => {
-  removeEventListener('hashchange', readHash)
+  removeEventListener('popstate', readUrl)
   removeEventListener('keydown', onKey)
 })
 watchEffect(() => {
   document.documentElement.lang = lang.value
-  document.title = ui.value.title
+  document.title = pageTitle(ui.value, texts.value, route.value)
 })
 </script>
 
@@ -127,7 +142,7 @@ watchEffect(() => {
     <button class="ix sr-only z-50 bg-ink px-4 py-2 text-paper focus:not-sr-only focus:absolute focus:left-2 focus:top-2" @click="card.focus()">
       {{ ui.skip }}
     </button>
-    <AppHeader :ui="ui" :mode="route.mode" @mode="switchMode" @lang="lang = lang === 'de' ? 'en' : 'de'" />
+    <AppHeader :ui="ui" :mode="route.mode" @mode="switchMode" @lang="switchLang" />
 
     <main ref="scroller" class="scroll-quiet relative min-h-0 flex-1 overflow-y-auto overflow-x-clip wide:flex wide:overflow-hidden">
       <section class="sticky top-0 z-10 flex h-[42svh] flex-col border-b border-hair bg-paper md:h-[45svh] wide:static wide:h-auto wide:min-w-0 wide:flex-1 wide:border-b-0">

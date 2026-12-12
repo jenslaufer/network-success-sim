@@ -40,8 +40,11 @@ export const UI = {
     lawLink: 'Gesetz {n} von Barabásis fünf',
     lawsLink: 'Barabásis fünf Gesetze',
     exploreOwn: 'Selbst erkunden',
+    exploreTitle: 'Erkunden: drei Regeln, sechs Fragen',
+    exploreLead: 'Wähle eine Regel, nach der ein Netz wächst, und eine Frage: Wer bekommt die Verbindungen, wie nah ist jeder jedem, wer hält alles zusammen?',
+    otherLang: 'English',
     reports: 'Ganze Reports (100.000 Punkte)',
-    reportsHref: 'reports/ba_powerlaw.html',
+    reportsHref: '/reports/ba_powerlaw.html',
     skip: 'Zum Text springen',
     inBook: 'Barabásis Wortlaut: „{t}“',
     compareCaption: 'Je ein Lauf, 400 Punkte. Die Reports messen 100.000.',
@@ -101,8 +104,11 @@ export const UI = {
     lawLink: "Law {n} of Barabási's five",
     lawsLink: "Barabási's five laws",
     exploreOwn: 'Explore on your own',
+    exploreTitle: 'Explore: three rules, six questions',
+    exploreLead: 'Pick a rule by which a network grows, and a question: who gets the links, how close is everyone to everyone, who holds it all together?',
+    otherLang: 'Deutsch',
     reports: 'Full reports (100,000 dots)',
-    reportsHref: 'reports/en/ba_powerlaw.html',
+    reportsHref: '/reports/en/ba_powerlaw.html',
     skip: 'Skip to the text',
     inBook: "In Barabási's words: “{t}”",
     compareCaption: 'One run each, 400 dots. The reports measure 100,000.',
@@ -144,10 +150,13 @@ export const fill = (template, facts) =>
     .map((part, i) => (i % 2 ? part : part.replace(/\{(\w+)\}/g, (all, k) => facts[k] ?? all).replace(/ %/g, '\u00a0%')))
     .join('$')
 
+/** Links in the texts are relative to the site root (reports/…); pages live in subdirectories. */
+export const siteHref = (p) => (/^(\/|[a-z]+:)/.test(p) ? p : `/${p}`)
+
 /** Paragraphs are separated by blank lines; single line breaks stay (formulas). */
 export const paragraphs = (text) => text.trim().split(/\n\s*\n/)
 
-const escape = (s) =>
+export const escape = (s) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 /** One line as HTML: prose escaped, $…$ typeset; a line that is only $…$ is a display formula. */
