@@ -6,6 +6,8 @@ export const N = 400
 export const M = 2
 export const LANGS = ['de', 'en']
 export const MODEL_IDS = ['ba', 'er', 'fitness']
+/** The operator's imprint and privacy policy (German law: one click from every page). */
+export const LEGAL = { imprint: 'https://solytics.de/impressum/', privacy: 'https://solytics.de/datenschutz/' }
 
 export const UI = {
   de: {
@@ -43,6 +45,8 @@ export const UI = {
     exploreTitle: 'Erkunden: drei Regeln, sechs Fragen',
     exploreLead: 'Wähle eine Regel, nach der ein Netz wächst, und eine Frage: Wer bekommt die Verbindungen, wie nah ist jeder jedem, wer hält alles zusammen?',
     otherLang: 'English',
+    imprint: 'Impressum',
+    privacy: 'Datenschutz',
     reports: 'Ganze Reports (100.000 Punkte)',
     reportsHref: '/reports/ba_powerlaw.html',
     skip: 'Zum Text springen',
@@ -107,6 +111,8 @@ export const UI = {
     exploreTitle: 'Explore: three rules, six questions',
     exploreLead: 'Pick a rule by which a network grows, and a question: who gets the links, how close is everyone to everyone, who holds it all together?',
     otherLang: 'Deutsch',
+    imprint: 'Imprint',
+    privacy: 'Privacy',
     reports: 'Full reports (100,000 dots)',
     reportsHref: '/reports/en/ba_powerlaw.html',
     skip: 'Skip to the text',

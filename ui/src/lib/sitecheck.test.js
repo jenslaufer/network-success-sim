@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { checkSite, visibleText } from './sitecheck.js'
+import { checkSite, thirdParty, visibleText } from './sitecheck.js'
 
 const O = 'https://network.solytics.de'
 const words = 'Every newcomer links to two dots and prefers the popular ones. '.repeat(6)
@@ -44,4 +44,55 @@ test('missing canonical, missing hreflang, or a page missing from the sitemap fa
 
 test('a page that points elsewhere must point to a page of the site', () => {
   expect(checkSite([page('/', { canonical: '/gone/' })], map())).toEqual([expect.stringMatching(/\/: canonical .*\/gone\/ is no page/)])
+})
+
+test('third-party resources: loaded from another host by tag, stylesheet, srcset, CSS or script', () => {
+  const html = `<html xmlns="http://www.w3.org/1999/xhtml"><head>
+    <link rel="canonical" href="${O}/en/tour/1/">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=X">
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"></script>
+    <script src="/mathjax/tex-chtml-full.js"></script>
+    <style>@font-face { src: url('https://fonts.gstatic.com/x.woff2') } .a { background: url(data:image/png;base64,AAAA) }</style>
+    <script>/* Bootstrap (https://getbootstrap.com/) */ var s = document.createElement('script'); s.src  = "https://cdn.example.net/a.js";
+      el.setAttribute('href', 'https://cdn.example.net/b.css'); import('https://esm.sh/x'); fetch("https://api.example.com/y")</script>
+  </head><body>
+    <img srcset="/og.png 1x, https://img.example.com/a.png 2x" src="${O}/og.png">
+    <iframe src="https://www.youtube.com/embed/x"></iframe>
+    <a href="https://doi.org/10.1126/science.aaf5239">DOI</a>
+  </body></html>`
+  expect(thirdParty(html).sort()).toEqual(
+    [
+      'https://fonts.googleapis.com/css2?family=X',
+      'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js',
+      'https://fonts.gstatic.com/x.woff2',
+      'https://cdn.example.net/a.js',
+      'https://cdn.example.net/b.css',
+      'https://esm.sh/x',
+      'https://api.example.com/y',
+      'https://img.example.com/a.png',
+      'https://www.youtube.com/embed/x',
+    ].sort(),
+  )
+})
+
+test('third-party resources hidden in embedded data: scripts and stylesheets are decoded and searched', () => {
+  const js = Buffer.from('var s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/x.js";').toString('base64')
+  const css = encodeURIComponent('@import url("https://fonts.googleapis.com/css?family=Y");')
+  const html = `<script src="data:application/javascript;base64,${js}"></script><link href="data:text/css,${css}" rel="stylesheet">`
+  expect(thirdParty(html).sort()).toEqual(['https://cdn.jsdelivr.net/npm/x.js', 'https://fonts.googleapis.com/css?family=Y'])
+})
+
+test('links to other sites, same-site resources and data URIs are not third-party resources', () => {
+  const html = `<link rel="alternate" hreflang="de" href="${O}/de/tour/1/"><a href="https://solytics.de/impressum/">Impressum</a>
+    <script type="module" src="/assets/index.js"></script><img src="data:image/png;base64,AAAA">`
+  expect(thirdParty(html)).toEqual([])
+})
+
+test("Quarto's axe-core import counts only when the page switches the axe checker on", () => {
+  const js = 'async init() { const axe = (await import("https://cdn.skypack.dev/pin/axe-core@v4.10.3-x/axe-core.js")).default }'
+  const page = (extra) => `<script src="data:application/javascript;base64,${Buffer.from(js).toString('base64')}"></script>${extra}`
+  expect(thirdParty(page(''))).toEqual([])
+  expect(thirdParty(page('<script id="quarto-axe-checker-options" type="text/plain">e30=</script>'))).toEqual([
+    'https://cdn.skypack.dev/pin/axe-core@v4.10.3-x/axe-core.js',
+  ])
 })

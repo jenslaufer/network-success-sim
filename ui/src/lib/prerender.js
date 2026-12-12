@@ -1,6 +1,6 @@
 // Static HTML per URL: the chapter's real text inside the mount element, read by crawlers and
 // readers without JavaScript; the app mounts over it. Pure; scripts/prerender.mjs writes web/.
-import { LANGS, M, MODEL_IDS, N, UI, escape as e, fill, paragraphs, rich, siteHref } from '../content.js'
+import { LANGS, LEGAL, M, MODEL_IDS, N, UI, escape as e, fill, paragraphs, rich, siteHref } from '../content.js'
 import { lawChapters } from './story.js'
 import { headTags, pageMeta, pages, reportPaths, sitemap } from './site.js'
 
@@ -21,7 +21,7 @@ export function siteFacts(Sim, metrics, seed = SEED) {
 
 const LINK = 'ix underline decoration-hair underline-offset-4 hover:decoration-ink'
 const ROW = 'ix -mx-2 flex h-12 items-center justify-between border-t border-hair px-2 text-ui font-medium hover:bg-surface'
-const a = (href, text, cls = LINK, extra = '') => `<a href="${href}"${extra} class="${cls}">${text}</a>`
+const a = (href, text, cls = LINK, extra = '') => `<a href="${e(href)}"${extra} class="${cls}">${text}</a>`
 const row = (href, text) => a(href, `<span>${e(text)}</span><span aria-hidden="true">›</span>`, ROW)
 const tour = (lang, n) => `/${lang}/tour/${n}/`
 
@@ -112,7 +112,8 @@ function exploreBody(p, { ui, t, metrics }) {
 export function pageBody(p, { texts, facts, metrics }) {
   const ctx = { ui: UI[p.lang], t: texts[p.lang], facts: facts[p.lang], metrics, total: texts[p.lang].story.length, seen: lawChapters(texts[p.lang].story) }
   const inner = p.route.mode === 'tour' ? chapterBody(p, ctx) : exploreBody(p, ctx)
-  return `<div class="mx-auto box-content max-w-prose px-6 pb-16 lg:px-10">\n${header(p, ctx.ui)}\n<main>\n${inner}\n</main>\n</div>`
+  const footer = `<footer class="mt-12 text-note text-muted">${a(LEGAL.imprint, e(ctx.ui.imprint))} <span aria-hidden="true">·</span> ${a(LEGAL.privacy, e(ctx.ui.privacy))}</footer>`
+  return `<div class="mx-auto box-content max-w-prose px-6 pb-16 lg:px-10">\n${header(p, ctx.ui)}\n<main>\n${inner}\n</main>\n${footer}\n</div>`
 }
 
 /** The built index.html with language, head lines and mount content filled in. */

@@ -1,16 +1,21 @@
-// Post-build check of web/: every page indexable on its own (rules: src/lib/sitecheck.js).
+// Post-build check of web/: every page indexable on its own, no page loads anything from another
+// host (rules: src/lib/sitecheck.js).
 // --strict: every sitemap URL must exist as a file (reports included), as before publishing.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { checkSite } from '../src/lib/sitecheck.js'
+import { checkSite, thirdParty } from '../src/lib/sitecheck.js'
 import { ORIGIN } from '../src/lib/site.js'
 
 const web = new URL('../../web/', import.meta.url)
 const strict = process.argv.includes('--strict')
-const htmlPages = readdirSync(web, { recursive: true })
+const files = readdirSync(web, { recursive: true }).filter((f) => !f.startsWith('mathjax'))
+const htmlPages = files
   .filter((f) => f.endsWith('index.html') && !f.startsWith('reports'))
   .map((f) => ({ path: `/${f.replace(/index\.html$/, '')}`, html: readFileSync(new URL(f, web), 'utf8') }))
 const xml = readFileSync(new URL('sitemap.xml', web), 'utf8')
 const errors = checkSite(htmlPages, xml)
+// every page, report and app asset; MathJax is a vendor tree that loads only its own files
+for (const f of files.filter((f) => /\.(html|js|css)$/.test(f)))
+  for (const url of thirdParty(readFileSync(new URL(f, web), 'utf8'))) errors.push(`${f}: third-party resource ${url}`)
 
 const missing = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
   .map((m) => m[1].slice(ORIGIN.length))

@@ -19,6 +19,53 @@ export function visibleText(html) {
     .trim()
 }
 
+const URL_CHARS = String.raw`(https?:\/\/[^"'\`\s)>]+)`
+const LOADERS = [
+  // tags that load: src, poster, data; stylesheets and preloads via <link href>; srcset candidates
+  new RegExp(String.raw`<[a-z][^>]*?\s(?:src|poster|data)\s*=\s*["']?` + URL_CHARS, 'gi'),
+  new RegExp(String.raw`<link\b[^>]*?\shref\s*=\s*["']?` + URL_CHARS, 'gi'),
+  new RegExp(String.raw`[\s,"']` + URL_CHARS + String.raw`\s+\d+(?:\.\d+)?[wx]`, 'gi'),
+  // CSS
+  new RegExp(String.raw`url\(\s*["']?` + URL_CHARS, 'gi'),
+  new RegExp(String.raw`@import\s+["']` + URL_CHARS, 'gi'),
+  // scripts
+  new RegExp(String.raw`\.(?:src|href)\s*=\s*["'\`]` + URL_CHARS, 'g'),
+  new RegExp(String.raw`setAttribute\(\s*["'](?:src|href)["']\s*,\s*["'\`]` + URL_CHARS, 'g'),
+  new RegExp(String.raw`\b(?:import|fetch)\s*\(\s*["'\`]` + URL_CHARS, 'g'),
+  new RegExp(String.raw`\bfrom\s*["']` + URL_CHARS, 'g'),
+]
+const EMBEDDED = /data:(?:application|text)\/(?:javascript|css)(;base64)?,([^"'\s)]+)/g
+const unembed = (b64, data) => (b64 ? new TextDecoder().decode(Uint8Array.from(atob(data), (c) => c.charCodeAt(0))) : decodeURIComponent(data))
+
+const hostOf = (u) => {
+  try {
+    return new URL(u).host
+  } catch {
+    return null // a fragment like "https://" + x: no host to judge
+  }
+}
+
+// Code that loads from another host only when the page switches it on: [url prefix, switch].
+// Quarto embeds its axe-core checker in every report; it runs only with the `axe` format option.
+const DORMANT = [['https://cdn.skypack.dev/pin/axe-core@', 'id="quarto-axe-checker-options"']]
+
+/** URLs on other hosts that a page would load: scripts, styles, fonts, images, frames, fetches. */
+export function thirdParty(html, origin = ORIGIN) {
+  const found = loads(html, origin)
+  return found.filter((u) => !DORMANT.some(([prefix, on]) => u.startsWith(prefix) && !html.includes(on)))
+}
+
+function loads(html, origin) {
+  const host = new URL(origin).host
+  const found = new Set()
+  const scan = (text) => {
+    for (const re of LOADERS) for (const m of text.matchAll(re)) if (![host, null].includes(hostOf(m[1]))) found.add(m[1])
+    for (const m of text.matchAll(EMBEDDED)) scan(unembed(m[1], m[2]))
+  }
+  scan(html)
+  return [...found]
+}
+
 const attr = (html, re) => re.exec(html)?.[1] ?? null
 
 /** `pages`: [{path, html}]; returns one message per problem, empty when the site is sound. */

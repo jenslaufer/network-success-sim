@@ -76,7 +76,8 @@ To edit the wording, change `content/*.de.toml` and `content/*.en.toml` together
 
 `make publish` builds reports and app, then replaces the content of the public repo
 `solytics/network-success-sim-site` (`SITE_REPO`) with `web/` and pushes; GitHub Pages serves it at
-https://network.solytics.de. It refuses to run off `main` or with uncommitted changes. Only `web/` is ever public.
+https://network.solytics.de. It refuses to run unless the tree is clean and `HEAD` equals `origin/main`, empties
+`web/` first, and commits as Jens (GitHub noreply address). Only `web/` is ever public.
 
 | URL | Content |
 |---|---|
@@ -91,6 +92,11 @@ Open Graph tags (logic: `ui/src/lib/prerender.js`, `site.js`). The Vue app mount
 language comes from the path. `ui/scripts/check-site.mjs` fails the build if a page lacks text
 (≥ 300 characters), a unique title, canonical, hreflang or its sitemap entry. `robots.txt`, `CNAME`,
 `404.html`, `.nojekyll` and `og.png` (an app screenshot, 1200 × 630) live in `ui/public/`.
+
+No page loads anything from another host: the reports use MathJax from `/mathjax/` (copied from
+`ui/node_modules/mathjax` by `make web`), fonts are self-hosted, and the site check fails on any
+third-party script, stylesheet, font, image or fetch in `web/`. Every page links the operator's
+Impressum and Datenschutz (solytics.de) in its footer.
 
 ## Results
 

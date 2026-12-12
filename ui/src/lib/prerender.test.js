@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { beforeAll, expect, test } from 'vitest'
 import { Sim, initSync } from '../wasm/webcore.js'
-import { LANGS, MODEL_IDS, UI, escape, fill, loadMetrics, loadTexts, paragraphs, rich } from '../content.js'
+import { LANGS, LEGAL, MODEL_IDS, UI, escape, fill, loadMetrics, loadTexts, paragraphs, rich } from '../content.js'
 import { buildSite, pageBody, renderPage, siteFacts } from './prerender.js'
 import { ORIGIN, pages, reportPaths } from './site.js'
 import { checkSite } from './sitecheck.js'
@@ -71,6 +71,18 @@ test('the explore page names the three rules and the six questions', () => {
     for (const m of MODEL_IDS) expect(html).toContain(escape(UI[lang].rules[m]))
     for (const id of METRICS) expect(html).toContain(escape(TEXTS[lang].metrics[id].everyday.question))
     expect(html).toContain(`href="/${lang}/explore/#ba/distance"`)
+  }
+})
+
+test('every page links imprint and privacy policy in its footer', () => {
+  for (const p of pages(OPTS)) {
+    const html = body(p.path)
+    const footer = html.slice(html.indexOf('<footer'))
+    const ui = UI[p.lang]
+    expect(footer).toContain(`href="${LEGAL.imprint}"`)
+    expect(footer).toContain(`>${ui.imprint}</a>`)
+    expect(footer).toContain(`href="${LEGAL.privacy}"`)
+    expect(footer).toContain(`>${ui.privacy}</a>`)
   }
 })
 

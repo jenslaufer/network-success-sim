@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { pagePaths, parseHash, parseUrl, toPath } from './route.js'
 
-const opts = { chapters: 6, models: ['ba', 'er', 'fitness'], metrics: ['degree', 'distance', 'neighbour'], langs: ['de', 'en'] }
+const opts = { chapters: 6, laws: 5, models: ['ba', 'er', 'fitness'], metrics: ['degree', 'distance', 'neighbour'], langs: ['de', 'en'] }
 
 test('tour pages: language and 1-based chapter in the path', () => {
   expect(parseUrl('/en/tour/3/', '', opts)).toEqual({ lang: 'en', route: { mode: 'tour', chapter: 3 } })
@@ -33,8 +33,15 @@ test('unknown paths name neither language nor state', () => {
   for (const p of ['/fr/tour/1/', '/reports/', '/tour/1/', '/en/laws/']) expect(parseUrl(p, '', opts), p).toEqual({ lang: null, route: null })
 })
 
+test('the last chapter keeps a law in the hash, so links can land on it', () => {
+  expect(parseUrl('/en/tour/6/', '#law-2', opts)).toEqual({ lang: 'en', route: { mode: 'tour', chapter: 6, law: 2 } })
+  expect(parseUrl('/en/tour/3/', '#law-2', opts)).toEqual({ lang: 'en', route: { mode: 'tour', chapter: 3 } })
+  expect(parseUrl('/en/tour/6/', '#law-6', opts)).toEqual({ lang: 'en', route: { mode: 'tour', chapter: 6 } })
+  expect(parseUrl('/en/tour/6/', '#law-x', opts)).toEqual({ lang: 'en', route: { mode: 'tour', chapter: 6 } })
+})
+
 test('paths round-trip', () => {
-  for (const [p, h] of [['/en/tour/1/', ''], ['/de/tour/6/', ''], ['/en/explore/', '#fitness/neighbour']]) {
+  for (const [p, h] of [['/en/tour/1/', ''], ['/de/tour/6/', ''], ['/de/tour/6/', '#law-5'], ['/en/explore/', '#fitness/neighbour']]) {
     const { lang, route } = parseUrl(p, h, opts)
     expect(toPath(lang, route)).toBe(p + h)
   }

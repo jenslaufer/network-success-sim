@@ -1,5 +1,5 @@
 // The URL names the state, so it can be linked, indexed and the browser's Back button works:
-// /<lang>/tour/<n>/ (chapters 1-based) or /<lang>/explore/#<rule>/<question>.
+// /<lang>/tour/<n>/ (chapters 1-based; the last one may add #law-<k>) or /<lang>/explore/#<rule>/<question>.
 // `/` names no language; old hash links (#tour/3, #explore/ba/distance) still name their state there.
 
 /** {lang, route}: lang null if the path names none, route null if it names no valid state. */
@@ -9,7 +9,7 @@ export function parseUrl(pathname, hash, opts) {
   const [lang, mode, ...rest] = parts
   if (!opts.langs.includes(lang)) return { lang: null, route: null }
   if (!mode) return { lang, route: null }
-  if (mode === 'tour') return { lang, route: rest.length === 1 ? tourRoute(rest[0], opts) : null }
+  if (mode === 'tour') return { lang, route: rest.length === 1 ? withLaw(tourRoute(rest[0], opts), hash, opts) : null }
   if (mode === 'explore' && !rest.length) {
     const r = exploreRoute(hash.replace(/^#/, '').split('/').filter(Boolean), opts)
     return { lang, route: r ?? exploreRoute([], opts) }
@@ -17,7 +17,8 @@ export function parseUrl(pathname, hash, opts) {
   return { lang: null, route: null }
 }
 
-export const toPath = (lang, r) => (r.mode === 'tour' ? `/${lang}/tour/${r.chapter}/` : `/${lang}/explore/#${r.model}/${r.metric}`)
+export const toPath = (lang, r) =>
+  r.mode === 'tour' ? `/${lang}/tour/${r.chapter}/${r.law ? `#law-${r.law}` : ''}` : `/${lang}/explore/#${r.model}/${r.metric}`
 
 /** Every indexable page: each chapter and Explore, in each language. */
 export const pagePaths = (opts) =>
@@ -35,6 +36,12 @@ export function parseHash(hash, opts) {
 function tourRoute(s, { chapters }) {
   const chapter = Number(s)
   return /^\d+$/.test(s) && chapter >= 1 && chapter <= chapters ? { mode: 'tour', chapter } : null
+}
+
+/** #law-<k> on the last chapter: the page scrolls to that law. */
+function withLaw(r, hash, { chapters, laws }) {
+  const law = Number(/^#law-(\d+)$/.exec(hash)?.[1])
+  return r && r.chapter === chapters && law >= 1 && law <= laws ? { ...r, law } : r
 }
 
 function exploreRoute([model = '', metric = ''], { models, metrics }) {

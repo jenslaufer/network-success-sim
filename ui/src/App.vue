@@ -15,12 +15,13 @@ import NetworkBar from './components/NetworkBar.vue'
 import TourCard from './components/TourCard.vue'
 import ExploreCard from './components/ExploreCard.vue'
 import TourNav from './components/TourNav.vue'
+import LegalLinks from './components/LegalLinks.vue'
 
 const TEXTS = loadTexts()
 const METRICS = loadMetrics()
 const TOTAL = TEXTS.en.story.length
 const SEEN = lawChapters(TEXTS.en.story)
-const OPTS = { chapters: TOTAL, models: MODEL_IDS, metrics: METRICS, langs: LANGS }
+const OPTS = { chapters: TOTAL, laws: TEXTS.en.laws.length, models: MODEL_IDS, metrics: METRICS, langs: LANGS }
 
 const lang = usePersisted('lang', navigator.language.startsWith('de') ? 'de' : 'en', (l) => LANGS.includes(l))
 const mode = usePersisted('mode', 'tour', (m) => m === 'tour' || m === 'explore')
@@ -103,27 +104,25 @@ watch(complete, (c) => (announce.value = c ? headline.value : ''))
 const scroller = ref(null)
 const cardScroll = ref(null)
 const card = ref(null)
-let pendingLaw = null
-const toLaw = (n) => {
-  pendingLaw = n
-  toChapter(TOTAL)
-}
-watch(route, async () => {
+const toLaw = (n) => go({ mode: 'tour', chapter: TOTAL, law: n })
+// a law in the URL (/en/tour/6/#law-2) scrolls to it, else the card starts at its top
+async function place() {
   await nextTick()
-  const law = pendingLaw && document.getElementById(`law-${pendingLaw}`)
-  pendingLaw = null
+  const law = route.value.law && document.getElementById(`law-${route.value.law}`)
   if (law) return law.scrollIntoView({ block: 'start' })
   // phone: card top just under the sticky network; desktop: the card column's own scroll
   const top = card.value?.offsetTop - (scroller.value?.firstElementChild?.offsetHeight ?? 0)
   if (scroller.value && scroller.value.scrollTop > top) scroller.value.scrollTop = Math.max(top, 0)
   if (cardScroll.value) cardScroll.value.scrollTop = 0
-})
+}
+watch(route, place)
 function onKey(e) {
   if (!tour.value || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return
   if (e.key === 'ArrowRight' && route.value.chapter < TOTAL) toChapter(route.value.chapter + 1)
   if (e.key === 'ArrowLeft') toChapter(route.value.chapter - 1)
 }
 onMounted(() => {
+  place()
   addEventListener('popstate', readUrl)
   addEventListener('keydown', onKey)
 })
@@ -199,6 +198,7 @@ watchEffect(() => {
               @laws="toChapter(TOTAL)"
             />
           </article>
+          <LegalLinks :ui="ui" class="mx-auto box-content max-w-prose px-6 pb-8 wide:max-w-none lg:px-10" />
         </div>
         <TourNav v-if="tour" :ui="ui" :chapter="route.chapter" :total="TOTAL" :nudge="complete" @back="toChapter(route.chapter - 1)" @next="next" />
       </aside>
