@@ -6,4 +6,5 @@ pub mod layout;
 pub mod metrics;
 pub mod net;
 pub mod robust;
+pub mod series;
 pub mod stats;

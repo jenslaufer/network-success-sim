@@ -1,0 +1,59 @@
+use webcore::{Sim, metric_ids, texts};
+
+#[test]
+fn grows_to_the_ba_edge_count() {
+    let mut s = Sim::new("ba", 100, 2, 1);
+    while !s.step(7) {}
+    assert_eq!(s.n_nodes(), 100);
+    // seed clique of 3 + 2 per newcomer
+    assert_eq!(s.edges().len(), 2 * (3 + 97 * 2));
+    assert_eq!(s.degrees().iter().sum::<u32>() as usize, s.edges().len());
+}
+
+#[test]
+fn birth_is_the_arrival_step() {
+    let mut s = Sim::new("ba", 20, 2, 1);
+    while !s.step(100) {}
+    let birth = s.birth();
+    assert!(birth[..3].iter().all(|&b| b == 0));
+    assert!(birth.windows(2).all(|w| w[0] <= w[1]));
+}
+
+#[test]
+fn fitness_only_varies_in_the_fitness_model() {
+    let mut ba = Sim::new("ba", 50, 2, 1);
+    let mut fit = Sim::new("fitness", 50, 2, 1);
+    while !ba.step(100) | !fit.step(100) {}
+    assert!(ba.fitness().iter().all(|&f| f == 1.0));
+    assert!(fit.fitness().iter().any(|&f| f < 1.0));
+}
+
+#[test]
+fn er_starts_with_all_nodes_and_no_edges() {
+    let s = Sim::new("er", 50, 2, 1);
+    assert_eq!((s.n_nodes(), s.edges().len()), (50, 0));
+}
+
+#[test]
+fn json_for_the_panel() {
+    let mut s = Sim::new("fitness", 80, 2, 1);
+    while !s.step(100) {}
+    let ids: Vec<String> = serde_json::from_str(&metric_ids()).unwrap();
+    let texts: serde_json::Value = serde_json::from_str(&texts()).unwrap();
+    for id in &ids {
+        assert!(texts[id]["everyday"]["fitness"].is_string(), "{id}");
+        let facts: serde_json::Value = serde_json::from_str(&s.facts(id)).unwrap();
+        assert!(
+            facts.as_object().unwrap().values().all(|v| v.is_string()),
+            "{id}"
+        );
+        let series: serde_json::Value = serde_json::from_str(&s.series(id)).unwrap();
+        assert!(series["points"].is_array(), "{id}");
+    }
+}
+
+#[test]
+#[should_panic(expected = "unknown model")]
+fn rejects_unknown_models() {
+    Sim::new("ws", 10, 2, 1);
+}

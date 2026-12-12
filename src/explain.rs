@@ -3,7 +3,7 @@
 
 use crate::net::NetState;
 use crate::{metrics, stats};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 /// Metric ids, in menu order; each is a table in `content/explain.toml`.
@@ -17,14 +17,14 @@ pub const METRICS: [&str; 6] = [
 ];
 
 /// One text per model.
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 pub struct PerModel {
     pub ba: String,
     pub er: String,
     pub fitness: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 pub struct Everyday {
     /// Plain question used as the menu entry.
     pub question: String,
@@ -35,7 +35,7 @@ pub struct Everyday {
     pub text: PerModel,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 pub struct Understand {
     pub label: String,
     pub summary: String,
@@ -45,7 +45,7 @@ pub struct Understand {
     pub text: PerModel,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 pub struct Maths {
     /// Report section with the derivation, relative to the web root.
     pub link: String,
@@ -55,7 +55,7 @@ pub struct Maths {
     pub text: PerModel,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 pub struct MetricText {
     pub everyday: Everyday,
     pub understand: Understand,

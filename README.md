@@ -19,6 +19,7 @@ with Bevy visualization in the browser.
 - **Model** (`src/`): pure Rust plus krABMaga's `State`/`Schedule`/`Agent`. Each step an `Arrival` agent adds one node.
 - **Measuring**: headless runs write CSV to `data/`; R/Quarto reports in `analysis/` do the fitting.
 - **Watching**: `src/bin/viz/` – Bevy via krABMaga's `visualization_wasm`, a web app in `web/`, served by nginx and reachable from the phone through a Cloudflare quick tunnel. Never used for findings.
+- **Watching, JavaScript version (trial, `/v2/`)**: `webcore/` compiles the same `NetState` and krABMaga schedule to a small wasm module without the Bevy app; `ui/` draws it with Vue, d3-force and Observable Plot. Hover shows a node's arrival, contacts and fitness.
 - **Toolchain**: Rust only in Docker (`Dockerfile`, `compose.yaml`). R, Quarto and `poweRlaw` on the host.
 
 | Path | Content |
@@ -32,6 +33,9 @@ with Bevy visualization in the browser.
 | `src/layout.rs` | force-directed layout for the web app |
 | `src/metrics.rs` | degree CCDF, distances, clustering, betweenness, coreness, neighbour degree |
 | `src/bin/viz/` | web app: growing network, switch BA ↔ random network ↔ fitness, live metric panel at three depths (`panel.rs`) |
+| `src/series.rs` | chart data per metric (points, theory, axes), shared by both web apps |
+| `webcore/` | wasm module for the JavaScript app: `Sim` (grow, nodes, edges, facts, series), texts as JSON |
+| `ui/` | JavaScript web app (Vue, Vite, Tailwind, d3-force, Observable Plot) → `web/v2/` |
 | `src/explain.rs`, `content/explain.toml` | panel texts per metric × depth (everyday / understand / maths) × model, with live numbers |
 | `tests/` | model and layout tests |
 | `analysis/ba_powerlaw.qmd` | step 1 report: power-law fit |
@@ -48,7 +52,8 @@ make sim      # BA and fitness, N=100,000, m=3, seeds 1–5 → data/ba/, data/f
               # BA + ER edge lists, N=10,000 → data/metrics/; attack runs, 3 models × 5 seeds → data/robust/
 make report   # analysis/*.html
 make web      # wasm web app → web/pkg/
-make up       # web app: http://127.0.0.1:8788 + HTTPS tunnel
+make web2     # JavaScript web app → web/v2/ (Node on the host)
+make up       # web app: http://127.0.0.1:8788 (Bevy), /v2/ (JavaScript) + HTTPS tunnel
 make url      # tunnel address for the phone (new on every restart)
 make down
 ```

@@ -6,7 +6,7 @@ use egui_plot::{Bar, BarChart, GridMark, Legend, Line, Plot, Points};
 use krabmaga::visualization::wrappers::ActiveState;
 use network_success_sim::explain::{self, MetricText, PerModel, fill};
 use network_success_sim::net::{Model, NetParams, NetState};
-use network_success_sim::{graph::Graph, metrics, stats};
+use network_success_sim::series::{self, Series};
 use std::collections::HashMap;
 use std::ops::RangeInclusive;
 
@@ -90,18 +90,6 @@ fn pick(t: &PerModel, model: Model) -> &str {
     }
 }
 
-/// What the chart shows; recomputed only when the network or the metric changes.
-#[derive(Default)]
-struct Series {
-    points: Vec<[f64; 2]>,
-    theory: Vec<[f64; 2]>,
-    bars: bool,
-    log_x: bool,
-    log_y: bool,
-    x_label: &'static str,
-    y_label: &'static str,
-}
-
 #[derive(Resource)]
 pub struct Panel {
     metric: Metric,
@@ -128,121 +116,18 @@ impl Default for Panel {
     }
 }
 
-fn log10(points: impl IntoIterator<Item = (f64, f64)>) -> Vec<[f64; 2]> {
-    points
-        .into_iter()
-        .filter(|&(x, y)| x > 0.0 && y > 0.0)
-        .map(|(x, y)| [x.log10(), y.log10()])
-        .collect()
-}
-
-fn shares(counts: &[usize]) -> Vec<[f64; 2]> {
-    let total = counts.iter().sum::<usize>().max(1) as f64;
-    counts
-        .iter()
-        .enumerate()
-        .filter(|&(_, &c)| c > 0)
-        .map(|(i, &c)| [i as f64, c as f64 / total])
-        .collect()
-}
-
-fn mean(v: &[f64]) -> f64 {
-    v.iter().sum::<f64>() / v.len().max(1) as f64
-}
-
-/// Per-degree means; isolated nodes (k = 0) cannot sit on a log axis.
-fn by_degree_log(g: &Graph, values: &[f64]) -> Vec<[f64; 2]> {
-    metrics::mean_by_degree(g, values)
-        .into_iter()
-        .filter(|&(k, _)| k > 0.0)
-        .map(|(k, y)| [k.log10(), y])
-        .collect()
-}
-
-fn compute(metric: Metric, g: &Graph, model: Model, m: usize) -> Series {
-    let degrees: Vec<f64> = g.degrees().into_iter().map(|k| k as f64).collect();
-    let k_max = degrees.iter().copied().fold(0.0, f64::max);
-    match metric {
-        Metric::Degree => {
-            let theory: Vec<(f64, f64)> = match model {
-                Model::Ba => {
-                    let m = m as f64;
-                    (m as usize..=k_max as usize)
-                        .map(|k| (k as f64, m * (m + 1.0) / (k as f64 * (k as f64 + 1.0))))
-                        .collect()
-                }
-                Model::Er => (1..=k_max as usize + 2)
-                    .map(|k| (k as f64, stats::poisson_ccdf(mean(&degrees), k)))
-                    .collect(),
-                // no closed form worth drawing: γ ≈ 2.255 with a logarithmic correction
-                Model::Fitness => Vec::new(),
-            };
-            Series {
-                points: log10(metrics::ccdf(&degrees)),
-                theory: log10(theory),
-                log_x: true,
-                log_y: true,
-                x_label: "Grad k",
-                y_label: "Anteil mit Grad ≥ k",
-                ..Default::default()
-            }
+/// egui_plot has no log axes: plot log10 values and label them with the real ones.
+fn to_plot(mut s: Series) -> Series {
+    let (lx, ly) = (s.log_x, s.log_y);
+    for p in s.points.iter_mut().chain(s.theory.iter_mut()) {
+        if lx {
+            p[0] = p[0].log10();
         }
-        Metric::Distance => {
-            let counts = metrics::distance_counts(g);
-            Series {
-                points: shares(&counts),
-                bars: true,
-                x_label: "Distanz (Schritte)",
-                y_label: "Anteil der Paare",
-                ..Default::default()
-            }
-        }
-        Metric::Clustering => {
-            let c = metrics::local_clustering(g);
-            Series {
-                points: by_degree_log(g, &c),
-                log_x: true,
-                x_label: "Grad k",
-                y_label: "Mittleres Clustering",
-                ..Default::default()
-            }
-        }
-        Metric::Betweenness => {
-            let b = metrics::betweenness(g);
-            Series {
-                points: log10(metrics::ccdf(&b)),
-                log_x: true,
-                log_y: true,
-                x_label: "Betweenness",
-                y_label: "Anteil mit Wert ≥ x",
-                ..Default::default()
-            }
-        }
-        Metric::Core => {
-            let core = metrics::coreness(g);
-            let mut counts = vec![0; core.iter().max().map_or(1, |c| c + 1)];
-            for c in core {
-                counts[c] += 1;
-            }
-            Series {
-                points: shares(&counts),
-                bars: true,
-                x_label: "Kernzahl",
-                y_label: "Anteil der Knoten",
-                ..Default::default()
-            }
-        }
-        Metric::Neighbour => {
-            let knn = metrics::neighbour_degree(g);
-            Series {
-                points: by_degree_log(g, &knn),
-                log_x: true,
-                x_label: "Eigener Grad k",
-                y_label: "Grad der Nachbarn",
-                ..Default::default()
-            }
+        if ly {
+            p[1] = p[1].log10();
         }
     }
+    s
 }
 
 /// Axis labels for log10 axes: show the real value.
@@ -267,7 +152,7 @@ pub fn show_panel(
         let s = state.0.lock().expect("state lock");
         let key = (s.graph.n_nodes(), s.graph.n_edges(), panel.metric as usize);
         if key != panel.key {
-            panel.series = compute(panel.metric, &s.graph, s.params.model, s.params.m);
+            panel.series = to_plot(series::compute(panel.metric.id(), &s));
             panel.facts = explain::facts(panel.metric.id(), &s);
             panel.key = key;
         }
