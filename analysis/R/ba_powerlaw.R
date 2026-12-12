@@ -15,6 +15,37 @@ nodes <- list.files(here::here("data/ba"), "^nodes_seed\\d+\\.csv$", full.names 
   map(read_csv, show_col_types = FALSE) |>
   list_rbind(names_to = "seed")
 n <- n_distinct(nodes$id)
+mean_k <- mean(nodes$degree)
+# share of nodes with at least ten times the mean degree
+top_share <- mean(nodes$degree >= 10 * mean_k)
+
+# exact BA solution and its local slope d ln p / d ln k
+p_exact <- \(k) 2 * m * (m + 1) / (k * (k + 1) * (k + 2))
+local_slope <- \(k) -(1 + k / (k + 1) + k / (k + 2))
+
+# What γ would the fit report with unlimited data drawn from the exact solution?
+# The discrete power law is an exponential family in ln k, so the MLE converges to the γ
+# whose mean of ln k (from k_min on) equals that of the exact distribution.
+gamma_limit <- \(k_min) {
+  k <- k_min:1e6
+  target <- weighted.mean(log(k), p_exact(k))
+  uniroot(\(g) weighted.mean(log(k), k^-g) - target, c(1.5, 5))$root
+}
+
+fit <- nodes |>
+  split(~seed) |>
+  map(\(d) {
+    est <- estimate_xmin(displ$new(d$degree), xmins = m:60)
+    tibble(k_min = est$xmin, gamma = est$pars, gamma_exact = gamma_limit(est$xmin), ks = est$gof,
+           tail_share = mean(d$degree >= est$xmin), k_max = max(d$degree))
+  }) |>
+  list_rbind(names_to = "seed")
+
+# arrival rank of the largest hub per seed (1 = first node of the starting clique)
+hub_rank <- nodes |>
+  mutate(rank = rank(birth, ties.method = "first"), .by = seed) |>
+  slice_max(degree, n = 1, by = seed, with_ties = FALSE) |>
+  pull(rank)
 
 ## ---- fig-ccdf
 ccdf <- nodes |>
@@ -31,23 +62,16 @@ ggplot(ccdf, aes(degree, p)) +
   scale_x_log10(labels = scales::label_number(big.mark = big)) +
   scale_y_log10(labels = scales::label_log()) +
   scale_colour_manual(NULL, values = c(blue, orange) |> set_names("Simulation", theory_label)) +
-  labs(x = tr("Grad k", "Degree k"), y = "P(K ≥ k)")
+  labs(x = tr("Grad k (Zahl der Verbindungen)", "Degree k (number of links)"),
+       y = tr("Anteil der Knoten mit Grad ≥ k", "Share of nodes with degree ≥ k"))
 
 ## ---- tbl-fit
-fit <- nodes |>
-  split(~seed) |>
-  map(\(d) {
-    pl <- displ$new(d$degree)
-    est <- estimate_xmin(pl, xmins = m:60)
-    tibble(k_min = est$xmin, gamma = est$pars, ks = est$gof,
-           tail_share = mean(d$degree >= est$xmin), k_max = max(d$degree))
-  }) |>
-  list_rbind(names_to = "seed")
-
 fit |>
-  mutate(gamma = fmt(gamma, 3), ks = fmt(ks, 4), tail_share = pct(tail_share, 0.1)) |>
-  knitr::kable(col.names = tr(c("Seed", "k_min", "γ", "KS-Distanz", "Anteil im Tail", "k_max"),
-                              c("Seed", "k_min", "γ", "KS distance", "Share in tail", "k_max")))
+  mutate(across(c(gamma, gamma_exact), \(x) fmt(x, 3)), ks = fmt(ks, 4),
+         tail_share = pct(tail_share, 0.1), k_max = num(k_max)) |>
+  knitr::kable(col.names = tr(
+    c("Seed", "k_min", "γ (Fit)", "γ (exakte Lösung, ab k_min)", "KS-Distanz", "Anteil im Tail", "k_max"),
+    c("Seed", "k_min", "γ (fit)", "γ (exact solution, from k_min)", "KS distance", "Share in tail", "k_max")))
 
 ## ---- fig-birth
 by_birth <- nodes |>
@@ -57,6 +81,8 @@ by_birth <- nodes |>
 birth_theory <- tibble(birth = 10^seq(0, log10(n), length.out = 100)) |>
   mutate(degree = m * sqrt(n / birth))
 birth_label <- tr("Theorie  m·√(N/tᵢ)", "Theory  m·√(N/tᵢ)")
+# measured slope of ln k against ln t_i, all nodes after the start
+birth_slope <- coef(lm(log(degree) ~ log(birth), filter(nodes, birth > 0)))[[2]]
 
 ggplot(by_birth, aes(birth, degree)) +
   geom_line(data = birth_theory, aes(colour = birth_label), linewidth = 0.8) +

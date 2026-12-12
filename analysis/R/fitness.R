@@ -23,45 +23,17 @@ n <- n_distinct(fit_nodes$id)
 
 # C solves  ∫ η / (C − η) dη = 1  for η ~ U[0, 1),  i.e.  C·ln(C / (C − 1)) = 2
 C <- uniroot(\(c) c * log(c / (c - 1)) - 2, c(1.0001, 3))$root
+# local slope of k^-(1+C) / ln(k/m)
+mf_slope <- \(k) -(1 + C) - 1 / log(k / m)
 
-## ---- fig-beta
-beta <- fit_nodes |>
-  filter(birth > 0) |>
-  mutate(eta = floor(fitness * 20) / 20 + 0.025,
-         x = log(n / birth), y = log(degree / m)) |>
-  summarise(beta = sum(x * y) / sum(x^2), nodes = n(), .by = eta)
-
-theory <- tr("Theorie  η / C", "Theory  η / C")
-ggplot(beta, aes(eta, beta)) +
-  geom_abline(aes(intercept = 0, slope = 1 / C, colour = theory), linewidth = 0.8) +
-  geom_point(aes(colour = "Simulation"), size = 2) +
-  scale_colour_manual(NULL, values = c(blue, orange) |> set_names("Simulation", theory)) +
-  labs(x = "Fitness η", y = tr("Wachstumsexponent β", "Growth exponent β"))
-
-## ---- fig-hubs
+# the 20 largest hubs per seed; the largest hub (mean over seeds)
 top <- \(d) d |> slice_max(degree, n = 20, by = seed)
-ggplot() +
-  geom_point(data = top(ba_nodes), aes(birth + 1, degree), colour = grey, size = 1.6, alpha = 0.6) +
-  geom_point(data = top(fit_nodes), aes(birth + 1, degree, colour = fitness), size = 2) +
-  scale_colour_gradient("Fitness η", low = "#84b9f3", high = "#0e3d7e", limits = c(0, 1)) +
-  scale_x_log10(labels = scales::label_number(big.mark = big)) +
-  scale_y_log10(labels = scales::label_number(big.mark = big)) +
-  labs(x = tr("Ankunftsschritt tᵢ + 1", "Arrival step tᵢ + 1"), y = tr("Endgrad k", "Final degree k")) +
-  theme(legend.position = "right")
-
-## ---- tbl-hubs
 hub <- \(d) d |>
   mutate(age_rank = rank(birth, ties.method = "first"), .by = seed) |>
   slice_max(degree, n = 1, by = seed, with_ties = FALSE) |>
   summarise(k_max = mean(degree), share = mean(degree / (2 * (m * (m + 1) / 2 + (n - m - 1) * m))),
             age_rank = mean(age_rank), fitness = mean(fitness))
-bind_rows(BA = hub(ba_nodes), Fitness = hub(fit_nodes), .id = "model") |>
-  mutate(k_max = round(k_max), share = pct(share, 0.1),
-         age_rank = fmt(age_rank, 1), fitness = fmt(fitness)) |>
-  knitr::kable(col.names = tr(c("Modell", "k_max", "Anteil aller Kantenenden", "Ankunftsrang", "Fitness"),
-                              c("Model", "k_max", "Share of all edge ends", "Arrival rank", "Fitness")))
 
-## ---- overtake
 # P(the younger of two random nodes has more edges), pairs with different birth and degree
 overtake <- \(d) d |>
   split(~seed) |>
@@ -74,14 +46,54 @@ overtake <- \(d) d |>
     mean(young_wins[keep])
   }) |>
   mean()
-latest <- \(d) top(d) |> summarise(t = max(birth), .by = seed) |> pull(t) |> mean()
 ov_ba <- overtake(ba_nodes); ov_fit <- overtake(fit_nodes)
 
+## ---- fig-beta
+beta <- fit_nodes |>
+  filter(birth > 0) |>
+  mutate(eta = floor(fitness * 20) / 20 + 0.025,
+         x = log(n / birth), y = log(degree / m)) |>
+  summarise(beta = sum(x * y) / sum(x^2), nodes = n(), .by = eta)
+# the fittest class: measured against theory
+beta_top <- slice_max(beta, eta)
+
+theory <- tr("Theorie  η / C", "Theory  η / C")
+ggplot(beta, aes(eta, beta)) +
+  geom_abline(aes(intercept = 0, slope = 1 / C, colour = theory), linewidth = 0.8) +
+  geom_point(aes(colour = "Simulation"), size = 2) +
+  scale_colour_manual(NULL, values = c(blue, orange) |> set_names("Simulation", theory)) +
+  labs(x = "Fitness η", y = tr("Wachstumsexponent β", "Growth exponent β"))
+
+## ---- fig-hubs
+# mean fitness of the 20 largest hubs (all nodes: 0.5 on average)
+top_eta <- mean(top(fit_nodes)$fitness)
+ggplot() +
+  geom_point(data = top(ba_nodes), aes(birth + 1, degree), colour = grey, size = 1.6, alpha = 0.6) +
+  geom_point(data = top(fit_nodes), aes(birth + 1, degree, colour = fitness), size = 2) +
+  scale_colour_gradient("Fitness η", low = "#84b9f3", high = "#0e3d7e", limits = c(0, 1)) +
+  scale_x_log10(labels = scales::label_number(big.mark = big)) +
+  scale_y_log10(labels = scales::label_number(big.mark = big)) +
+  labs(x = tr("Ankunftsschritt tᵢ + 1", "Arrival step tᵢ + 1"), y = tr("Endgrad k", "Final degree k")) +
+  theme(legend.position = "right")
+
+## ---- tbl-hubs
+bind_rows(BA = hub(ba_nodes), Fitness = hub(fit_nodes), .id = "model") |>
+  mutate(k_max = round(k_max), share = pct(share, 0.1),
+         age_rank = fmt(age_rank, 1), fitness = fmt(fitness)) |>
+  knitr::kable(col.names = tr(c("Modell", "k_max", "Anteil aller Kantenenden", "Ankunftsrang", "Fitness"),
+                              c("Model", "k_max", "Share of all edge ends", "Arrival rank", "Fitness")))
+
+## ---- overtake
+# latest arrival step among the 20 largest hubs, mean over seeds
+latest <- \(d) top(d) |> summarise(t = max(birth), .by = seed) |> pull(t) |> mean()
+
 ## ---- tbl-overtake
-tibble(eta_i = c(0.5, 0.8, 0.9, 0.95)) |>
-  mutate(log_t = (1 * log10(1000) - eta_i * log10(10)) / (1 - eta_i)) |>
+# log10 t* for a latecomer (η = 1, step 1,000) against an early node (step 10)
+t_star <- tibble(eta_i = c(0.5, 0.8, 0.9, 0.95)) |>
+  mutate(log_t = (1 * log10(1000) - eta_i * log10(10)) / (1 - eta_i))
+t_star |>
   transmute(eta_i = fmt(eta_i),
-            size = if_else(log_t < 7, num(round(10^log_t)), paste0("10^", round(log_t)))) |>
+            size = if_else(log_t < 7, num(round(10^log_t)), paste0("10^", round(log_t), "^"))) |>
   knitr::kable(col.names = tr(c("Fitness des frühen Knotens", "Überholt bei Netzgröße"),
                               c("Fitness of the early node", "Overtaken at network size")))
 
@@ -93,14 +105,31 @@ bind_rows(BA = ccdf(ba_nodes), Fitness = ccdf(fit_nodes), .id = "model") |>
   scale_x_log10(labels = scales::label_number(big.mark = big)) +
   scale_y_log10(labels = scales::label_log()) +
   scale_colour_manual(NULL, values = c(BA = grey, Fitness = blue)) +
-  labs(x = tr("Grad k", "Degree k"), y = "P(K ≥ k)")
+  labs(x = tr("Grad k (Zahl der Verbindungen)", "Degree k (number of links)"),
+       y = tr("Anteil der Knoten mit Grad ≥ k", "Share of nodes with degree ≥ k"))
 
 ## ---- tbl-fit
-fits <- fit_nodes |>
+# mean-field degree distribution for uniform fitness: p(k) = ∫ (C/η) m^(C/η) k^-(1 + C/η) dη
+# (at k = m the integrand diverges as η → 0; the fit never starts that low)
+k_grid <- (m + 1):1e5
+p_mf <- map_dbl(k_grid, \(k) integrate(\(e) (C / e) * (m / k)^(C / e) / k, 0, 1)$value)
+# γ the fit would report with unlimited data from p_mf, from k_min on (see ba_powerlaw.R)
+gamma_mf <- \(k_min) {
+  keep <- k_grid >= k_min
+  target <- weighted.mean(log(k_grid[keep]), p_mf[keep])
+  uniroot(\(g) weighted.mean(log(k_grid[keep]), k_grid[keep]^-g) - target, c(1.5, 5))$root
+}
+
+fit_seeds <- \(nodes) nodes |>
   split(~seed) |>
   map(\(d) {
     est <- estimate_xmin(displ$new(d$degree), xmins = m:60)
     tibble(k_min = est$xmin, gamma = est$pars, k_max = max(d$degree))
   }) |>
   list_rbind(names_to = "seed")
-fits |> mutate(gamma = fmt(gamma, 3)) |> knitr::kable(col.names = c("Seed", "k_min", "γ", "k_max"))
+fits <- fit_seeds(fit_nodes) |> mutate(gamma_mf = map_dbl(k_min, gamma_mf), .after = gamma)
+gamma_ba <- mean(fit_seeds(ba_nodes)$gamma)
+fits |>
+  mutate(across(c(gamma, gamma_mf), \(x) fmt(x, 3)), k_max = num(k_max)) |>
+  knitr::kable(col.names = tr(c("Seed", "k_min", "γ (Fit)", "γ (Mean-Field-Theorie, ab k_min)", "k_max"),
+                              c("Seed", "k_min", "γ (fit)", "γ (mean-field theory, from k_min)", "k_max")))

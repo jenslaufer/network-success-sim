@@ -12,44 +12,55 @@
 # Texts with TeX use literal strings ('''), where a backslash stays a backslash.
 
 [degree.everyday]
-question = "Wer hat die meisten Kontakte?"
-headline = "Die obersten 5 % der Knoten halten {top5} % aller Verbindungen."
+question = "Warum bekommen wenige fast alles?"
+headline = "Die obersten 5 % der Punkte halten {top5} % aller Verbindungen."
 bar = "top5"
+compare = "{top5} % der Verbindungen"
+mark = "top5"
 ba = """
-Wer früh da ist und schon viele Kontakte hat, bekommt die meisten neuen dazu: \
-Wer hat, dem wird gegeben. So entstehen Stars bei Followern, Zitationen und Links im Web.
+Umrandet sind die obersten 5 %, die Hubs: Punkte mit sehr vielen Verbindungen. \
+Der größte hat {kmax}, im Schnitt sind es {mean}. \
+Neulinge wählen bevorzugt, wer schon viele hat. Qualität zählt hier nicht.
 
-In diesem Modell hat das nichts mit Qualität zu tun, nur mit Zeitpunkt und Zufall. \
-Ein kleiner Vorsprung wächst von selbst."""
+2013 erschien ein Krimi von „Robert Galbraith“: gute Kritiken, kaum Käufer. \
+Dann kam heraus, dass J. K. Rowling ihn geschrieben hatte. Das Buch schoss an die Spitze der Bestsellerlisten."""
 er = """
-Hier werden die Verbindungen blind verteilt. Fast alle haben ungefähr gleich viele, Stars gibt es nicht.
+Hier werden die Verbindungen verlost. Selbst die umrandeten obersten 5 % haben nur ein paar mehr als der Rest. \
+Der größte hat {kmax}, im Schnitt sind es {mean}. Hubs gibt es nicht.
 
-So sähe die Welt aus, wenn niemand bevorzugt würde, der schon bekannt ist. \
-Dass echte Netze anders aussehen, zeigt: Aufmerksamkeit folgt Aufmerksamkeit."""
+So verteilt sich die Körpergröße: Niemand ist zehnmal so groß wie der Durchschnitt. \
+Follower, Zitationen und Links im Web sind anders verteilt. Dort haben wenige ein Vielfaches aller anderen."""
 fitness = """
-Hier zählt nicht nur, wer früh da ist, sondern auch, wie anziehend jemand ist: die Fitness. \
-Ein guter Song, ein starkes Paper, ein nützliches Produkt zieht mehr Verbindungen an.
+Jeder Punkt hat hier eine Qualität von 0 bis 1. Der größte Hub hat {hub_eta}, der Schnitt 0,50. \
+Er kam als {hub_rank}. Punkt ins Netz. Von den zehn größten kamen {late} nach den ersten zehn Prozent.
 
-Der größte Hub hat Fitness {hub_eta} (Durchschnitt 0,50) und kam als {hub_rank}. an. \
-Von den zehn größten kamen {late} erst nach dem ersten Zehntel. \
-Qualität verstärkt den Vorsprung, ersetzt ihn aber nicht: Fitte Spätstarter wachsen schneller, \
-überholen frühe, weniger fitte Hubs aber erst nach sehr langer Zeit."""
+Google kam 1998, Jahre nach Yahoo, und überholte alle. Das ist die Ausnahme. \
+Im Modell braucht ein Spätstarter dafür einen großen Qualitätsvorsprung und viel Zeit."""
+
+[degree.everyday.takeaway]
+ba = "Lies wenig Reichweite nicht als Urteil über deine Arbeit. Und viel Reichweite bei anderen nicht als Beweis ihrer Qualität."
+er = "Frag bei extrem ungleichem Erfolg nicht nur, wer besser ist. Frag auch, was sich da selbst verstärkt."
+fitness = "Rechne als Spätstarter nicht damit, dass etwas mehr Qualität reicht. Du brauchst deutlich mehr davon, und Geduld."
 
 [degree.understand]
 label = "Grad"
-summary = "{n} Knoten · größter Hub: {kmax} Verbindungen · Mittel {mean}"
-measures = "Zahl der Verbindungen eines Knotens."
-reading = "Anteil der Knoten mit mindestens $k$ Verbindungen, log-log."
+summary = "{n} Punkte · größter Hub: {kmax} Verbindungen · Mittel {mean}"
+measures = "Grad: die Zahl der Verbindungen eines Punkts (Fachwort: Knoten). Ein Punkt kann eine Person, eine Website oder ein Fachartikel sein, eine Verbindung eine Freundschaft, ein Link oder ein Zitat. Ein Hub ist ein Punkt mit weit überdurchschnittlich vielen Verbindungen."
+reading = "Jeder Punkt der Kurve zeigt: Welcher Anteil hat mindestens $k$ Verbindungen? Beide Achsen sind gestaucht: Jeder Teilstrich ist ein Vielfaches des vorigen (log-log). So passen 2 und 2000 Kontakte in ein Bild."
 axes = ["Grad k", "Anteil mit Grad ≥ k"]
 ba = """
-Fast eine Gerade: ein Potenzgesetz – wenige Hubs, sehr viele Kleine. \
-Orange: BA-Theorie $m(m+1)/(k(k+1))$."""
+Fast eine Gerade. Das heißt: Verdoppelt sich $k$, sinkt der Anteil jedes Mal etwa auf ein Viertel, ohne Ende. \
+Darum gibt es wenige Riesen und sehr viele Kleine, wie bei Links im Web (Fachwort: Potenzgesetz). \
+Orange: die Vorhersage der Theorie."""
 er = """
-Bricht steil ab: Fast alle liegen nahe am Mittel, Hubs gibt es nicht. \
-Orange: Poisson-Verteilung."""
+Die Kurve bricht steil ab: Fast alle liegen nahe am Mittel, ein Punkt mit dem Zehnfachen kommt nicht vor. \
+So verteilen sich Körpergrößen, nicht Follower. \
+Orange: die Vorhersage für blind verteilte Verbindungen (Fachwort: Poisson-Verteilung)."""
 fitness = """
-Breiter als im BA-Netz: Der Rand reicht weiter, die größten Hubs sind größer. \
-Die zehn größten haben im Mittel Fitness {fit_top}. Keine orange Kurve: Es gibt nur ein Gesetz für große k mit log-Korrektur, keine exakte Formel wie im BA-Modell."""
+Breiter als im BA-Netz: Die Kurve reicht weiter nach rechts, die größten Hubs sind größer. \
+Die zehn größten haben im Mittel Qualität (Fitness) {fit_top}.
+
+Keine orange Kurve: Für dieses Modell gibt es keine exakte Formel."""
 
 [degree.maths]
 fitness_link = "reports/fitness.html"
@@ -89,39 +100,52 @@ Im Report ($N$ = 100 000): $\gamma = 2{,}56 \pm 0{,}06$, $\beta$ folgt $\eta / C
 $t^* = \left(\dfrac{t_j^{\,\eta_j}}{t_i^{\,\eta_i}}\right)^{1/(\eta_j - \eta_i)}$
 Kleiner Fitness-Abstand im Nenner: $t^*$ wird astronomisch groß.'''
 [distance.everyday]
-question = "Wie weit ist jeder von jedem entfernt?"
-headline = "Zwischen zwei beliebigen Knoten liegen im Mittel {avg} Schritte."
+question = "Wie viele Ecken trennen mich von jedem?"
+headline = "Zwischen zwei beliebigen Punkten liegen im Mittel {avg} Schritte."
+compare = "{avg} Schritte"
 ba = """
-Jeder hat nur wenige direkte Kontakte, und trotzdem erreicht jeder jeden über eine Handvoll Ecken: \
-die „sechs Handschläge“.
+Jeder Punkt hat nur wenige direkte Verbindungen. Trotzdem trennen zwei Punkte im Mittel nur {avg} Schritte. \
+Hubs, Punkte mit sehr vielen Verbindungen, kürzen ab: Der kürzeste Weg läuft oft über sie.
 
-Hubs wirken wie Drehkreuz-Flughäfen: Fast jede Reise führt über sie. \
-Der kürzeste Weg zu einem Fremden läuft meist über eine gut vernetzte Person."""
+1967 ließ Stanley Milgram Briefe über Bekannte zu einem Fremden in Boston reichen. \
+Bei den Briefen, die ankamen, standen gut fünf Menschen dazwischen. Das sind rund sechs Schritte."""
 er = """
-Auch zufällige Verbindungen machen die Welt klein, nur braucht es mehr Umwege, weil Drehkreuze fehlen.
+Auch ohne Hubs liegen im Mittel nur {avg} Schritte zwischen zwei Punkten. \
+Gerade haben {connected} % aller Paare überhaupt einen Weg zueinander. \
+Mit ein paar Verbindungen mehr wachsen die Inseln plötzlich zusammen.
 
-Solange es zu wenige Verbindungen gibt, zerfällt das Netz in Inseln: \
-Gerade erreichen sich {connected} % aller Paare überhaupt."""
+Wer neu in eine Stadt zieht, lebt zuerst auf einer Insel. \
+Ein paar Kontakte nach außen, und aus Inseln wird ein Kontinent: Fast jeder ist dann erreichbar."""
 fitness = """
-Noch kürzer als im BA-Netz: Die fitten Hubs werden größer und sind damit bessere Drehkreuze. \
-Fast jeder Weg läuft über einen von ihnen."""
+Im Mittel liegen {avg} Schritte zwischen zwei Punkten. \
+Mit Qualität werden die größten Hubs noch größer, und viele Wege laufen über sie. Das kürzt die Wege meist weiter ab.
+
+So führen viele Flugreisen über Frankfurt oder Atlanta. \
+Ein großes Drehkreuz verbindet zwei Kleinstädte mit einem einzigen Umstieg."""
+
+[distance.everyday.takeaway]
+ba = "Frag Bekannte, wenn du eine Stelle suchst: Sie ist oft nur wenige Schritte entfernt. Den Weg zu finden ist schwer, die meisten Briefe Milgrams kamen nie an."
+er = "Knüpf als Neuling ein paar Kontakte über deinen Kreis hinaus. Schon wenige verbinden dich mit fast allen."
+fitness = "Such eine gute Verbindung zu einem großen Hub. Sie bringt dich nah an viele andere, auch wenn echte Hubs wenig Zeit haben."
 
 [distance.understand]
 label = "Kürzeste Wege"
 summary = "Mittlere Distanz {avg} · Durchmesser {diam} · verbunden: {connected} % der Paare"
-measures = "Kleinste Zahl an Schritten zwischen zwei Knoten."
-reading = "Anteil der verbundenen Knotenpaare je Distanz."
+measures = "Distanz: die kleinste Zahl an Schritten von einem Punkt zum anderen; ein Schritt ist eine Verbindung. Durchmesser: die größte Distanz im Netz."
+reading = "Für jede Distanz: welcher Anteil aller verbundenen Paare so weit auseinander liegt. Der höchste Balken ist der typische Abstand."
 axes = ["Distanz (Schritte)", "Anteil der Paare"]
-ba = "Wenige Schritte trotz vieler Knoten: eine kleine Welt. Hubs kürzen die Wege ab."
+ba = """
+Wenige Schritte trotz vieler Punkte: eine kleine Welt. \
+Hubs kürzen die Wege ab, wie ein Umsteigeflughafen zwei Kleinstädte mit einem Umstieg verbindet."""
 er = """
-Auch eine kleine Welt, aber ohne Hubs sind die Wege länger. \
-Solange das Netz zerfallen ist, zählen nur erreichbare Paare."""
-fitness = "Noch weniger Schritte als im BA-Netz: Größere Hubs kürzen die Wege stärker ab."
+Auch eine kleine Welt, aber ohne Hubs liegt der Gipfel weiter rechts: Die Wege sind länger. \
+Solange das Netz zerfallen ist, zählen nur Paare, die sich überhaupt erreichen."""
+fitness = "Meist noch weniger Schritte als im BA-Netz: Größere Hubs kürzen die Wege stärker ab, der Gipfel rückt nach links."
 
 [distance.maths]
 link = "reports/network_metrics.html#wege"
 ba = '''
-Ultrakleine Welt für $\gamma = 3$ (Cohen & Havlin 2003); im Zufallsnetz dagegen die kleine Welt rechts:
+Für $\gamma = 3$ (BA) etwas kleiner als die kleine Welt des Zufallsnetzes (Bollobás & Riordan 2004; Cohen & Havlin 2003); ultraklein, $\ln \ln N$, erst für $2 < \gamma < 3$:
 $\langle d \rangle \sim \dfrac{\ln N}{\ln \ln N} \quad \text{statt} \quad \langle d \rangle \sim \dfrac{\ln N}{\ln \langle k \rangle}$
 
 Live: $\langle d \rangle$ = {avg}, Durchmesser {diam}; $\ln N / \ln \ln N$ = {pred_ba}
@@ -144,37 +168,44 @@ Live: $\langle d \rangle$ = {avg}, Durchmesser {diam}
 
 Die Formel beschreibt, wie $\langle d \rangle$ mit $N$ wächst, nicht den genauen Wert.'''
 [clustering.everyday]
-question = "Kennen sich meine Kontakte untereinander?"
-headline = "Von den Kontakten eines Knotens kennen sich im Mittel {c_pct} % untereinander."
+question = "Kennen sich meine Freunde untereinander?"
+headline = "Von den Kontakten eines Punkts kennen sich im Mittel {c_pct} % untereinander."
+compare = "{c_pct} % kennen sich"
 ba = """
-In echten Freundeskreisen kennen sich viele Freunde gegenseitig, oft jedes zehnte Paar und mehr. \
-Hier fast nie: Das Modell erklärt Stars, aber keine Cliquen.
+Die Kontakte eines Punkts kennen sich hier fast nie. \
+Die Regel erzeugt Hubs, aber keine Cliquen. Das ist eine Grenze des Modells, kein Befund über die Welt.
 
-Ein Modell nur aus „Wer hat, dem wird gegeben“ übersieht also, \
-wie Gruppen zusammenhalten und Neuigkeiten unter sich behalten."""
+In echten Freundeskreisen kennen sich viele untereinander. \
+Mark Granovetter fand 1973: Wer eine Stelle über Kontakte bekam, hatte den Tipp öfter von flüchtigen Bekannten als von engen Freunden."""
 er = """
-Bei rein zufälligen Kontakten kennen sich deine Bekannten so gut wie nie.
+Werden Verbindungen verlost, kennen sich die Kontakte eines Punkts fast nie. \
+Dreiecke, also drei Punkte, die alle miteinander verbunden sind, entstehen nur zufällig.
 
-Dass es in echten Freundeskreisen anders ist, zeigt: \
-Wir lernen Leute über Leute kennen, nicht per Zufall."""
+Echte Freundeskreise sind anders, weil wir Leute über Leute kennenlernen. \
+Ein Freund stellt dir auf seiner Party einen Freund vor, und schon gibt es ein Dreieck."""
 fitness = """
-Hier kennen sich die Kontakte öfter als im reinen BA-Netz. \
-Neue hängen sich bevorzugt an dieselben wenigen fitten Hubs, und die sind oft selbst verbunden: \
-So entstehen Dreiecke.
+Neulinge hängen sich oft an dieselben wenigen Hubs. \
+Sind diese Hubs selbst verbunden, entsteht ein Dreieck. Freundeskreise erklärt das nicht.
 
-Freundeskreise erklärt das trotzdem nicht. Die Dreiecke hängen an Hubs, nicht an Gruppen, die sich gegenseitig kennen."""
+Wie in einem Dorf, in dem jeder Zugezogene den Bäcker und die Bürgermeisterin kennt. \
+Die beiden kennen sich auch, doch die Zugezogenen kennen einander deshalb noch nicht."""
+
+[clustering.everyday.takeaway]
+ba = "Hör dich auch bei flüchtigen Bekannten um. Dein enger Kreis weiß oft dasselbe wie du."
+er = "Such andere Kreise bewusst. Neue Kontakte entstehen meist dort, wo dein Netz schon dicht ist."
+fitness = "Verwechsle gemeinsame Bekannte nicht mit einem Freundeskreis. Wer dieselben Hubs kennt, kennt sich deshalb noch nicht."
 
 [clustering.understand]
 label = "Clustering"
 summary = "Mittleres Clustering {c}"
-measures = "Wie viele meiner Kontakte kennen sich untereinander (0 bis 1)."
-reading = "Mittleres Clustering je Grad, x logarithmisch."
+measures = "Clustering: Welcher Anteil meiner Kontakte kennt sich untereinander? 0 heißt keiner, 1 heißt alle. Jedes befreundete Paar unter meinen Kontakten bildet mit mir ein Dreieck."
+reading = "Mittleres Clustering für Punkte mit gleichem Grad, x gestaucht (logarithmisch). Links die Punkte mit wenigen Kontakten, rechts die Hubs."
 axes = ["Grad k", "Mittleres Clustering"]
-ba = "Klein und mit wachsendem Netz sinkend: Ihm fehlen die Dreiecke echter sozialer Netze."
-er = "Fast null: Dreiecke entstehen nur zufällig."
+ba = "Klein und mit wachsendem Netz sinkend: Dem Modell fehlen die Dreiecke echter Freundeskreise, in denen sich oft ein guter Teil der Freunde kennt."
+er = "Fast null: Dreiecke entstehen nur zufällig, egal wie viele Kontakte jemand hat."
 fitness = """
-Höher als im BA-Netz. Ein Neuer mit zwei Kanten hat Clustering 1, wenn seine beiden Ziele verbunden sind. \
-Im Fitness-Netz zielen viele auf dieselben fitten Hubs."""
+Ein Neuer mit zwei Verbindungen hat Clustering 1, wenn seine beiden Ziele verbunden sind. \
+Im Fitness-Netz zielen viele auf dieselben Hubs; das kann mehr Dreiecke ergeben als im BA-Netz."""
 
 [clustering.maths]
 link = "reports/network_metrics.html#clustering"
@@ -199,40 +230,48 @@ Lokal, mit $L_i$ = Kanten zwischen den Nachbarn von $i$:
 $C_i = \dfrac{2 L_i}{k_i (k_i - 1)}$
 
 Ein Knoten mit $k = 2$ hat $C = 1$, wenn seine beiden Ziele verbunden sind, sonst 0.
-Fitness bündelt die Ziele auf wenige Hubs, also schließen mehr Neue ein Dreieck.
+Fitness bündelt die Ziele auf wenige Hubs, also können mehr Neue ein Dreieck schließen; ob sie es tun, zeigt der Live-Wert.
 
 Live: $\langle C \rangle$ = {c}; zum Vergleich die BA-Größenordnung $(\ln N)^2 / N$ = {pred_ba}'''
 [betweenness.everyday]
-question = "Wer vermittelt zwischen den anderen?"
-headline = "Durch den wichtigsten Vermittler laufen {top} % aller kürzesten Wege."
+question = "Über wen läuft alles?"
+headline = "Durch die belebteste Kreuzung laufen {top} % aller kürzesten Wege."
 bar = "top"
+compare = "{top} % der Wege"
+mark = "top5"
 ba = """
-Wenige Knoten tragen einen großen Teil des Verkehrs, wie Drehkreuz-Flughäfen, \
-große Internet-Knoten oder ein Großhändler in der Lieferkette.
+Umrandet sind die größten Hubs. Über sie läuft ein großer Teil aller kürzesten Wege. \
+Fällt ein zufälliger Punkt aus, merkt man kaum etwas. Fallen gezielt die Hubs aus, reißen viele Wege ab.
 
-Fällt irgendein zufälliger Knoten aus, merkt man kaum etwas. Fällt gezielt ein Vermittler aus, \
-werden viele Wege länger oder reißen ab: robust gegen Zufall, verwundbar gegen Angriff."""
+Streikt das Personal am Frankfurter Flughafen, fallen Hunderte Flüge aus. \
+Reisende stranden weit weg von Frankfurt."""
 er = """
-Die Last verteilt sich auf viele Schultern, kein einzelner Knoten ist unersetzlich. \
-Dafür fehlen die Abkürzungen: Die Wege sind länger.
+Ohne Hubs verteilt sich die Last auf viele Punkte, auch auf die umrandeten. \
+Fallen gezielt die größten aus, zerfällt das Netz früher als bei Zufall. Netze mit Hubs zerfallen aber viel früher.
 
-Ein gezielter Angriff trifft dieses Netz kaum härter als ein zufälliger Ausfall."""
+Wie ein Netz aus Landstraßen ohne Autobahnkreuz: \
+Die Wege sind länger, aber keine einzelne Kreuzung legt alles lahm."""
 fitness = """
-Noch stärker gebündelt als im BA-Netz: Wenige fitte Hubs tragen einen großen Teil des Verkehrs.
+Mit Qualität werden die umrandeten Hubs noch größer. \
+In unseren Läufen mit 10.000 Punkten zerfällt das Netz, wenn die größten 18 % gezielt ausfallen. Ohne Qualität hält es bis 27 %.
 
-Das macht das Netz gegen gezielte Angriffe noch empfindlicher. Im Report mit 10 000 Knoten \
-zerfällt es schon, wenn die größten 18 % gezielt ausfallen, das BA-Netz erst bei 27 %. \
-Zufällige Ausfälle verkraften beide gleich gut."""
+Je mehr über wenige Anbieter läuft, desto mehr hängt an ihnen. \
+Fällt ein großer Cloud-Anbieter aus, stehen viele Websites zugleich still."""
+
+[betweenness.everyday.takeaway]
+ba = "Achte darauf, ob bei dir viel an einer einzigen Person, einem Kunden oder einer Plattform hängt. Wer zwischen Gruppen vermittelt, wird gebraucht."
+er = "Verteil Wichtiges auf mehrere Schultern. Das ist langsamer, aber dann legt kein einzelner Ausfall alles lahm."
+fitness = "Prüf, wovon du abhängst. Je mehr über eine Plattform läuft, desto härter trifft dich ihr Ausfall."
 
 [betweenness.understand]
 label = "Betweenness (Vermittler)"
 summary = "Größter Vermittler liegt auf {top} % aller kürzesten Wege"
-measures = "Anteil aller kürzesten Wege, die durch einen Knoten laufen: Wer vermittelt?"
-reading = "Anteil der Knoten mit mindestens diesem Wert, log-log."
+measures = "Betweenness: Anteil aller kürzesten Wege zwischen zwei anderen Punkten, die durch diesen Punkt laufen. Hoher Wert: ein Vermittler, ohne den viele Wege länger würden."
+reading = "Anteil der Punkte mit mindestens diesem Wert, beide Achsen gestaucht (log-log). Je weiter die Kurve nach rechts reicht, desto mächtiger der größte Vermittler."
 axes = ["Betweenness", "Anteil mit Wert ≥ x"]
-ba = "Die Vermittlung ballt sich bei wenigen Hubs – sie trifft ein gezielter Angriff."
-er = "Die Vermittlung verteilt sich breit, kein Knoten ist unersetzlich."
-fitness = "Noch stärker bei wenigen Hubs geballt als im BA-Netz: Ein gezielter Angriff trifft hier am härtesten."
+ba = "Die Vermittlung ballt sich bei wenigen Hubs, wie der Flugverkehr an Drehkreuzen. Ein gezielter Ausfall der Hubs (Angriff) trifft genau sie."
+er = "Die Vermittlung verteilt sich breit: Die Kurve endet früh. Ein gezielter Angriff trifft dieses Netz härter als Zufall, aber weit weniger hart als Netze mit Hubs."
+fitness = "Die größten Hubs sind größer als im BA-Netz. Ein gezielter Angriff trifft hier am härtesten: Das Netz zerfällt nach 18 % statt 27 %."
 
 [betweenness.maths]
 fitness_link = "reports/robustness.html#schwelle"
@@ -269,36 +308,44 @@ bei 10 000 Knoten zerfallen BA und Fitness beide bei 84 %. Ein gezielter Angriff
 nimmt aber zuerst die Hubs, und mit ihnen fällt $\kappa$ schnell.'''
 [core.everyday]
 question = "Gibt es einen harten Kern?"
-headline = "{core_share} % der Knoten gehören zum innersten Kern (Stufe {kcore})."
+headline = "{core_share} % der Punkte gehören zum festesten Kern des Netzes."
 bar = "core_share"
+compare = "{core_share} % im Kern"
 ba = """
-Hier gibt es keinen inneren Zirkel, der sich gegenseitig stützt: \
-Jeder hängt mit genau {m} Verbindungen am Netz, die Stars eingeschlossen.
+Schäl das Netz wie eine Zwiebel: erst alle Punkte mit einer Verbindung weg, dann alle mit zweien, und so fort. \
+Hier fallen alle Punkte auf derselben Stufe, bei {m} Verbindungen. Auch die Hubs.
 
-Stars sind hier Sterne mit vielen Fans, kein Klub von Stars, die sich untereinander kennen."""
+Eine Sängerin mit Millionen Fans hat viele Kontakte. \
+Aber die Fans kennen einander kaum. Sie hängen an ihr, nicht aneinander."""
 er = """
-Schält man nach und nach die schwach Verbundenen ab, bleibt ein harter Kern, \
-in dem jeder mehrere Kontakte im Kern hat.
+Schält man die schwach Verbundenen ab, bleibt ein harter Kern. \
+Jeder darin hat mindestens {kcore} Verbindungen zu anderen im Kern.
 
-So ein Kern hält ein Netz zusammen, wenn außen etwas wegbricht. \
-Ein Verein überlebt, solange seine Stammmitglieder bleiben, auch wenn die Gelegenheitsgäste gehen."""
+Ein Verein überlebt, solange die Stammmitglieder bleiben. \
+Die Gelegenheitsgäste dürfen gehen, der Kern hält."""
 fitness = """
-Wie im BA-Netz: Jeder kommt mit genau {m} Verbindungen an. \
-Die Fitness entscheidet, wer die Kanten bekommt, nicht, wie viele jeder mitbringt.
+Wie ohne Qualität bringt jeder Neuling genau {m} Verbindungen mit. \
+Die Qualität entscheidet, wer sie bekommt, nicht wie viele. Beim Abschälen fallen wieder alle auf derselben Stufe.
 
-Auch hier gibt es keinen inneren Zirkel, nur sehr große Sterne."""
+Eine Sängerin mit Millionen Fans gehört so zu keinem engeren Kreis als jeder ihrer Fans. \
+Beliebtheit allein baut keinen Kern."""
+
+[core.everyday.takeaway]
+ba = "Verwechsle viele Kontakte nicht mit Rückhalt. Ein Kern entsteht erst, wo die Leute auch untereinander verbunden sind."
+er = "Pflege ein paar Menschen, die sich auch gegenseitig kennen und stützen. Sie tragen mehr als viele lose Kontakte."
+fitness = "Schau, wer dich hält, wenn andere gehen. Viele Kontakte allein sind noch kein Kern."
 
 [core.understand]
 label = "k-Kern"
 summary = "Höchste Kernzahl {kcore}"
-measures = "Größtes $k$, für das der Knoten in einem Teilnetz liegt, in dem jeder ≥ k Nachbarn darin hat."
-reading = "Anteil der Knoten je Kernzahl."
-axes = ["Kernzahl", "Anteil der Knoten"]
+measures = "Der $k$-Kern ist das größte Teilnetz, in dem jeder mindestens $k$ Nachbarn im Teilnetz hat. Die Kernzahl eines Punkts ist das größte $k$, zu dessen Kern er gehört."
+reading = "Anteil der Punkte je Kernzahl. Ein hoher Balken rechts heißt: ein großer, dichter Kern."
+axes = ["Kernzahl", "Anteil der Punkte"]
 ba = """
-Alle haben genau m: Jeder Neue bringt m Kanten mit, dichtere Kerne entstehen nicht. \
-Hubs sind Sterne, keine Klubs."""
-er = "Die Kernzahlen streuen: ein dichterer Kern, dazu ein Rand aus schwach verbundenen Knoten."
-fitness = "Wie im BA-Netz haben alle genau m: Fitness verteilt die Kanten um, dichtere Kerne entstehen nicht."
+Alle haben Kernzahl genau m: Jeder Neue bringt m Verbindungen mit, dichtere Kerne entstehen nicht. \
+Auch die Hubs nicht: Ihre Nachbarn sind kaum untereinander verbunden."""
+er = "Die Kernzahlen streuen: ein dichterer Kern, dazu ein Rand aus schwach verbundenen Punkten, wie Stammgäste und Laufkundschaft."
+fitness = "Wie im BA-Netz haben alle Kernzahl genau m: Fitness verteilt die Verbindungen um, dichtere Kerne entstehen nicht."
 
 [core.maths]
 link = "reports/network_metrics.html#kern"
@@ -325,34 +372,42 @@ Schält man in umgekehrter Ankunftsreihenfolge, hat der Neueste nur $m$.
 Also ist die Kernzahl für alle genau $m$ (hier $m$ = {m}). Live: höchste Kernzahl {kcore}'''
 [neighbour.everyday]
 question = "Haben meine Freunde mehr Freunde als ich?"
-headline = "Am Ende einer zufälligen Verbindung sitzt im Mittel jemand mit {friend} Kontakten. Der Durchschnitt liegt bei {mean}."
+headline = "Wer am Ende einer Verbindung sitzt, hat im Mittel {friend} Kontakte. Der Schnitt: {mean}."
+compare = "{friend} Kontakte"
+mark = "top5"
 ba = """
-Das Freundschaftsparadox: Deine Freunde haben im Schnitt mehr Freunde als du. \
-Nicht weil du unbeliebt bist, sondern weil Vielvernetzte in vielen Freundeslisten auftauchen. \
-Im BA-Netz ist der Effekt stark, weil fast jeder an einem Hub hängt.
+Die umrandeten Hubs tauchen in sehr vielen Kontaktlisten auf. \
+Darum hat dein Kontakt im Mittel mehr Kontakte als du: das Freundschaftsparadox. Es liegt nicht an dir, sondern am Zählen.
 
-Praktisch: Wer eine Grippewelle früh bemerken oder knappe Impfdosen gut verteilen will, \
-fragt Zufällige nach einem ihrer Kontakte. Der ist im Mittel besser vernetzt."""
+Forscher nutzten das 2009 in Harvard. Sie ließen zufällige Studierende je einen Freund nennen. \
+Bei den Freunden kam die Grippewelle rund zwei Wochen früher an."""
 er = """
-Auch hier haben deine Kontakte etwas mehr Kontakte als du, aber kaum: \
-Ohne Hubs ist der Abstand klein.
+Auch hier haben Kontakte etwas mehr Kontakte als der Schnitt, aber kaum. \
+Das Paradox gilt immer, sobald manche mehr Kontakte haben als andere. Ohne Hubs ist es schwach.
 
-Wer mit wem verbunden ist, hängt nicht davon ab, wie beliebt jemand schon ist."""
+Auf Instagram haben wenige Konten Millionen Follower. \
+Dort ist es stark: Die Konten, denen du folgst, haben oft weit mehr Follower als du."""
 fitness = """
-Das Freundschaftsparadox ist hier noch stärker als im BA-Netz: \
-Die fitten Hubs sind größer und tauchen in noch mehr Kontaktlisten auf.
+Mit Qualität werden die umrandeten Hubs noch größer. \
+Sie tauchen in noch mehr Kontaktlisten auf. Das Freundschaftsparadox ist hier meist noch stärker als ohne Qualität.
 
-Wer per Zufall jemanden fragt und dann einen seiner Kontakte, landet oft direkt bei einem Hub."""
+Wer zufällige Menschen nach einem Kontakt fragt, landet oft bei einem Hub. \
+So lassen sich knappe Impfdosen gezielter verteilen, ohne das ganze Netz zu kennen."""
+
+[neighbour.everyday.takeaway]
+ba = "Miss dich nicht an den Freundes- und Followerzahlen deiner Kontakte. Dass alle mehr zu haben scheinen, liegt zum Teil daran, wo du stehst."
+er = "Rechne mit dem Paradox überall, wo manche mehr Kontakte haben als andere. Wie stark es ist, hängt an den Hubs."
+fitness = "Frag einen zufälligen Bekannten nach seinen Kontakten, wenn du jemanden Gutvernetzten suchst. So landest du oft bei einem Hub."
 
 [neighbour.understand]
 label = "Nachbargrad"
-summary = "Freundschaftsparadox: Am Ende einer zufälligen Kante sitzt im Mittel Grad {friend}, der Durchschnitt ist {mean}"
-measures = "Mittlerer Grad meiner Nachbarn, gegen meinen eigenen Grad."
-reading = "Fällt die Kurve, hängen Kleine an Großen (disassortativ)."
+summary = "Freundschaftsparadox: Am Ende einer zufälligen Verbindung sitzt im Mittel Grad {friend}, der Durchschnitt ist {mean}"
+measures = "Nachbargrad: der mittlere Grad meiner Nachbarn, also wie viele Kontakte meine Kontakte haben, aufgetragen gegen meinen eigenen Grad."
+reading = "Fällt die Kurve, hängen Kleine an Großen, wie Fans an einem Star. Steigt sie, bleiben Große unter sich. Ist sie flach, spielt der eigene Grad keine Rolle."
 axes = ["Eigener Grad k", "Grad der Nachbarn"]
 ba = "Sie fällt: Wer wenig Kontakte hat, ist oft mit einem Hub verbunden."
 er = "Sie ist flach: Der Grad der Nachbarn hängt nicht vom eigenen ab."
-fitness = "Sie fällt steiler als im BA-Netz: Kleine hängen an wenigen sehr großen Hubs."
+fitness = "Sie fällt ebenfalls: Kleine hängen an wenigen sehr großen Hubs."
 
 [neighbour.maths]
 link = "reports/network_metrics.html#nachbargrad"
@@ -380,4 +435,4 @@ $\dfrac{\langle k^2 \rangle}{\langle k \rangle} = \langle k \rangle + \dfrac{\si
 Live: $\langle k^2 \rangle / \langle k \rangle$ = {friend}, $\langle k \rangle$ = {mean}. Die Varianz ist größer als im BA-Netz, der Abstand also auch.
 
 Assortativität $r$ = Pearson-Korrelation der Grade an beiden Kantenenden (Newman 2002).
-Live: $r$ = {r}. Wenige große Hubs finden kaum ihresgleichen: $r$ ist negativer als im BA-Netz.'''
+Live: $r$ = {r}. Wenige große Hubs finden kaum ihresgleichen, $r$ sollte also negativ sein; der Vergleich mit dem BA-Netz ist hier nicht gemessen.'''

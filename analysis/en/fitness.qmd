@@ -3,6 +3,7 @@ title: "Fitness: Can late starters overtake the hubs?"
 subtitle: "Step 2 – Bianconi–Barabási model"
 date: today
 lang: en
+bibliography: ../references.bib
 format:
   html:
     embed-resources: true
@@ -26,34 +27,100 @@ knitr::read_chunk(here::here("analysis/R/fitness.R"))
 #| label: setup
 ```
 
-**Question.** In the BA model, whoever arrives early wins (Step 1). Is there a second path to
-becoming a hub? Bianconi & Barabási (2001) give each node a fitness η, a measure of its
-attractiveness, such as the quality of a paper or a product.
+**The question.** In the Barabási–Albert model, whoever arrives early wins
+([Step 1](ba_powerlaw.html)). Reality has counterexamples: Google went online in 1998, years
+after AltaVista and Yahoo, and still became the largest node of the Web [@barabasi2002]. Besides an early
+start, is there a second path to becoming a hub – quality?
 
-**Model.** Like BA, but a newcomer picks node $i$ with probability
-$\Pi_i \propto \eta_i k_i$, with $\eta \sim U[0, 1)$. $N = `r tex(num(n))`$, $m = `r m`$,
-`r n_distinct(fit_nodes$seed)` seeds. For comparison: the BA runs from Step 1, same size.
+**The answer.** Yes, but it is slow: fit nodes grow faster, and a younger node overtakes an
+older one more often (in `r pct(ov_fit)` instead of `r pct(ov_ba)` of random pairs). The
+largest hubs are still the ones that were fit *and* early.
 
-**Theory.** Each node grows with its own exponent:
-$k_i(t) = m\,(t / t_i)^{\beta(\eta_i)}$ with $\beta(\eta) = \eta / C$. For uniformly distributed fitness,
-$C$ is the solution of $C \ln\frac{C}{C-1} = 2$, so $C = `r tex(fmt(C, 3))`$. The degree distribution
-follows $p(k) \sim k^{-(1+C)} / \ln k$, so $\gamma \approx `r tex(fmt(1 + C, 3))`$ plus a
-logarithmic correction.
+**What you will see.** First the model, then how fast nodes grow depending on fitness, then
+who becomes a hub and why overtaking takes so long, and finally the distribution of links.
+Each section first says in words what the plot shows; the derivation follows.
+
+## The model: attractiveness counts too
+
+**Why it matters.** In the BA model all nodes are equal; only their age sets them apart. Real
+nodes differ: a paper is more original, a product more useful, a website better. @bianconi2001 therefore gave each node a *fitness* $\eta$ (Greek "eta"), a number between 0
+and 1 for its attractiveness. It is drawn on arrival and never changes.
+
+**The rule.** As in the BA model, one node arrives per step and links to $m = `r m`$ existing
+ones. Node $i$ is now chosen with probability
+$$
+\Pi_i = \frac{\eta_i k_i}{\sum_j \eta_j k_j},
+$$
+that is, degree *times* fitness. A node with fitness 0.9 and 10 edges attracts exactly as strongly as
+one with fitness 0.3 and 30 edges. Fitness is uniform, $\eta \sim U[0, 1)$: every value
+between 0 and 1 is equally likely, and the mean is 0.5. We simulated
+$N = `r tex(num(n))`$ nodes in `r n_distinct(fit_nodes$seed)` runs. The BA runs from Step 1,
+of the same size, serve for comparison.
 
 ## Growth by fitness {#wachstum}
 
-From final degree and arrival time we can estimate β: $\ln(k_i / m) = \beta \ln(N / t_i)$.
-The slope per fitness class should lie on the line $\eta / C$.
+**Why it matters.** If fitness does anything, it does it through speed: a fit node should
+collect edges faster than an equally old, less fit one.
+
+**A real-world example.** @wang2013 described the citation history of
+individual papers with exactly these ingredients: preferential attachment, an aging of
+attention, and a paper-specific fitness. With these three quantities the course of citations
+of many papers could be described.
+
+**How to read the plot.** Nodes are sorted by fitness into classes of width 0.05. Each point
+shows the *growth exponent* $\beta$ of one class: how strongly degree increases with time.
+$\beta = 0.5$ is the pace of the BA model; higher means faster. The orange line is the
+prediction.
 
 ```{r}
 #| label: fig-beta
 #| fig-cap: "Growth exponent β per fitness class (width 0.05; regression through the origin, all seeds). Orange: theory η/C."
 ```
 
-The measurement follows the line but lies slightly below it at high fitness. The formula holds
-for long times; whether the gap shrinks as $N$ grows is not tested here.
+**The maths.** As in the BA model, node $i$ receives on average per step
+$$
+\frac{dk_i}{dt} = m \, \frac{\eta_i k_i}{\sum_j \eta_j k_j}.
+$$
+In the BA model the denominator grew like $2mt$. Here we assume it also grows linearly,
+$\sum_j \eta_j k_j \approx C\,m\,t$ with a constant $C$ still to be found. Then
+$\frac{dk_i}{dt} = \frac{\eta_i}{C} \frac{k_i}{t}$, and the same integration as in Step 1
+gives
+$$
+k_i(t) = m \left(\frac{t}{t_i}\right)^{\beta(\eta_i)}, \qquad \beta(\eta) = \frac{\eta}{C}.
+$$
+$C$ follows from requiring that the assumption be consistent with itself. Substitute $k_j(t)$
+into the sum. Averaged over all arrival times $t_j$,
+$\int_1^t (t/t_j)^{\beta}\, dt_j \approx \frac{t}{1-\beta}$ (for $\beta < 1$), so
+$$
+\sum_j \eta_j k_j \approx m\,t \int_0^1 \frac{\eta}{1 - \eta/C}\, d\eta \overset{!}{=} C\,m\,t
+\quad\Longleftrightarrow\quad
+\int_0^1 \frac{\eta}{C - \eta}\, d\eta = 1 .
+$$
+With $\frac{\eta}{C-\eta} = \frac{C}{C-\eta} - 1$ the integral is $C \ln\frac{C}{C-1} - 1$;
+setting it to 1 leaves
+$$
+C \ln\frac{C}{C-1} = 2, \qquad C = `r tex(fmt(C, 3))` \text{ (solved numerically)}.
+$$
+Check: if every node has $\eta = 1$, the condition becomes $\frac{1}{C-1} = 1$, so $C = 2$ and
+$\beta = \tfrac12$ – the BA model. $\beta$ is measured per class from final degree and arrival
+time: $\ln(k_i / m) = \beta \ln(N / t_i)$ is a line through the origin, with slope
+$\hat\beta = \sum x_i y_i / \sum x_i^2$, where $x_i = \ln(N/t_i)$ and $y_i = \ln(k_i/m)$.
+
+**What this means.** The measurement follows the line: twice as fit means twice the exponent.
+The fittest nodes grow like $t^{`r tex(fmt(1 / C, 2))`}$ instead of $t^{0.5}$. At high fitness
+the measurement lies slightly below (top class: `r fmt(beta_top$beta)` instead of
+`r fmt(beta_top$eta / C)`). The formula holds for long times; whether the gap shrinks with
+growing $N$ is not tested here.
 
 ## Who becomes a hub?
+
+**Why it matters.** Faster growth is one thing. The real question is whether a fit latecomer
+actually catches up with the early hubs.
+
+**How to read the plot.** Each point is one of the 20 largest hubs of a run: early arrivals on
+the left, many edges at the top. Color shows fitness, dark means fit. Gray points are the 20
+largest hubs of the BA runs. The table summarizes the largest hub in each case; the *arrival
+rank* counts which node it was to join the network.
 
 ```{r}
 #| label: fig-hubs
@@ -69,61 +136,130 @@ for long times; whether the gap shrinks as $N$ grows is not tested here.
 #| label: overtake
 ```
 
-**Overtaking rate.** Draw two random nodes: how often does the younger one have more edges?
-BA: **`r pct(ov_ba)`**, Fitness: **`r pct(ov_fit)`**.
-In the fitness model, the younger node overtakes more often. It happens in the BA model too: a node
-that happens to get a few extra edges early pulls ahead through preferential attachment.
+**Overtaking rate.** Draw two random nodes: how often does the younger have more edges?
+BA: **`r pct(ov_ba)`**, fitness: **`r pct(ov_fit)`**.
+In the fitness model the younger overtakes more often. It happens in the BA model too: whoever
+happens to get a few extra edges early pulls ahead through preferential attachment.
 
-**The top.** The latest arrival among the 20 largest hubs came, on average, at step
-`r round(latest(ba_nodes))` (BA) and `r round(latest(fit_nodes))` (Fitness). Fitness widens the
-time window, but at $N = `r tex(num(n))`$ the largest hubs still come
-from the early phase: fit *and* early.
+**The top.** The 20 largest hubs have a mean fitness of `r fmt(top_eta)` (all nodes:
+`r fmt(mean(fit_nodes$fitness))`). The latest arrival among them came, on average, at step
+`r round(latest(ba_nodes))` (BA) and `r round(latest(fit_nodes))` (fitness). Fitness widens
+the time window, but at $N = `r tex(num(n))`$ the largest hubs still come from the early phase:
+fit *and* early.
 
-**Why so slow?** From $k_i = m (t/t_i)^{\eta_i/C}$ it follows that a late starter $j$ overtakes an
-earlier node $i$ with lower fitness at time
-$t^* = \left(t_j^{\eta_j} / t_i^{\eta_i}\right)^{1/(\eta_j - \eta_i)}$. It is certain to overtake,
-but the gap between the exponents is small. That gap sits in the denominator of the exponent: the smaller it is,
-the faster $t^*$ explodes.
+**The maths: when does a latecomer overtake?** An early node $i$ (arrival $t_i$, fitness
+$\eta_i$) and a late one $j$ ($t_j > t_i$, $\eta_j > \eta_i$) grow as
+$k = m (t/t_\cdot)^{\eta_\cdot/C}$. They are level when
+$$
+\frac{\eta_j}{C} \left(\ln t - \ln t_j\right) = \frac{\eta_i}{C} \left(\ln t - \ln t_i\right).
+$$
+$C$ cancels. Solving for $\ln t$:
+$$
+\ln t^* = \frac{\eta_j \ln t_j - \eta_i \ln t_i}{\eta_j - \eta_i}
+\quad\Longleftrightarrow\quad
+t^* = \left(\frac{t_j^{\eta_j}}{t_i^{\eta_i}}\right)^{1/(\eta_j - \eta_i)}.
+$$
+So the latecomer does overtake – but the fitness gap $\eta_j - \eta_i$ sits in the denominator
+of the exponent. The more alike the two are, the faster $t^*$ explodes. The table works this
+out for a latecomer with $\eta_j = 1$ arriving at step 1,000, against a node from step 10.
 
 ```{r}
 #| label: tbl-overtake
 #| tbl-cap: "When does a late starter (η = 1, arriving at step 1,000) overtake an early node (arriving at step 10)? Theory."
 ```
 
+**What this means.** Against a mediocre pioneer ($\eta = 0.5$),
+`r num(round(10^t_star$log_t[t_star$eta_i == 0.5]))` nodes are enough. Against an almost
+equally good pioneer ($\eta = 0.9$) it would take
+$10^{`r round(t_star$log_t[t_star$eta_i == 0.9])`}$ nodes – more than there are web pages,
+people or papers. Quality decides among peers of the same age; against an established star of
+almost equal quality it barely helps. In the model, a rise like Google's succeeds only with a
+large fitness lead.
+
 ## Degree distribution
+
+**Why it matters.** If the fittest nodes grow faster, the giants should become even larger and
+the distribution even broader than in the BA model.
+
+**How to read the plot.** As in Step 1: for each degree $k$ the y-axis shows the share of nodes
+with at least $k$ edges, both axes logarithmic. The flatter the curve, the more giants. Gray is
+BA, blue is fitness.
 
 ```{r}
 #| label: fig-ccdf
 #| fig-cap: "Complementary cumulative degree distribution, all seeds pooled."
 ```
 
+**The maths.** For a fixed fitness $\eta$, repeat the argument from Step 1: a node has fewer
+than $k$ edges if it arrived after $t\,(m/k)^{C/\eta}$. So $P_\eta(K \ge k) = (m/k)^{C/\eta}$
+and
+$$
+p_\eta(k) = \frac{C}{\eta}\, m^{C/\eta}\, k^{-(1 + C/\eta)} .
+$$
+Each fitness class has its own power law, the fit ones a flatter one. Averaged over all
+$\eta$:
+$$
+p(k) = \int_0^1 \frac{C}{\eta}\, m^{C/\eta}\, k^{-(1 + C/\eta)}\, d\eta .
+$$
+For large $k$ almost only the region around $\eta = 1$ counts, because there $k^{-C/\eta}$
+falls most slowly. With $\eta = 1 - \varepsilon$, $C/\eta \approx C(1 + \varepsilon)$, and the
+integrand becomes $C\,m^C k^{-(1+C)}\, e^{-C \varepsilon \ln(k/m)}$. Integrating over
+$\varepsilon$ gives $\frac{1}{C \ln(k/m)}$, so [@bianconi2001]
+$$
+p(k) \approx \frac{m^C\, k^{-(1+C)}}{\ln(k/m)} .
+$$
+That is not a pure power law: besides $\gamma = 1 + C = `r tex(fmt(1 + C, 3))`$ there is the
+factor $1/\ln(k/m)$. It makes the curve steeper; its local slope is
+$-(1 + C) - 1/\ln(k/m)$, about $`r tex(fmt(mf_slope(100)))`$ at $k = 100$.
+
 ```{r}
 #| label: tbl-fit
-#| tbl-cap: "Power-law fit per seed (discrete MLE, k_min by KS distance)"
+#| tbl-cap: "Power-law fit per seed (discrete MLE, k_min by KS distance). Right: what the same fit would give on the mean-field distribution."
 ```
 
-γ across seeds: **`r fmt(mean(fits$gamma))` ± `r fmt(sd(fits$gamma))`**, theory without
-correction `r fmt(1 + C, 3)`. Because of the $1/\ln k$ correction, this is not a pure power law;
-the fit only measures an average slope.
+**Result.** γ across seeds: **`r fmt(mean(fits$gamma))` ± `r fmt(sd(fits$gamma))`**, BA for
+comparison `r fmt(gamma_ba)`. The fit works as in Step 1 and only measures a mean slope from
+$k_\text{min}$ on. Applied to the mean-field distribution above (unlimited data, same
+$k_\text{min}$), it gives `r fmt(mean(fits$gamma_mf), 3)` on average. So the factor
+$1/\ln k$ explains why the fit lies far above `r fmt(1 + C, 3)`; the theory even overshoots the
+measurement by `r fmt(mean(fits$gamma_mf - fits$gamma), 2)`. That remainder stays open here.
+The mean-field calculation treats degrees as continuous; in Step 1 the exact, integer
+calculation moved the expected fit value in exactly this direction. This has not been worked
+out for the fitness model.
+
+**What this means.** The distribution is broader than in the BA model: γ ≈
+`r fmt(mean(fits$gamma))` instead of `r fmt(gamma_ba)`. The largest hub is
+`r round(hub(fit_nodes)$k_max / hub(ba_nodes)$k_max, 1) |> fmt(1)` times as large as in the BA
+model, yet holds only about `r pct(hub(fit_nodes)$share, 0.1)` of all edge ends.
 
 ## Findings
 
-- **Fitness beats age in growth:** Each node grows like $t^{\eta/C}$; the measurement
-  follows the theory $\beta = \eta / C$, slightly below it at high fitness.
-- **Overtaking becomes more common:** In `r pct(ov_fit)` of random pairs the younger
-  node has more edges, in the BA model in `r pct(ov_ba)`.
-- **The top stays early:** The largest hubs are fit *and* arrived early
+- **Fitness beats age in growth:** each node grows like $t^{\eta/C}$; the measurement follows
+  the theory $\beta = \eta / C$, slightly below it at high fitness.
+- **Overtaking becomes more common:** in `r pct(ov_fit)` of random pairs the younger node has
+  more edges, in the BA model in `r pct(ov_ba)`.
+- **The top stays early:** the largest hubs are fit *and* arrived early
   (largest hub: η ≈ `r fmt(hub(fit_nodes)$fitness)`, arrival rank ≈ `r round(hub(fit_nodes)$age_rank)`).
-  A late starter catches up with a fit but early hub only after an astronomically long time.
-  For real networks this means: quality decides among peers of the same age, but against an
-  established star of nearly equal quality it hardly helps.
-- **Broader distribution:** γ ≈ `r fmt(mean(fits$gamma))` instead of ≈ 2.9 for BA. The fittest
-  nodes grow like $t^{0.8}$ instead of $t^{0.5}$; the largest hub is `r round(hub(fit_nodes)$k_max / hub(ba_nodes)$k_max, 1) |> fmt(1)` times as large.
-- **No winner-takes-all:** The largest hub holds about `r pct(hub(fit_nodes)$share, 0.1)`
-  of all edge ends. According to Bianconi & Barabási, a winner that draws a fixed share to itself
-  ("Bose-Einstein condensation") requires a different fitness distribution. That is not
-  tested here and not to be expected with uniformly distributed fitness.
+  A latecomer catches a fit but early hub only after an astronomically long time.
+- **Broader distribution:** γ ≈ `r fmt(mean(fits$gamma))` instead of `r fmt(gamma_ba)` for BA.
+  The fittest nodes grow like $t^{`r tex(fmt(1 / C, 1))`}$ instead of $t^{0.5}$; the largest hub
+  is `r round(hub(fit_nodes)$k_max / hub(ba_nodes)$k_max, 1) |> fmt(1)` times as large.
+- **No winner-takes-all:** the largest hub holds about `r pct(hub(fit_nodes)$share, 0.1)` of
+  all edge ends. According to @bianconi2001bec, a winner that attracts a fixed share
+  ("Bose–Einstein condensation") needs a different fitness distribution. That is not tested
+  here and not expected with uniform fitness.
+
+**Limits.** Fitness here is uniform and stays the same for life; real quality is not uniform, and whether it stays fixed is an open question. For scientists, @sinatra2016 did find a personal *Q-factor* that stays stable over a career; Barabási turns this into one of his laws of success [@barabasi2018]. Attention does not age in the model. And the simulation stops at
+$N = `r tex(num(n))`$: what the theory says for astronomical network sizes is calculated, not
+observed.
+
+**Further reading from Barabási.** chapter 6 ("Evolving Networks") of his textbook *Network Science* [@barabasi2016], free to read at <http://networksciencebook.com>.
 
 *Reproduce:* `make sim`, then `make report`.
 
 [Deutsche Fassung](../fitness.html)
+
+## References
+
+::: {#refs}
+:::

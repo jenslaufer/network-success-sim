@@ -112,6 +112,12 @@ pub fn laws(lang: &str) -> String {
     serde_json::to_string(&explain::laws(lang)).expect("laws json")
 }
 
+/// The tour chapters (content/story.<lang>.toml) as JSON.
+#[wasm_bindgen]
+pub fn story(lang: &str) -> String {
+    serde_json::to_string(&explain::story(lang)).expect("story json")
+}
+
 /// Metric ids in menu order.
 #[wasm_bindgen]
 pub fn metric_ids() -> String {

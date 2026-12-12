@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import katex from 'katex'
 import { beforeAll, expect, test } from 'vitest'
 import { initSync } from './wasm/webcore.js'
-import { LANGS, MODEL_IDS, UI, fill, loadTexts, paragraphs, rich, richLine } from './content.js'
+import { LANGS, MODEL_IDS, UI, fill, loadMetrics, loadTexts, paragraphs, rich, richLine } from './content.js'
 
 let TEXTS
 beforeAll(() => {
@@ -34,10 +34,15 @@ test('prose is escaped, TeX braces survive fill', () => {
   expect(fill('{m} and $\\frac{m}{2}$', { m: '3' })).toBe('3 and $\\frac{m}{2}$')
 })
 
+test('a number never breaks from its percent sign', () => {
+  expect(fill('halten {p} % aller', { p: '27' })).toBe('halten 27\u00a0% aller')
+  expect(fill('$a % b$', {})).toBe('$a % b$')
+})
+
 test('both languages have the same interface strings', () => {
   const keys = (o) => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? keys(v).map((s) => `${k}.${s}`) : [k]))
   expect(keys(UI.en).sort()).toEqual(keys(UI.de).sort())
-  for (const m of MODEL_IDS) expect(UI.en.models[m].label).toBeTruthy()
+  for (const m of MODEL_IDS) expect(UI.en.rules[m]).toBeTruthy()
 })
 
 test('five laws render with their model text', () => {
@@ -46,4 +51,41 @@ test('five laws render with their model text', () => {
     expect(laws).toHaveLength(5)
     for (const law of laws.slice(0, 3)) for (const m of MODEL_IDS) expect(paragraphs(law.here[m]).map(rich).join('')).not.toContain('katex-error')
   }
+})
+
+test('the tour: six chapters, same structure in both languages, lay texts without TeX', () => {
+  const metrics = loadMetrics()
+  const shape = (c) => ({ model: c.model, metric: c.metric, mark: c.mark, laws: c.laws })
+  expect(TEXTS.en.story).toHaveLength(6)
+  expect(TEXTS.en.story.map(shape)).toEqual(TEXTS.de.story.map(shape))
+  for (const lang of LANGS) {
+    const story = TEXTS[lang].story
+    expect(story.at(-1).metric).toBeNull()
+    for (const c of story) {
+      expect(MODEL_IDS).toContain(c.model)
+      if (c.metric) expect(metrics).toContain(c.metric)
+      expect(['none', 'top5', 'hub']).toContain(c.mark)
+      for (const s of [c.title, c.lead, c.takeaway]) expect(s, `${lang}: ${s}`).not.toContain('$')
+      expect(c.source).toBeTruthy()
+    }
+  }
+})
+
+test('story texts typeset without KaTeX errors', () => {
+  for (const lang of LANGS)
+    for (const c of TEXTS[lang].story)
+      for (const s of [c.title, c.lead, c.takeaway, c.source]) expect(paragraphs(s).map(rich).join('')).not.toContain('katex-error')
+})
+
+test('every question has a compare line and a takeaway per rule', () => {
+  for (const lang of LANGS)
+    for (const t of Object.values(TEXTS[lang].metrics)) {
+      expect(t.everyday.compare).toMatch(/\{\w+\}/)
+      for (const m of MODEL_IDS) expect(t.everyday.takeaway[m]).toBeTruthy()
+    }
+})
+
+test('law cards have a short title, a takeaway and a source', () => {
+  for (const lang of LANGS)
+    for (const law of TEXTS[lang].laws) for (const k of ['short', 'takeaway', 'source']) expect(law[k]).toBeTruthy()
 })

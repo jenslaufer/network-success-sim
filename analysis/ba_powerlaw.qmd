@@ -3,6 +3,7 @@ title: "Barabási–Albert: Gradverteilung und Potenzgesetz"
 subtitle: "Schritt 1 – Wachstum + Preferential Attachment"
 date: today
 lang: de
+bibliography: references.bib
 format:
   html:
     embed-resources: true
@@ -26,60 +27,244 @@ knitr::read_chunk(here::here("analysis/R/ba_powerlaw.R"))
 #| label: setup
 ```
 
-**Frage.** Erzeugen Wachstum und Preferential Attachment eine Gradverteilung nach
-Potenzgesetz $p(k) \sim k^{-\gamma}$ mit $\gamma = 3$ – also Hubs?
+**Die Frage.** Im World Wide Web haben einige wenige Seiten unzählige eingehende Links, die
+allermeisten fast keine. Bei Zitationen wissenschaftlicher Arbeiten ist es ähnlich. @albert1999 fanden für Links im Web keine typische Größe, sondern ein
+*Potenzgesetz*. @barabasi1999 schlugen im selben Jahr eine einfache Erklärung vor:
+Netze wachsen, und wer schon viele Verbindungen hat, bekommt bevorzugt neue. Reicht diese
+Regel allein, um solche Riesen zu erzeugen?
 
-**Modell.** krABMaga-Simulation, Start mit einer Clique aus $m+1$ Knoten. Pro Schritt
-kommt ein Knoten hinzu und verbindet sich mit $m = `r m`$ verschiedenen Knoten, jeweils
-mit Wahrscheinlichkeit proportional zum Grad. $N = `r tex(num(n))`$ Knoten,
-`r n_distinct(nodes$seed)` Seeds.
+**Die Antwort.** Ja: In der Simulation folgt die Verteilung der Verbindungen der exakten
+Formel über drei Größenordnungen, der größte Knoten hat bis zu
+`r round(max(fit$k_max) / mean_k)`-mal so viele Verbindungen wie der Durchschnitt – und er
+kam in jedem Lauf unter den ersten `r max(hub_rank)` Knoten an.
+
+**Was du siehst.** Erst das Modell, dann die Verteilung der Verbindungen gegen die
+Theorie, dann eine statistische Schätzung des Exponenten und zuletzt, warum im Modell nur
+das Alter über den Erfolg entscheidet. Jeder Abschnitt erklärt zuerst in Worten, was das Bild
+zeigt; die Herleitung folgt danach und lässt sich überspringen.
+
+## Das Modell: Wachstum und Bevorzugung
+
+**Warum das wichtig ist.** Ein Netzwerk besteht aus *Knoten* (Webseiten, Personen,
+Fachartikel) und *Kanten* zwischen ihnen (Links, Bekanntschaften, Zitate). Der *Grad* $k$
+eines Knotens ist die Zahl seiner Kanten. Ein *Hub* ist ein Knoten mit weit
+überdurchschnittlichem Grad. Die Frage ist, welche Regel Hubs hervorbringt.
+
+**Beispiel aus der Wirklichkeit.** Schon @price1976 beschrieb für Zitationen
+einen „kumulativen Vorteil“: Ein oft zitierter Artikel wird öfter gelesen und deshalb noch
+öfter zitiert. Der Soziologe @merton1968 nannte das den *Matthäus-Effekt*, nach
+dem Bibelvers „Wer hat, dem wird gegeben“. @barabasi1999 übertrugen die Idee auf wachsende Netze.
+
+**Die Regel.** Das Netz beginnt mit $m+1$ Knoten, die alle miteinander verbunden sind. In
+jedem Schritt kommt ein neuer Knoten hinzu und verbindet sich mit $m = `r m`$
+verschiedenen vorhandenen Knoten. Welche, entscheidet der Zufall, aber nicht gleich verteilt:
+Knoten $i$ wird mit der Wahrscheinlichkeit
+$$
+\Pi_i = \frac{k_i}{\sum_j k_j}
+$$
+gewählt, also proportional zu seinem Grad. Ein Knoten mit 30 Kanten wird zehnmal so oft
+gewählt wie einer mit 3. Das heißt *Preferential Attachment* (bevorzugte Anbindung).
+
+Simuliert wurden $N = `r tex(num(n))`$ Knoten mit dem Rust-Framework krABMaga, in
+`r n_distinct(nodes$seed)` unabhängigen Läufen. Jeder Lauf hat einen eigenen *Seed*, den
+Startwert des Zufallsgenerators; die Läufe unterscheiden sich also nur im Zufall. Jeder neue
+Knoten bringt $m$ Kanten mit, also $2m$ Kantenenden; der mittlere Grad ist deshalb
+$\langle k \rangle \approx 2m$, gemessen `r fmt(mean_k, 2)`.
 
 ## Verteilung: Simulation gegen Theorie
 
-Die exakte BA-Lösung ist $p(k) = \frac{2m(m+1)}{k(k+1)(k+2)}$, kumuliert
-$P(K \ge k) = \frac{m(m+1)}{k(k+1)}$. Für große $k$ fällt beides wie $k^{-3}$ bzw. $k^{-2}$.
+**Warum das wichtig ist.** Die *Gradverteilung* $p(k)$ gibt an, welcher Anteil der Knoten
+genau $k$ Kanten hat. Sie zeigt, wie ungleich ein Netz ist. Bei der Körpergröße gibt es
+einen typischen Wert, und niemand ist zehnmal so groß wie der Durchschnitt. Folgt $p(k)$
+dagegen einem Potenzgesetz $p(k) \sim k^{-\gamma}$, gibt es keinen typischen Wert: Die
+Verteilung fällt so langsam, dass Riesen regelmäßig vorkommen. Netze mit dieser Eigenschaft
+heißen *skalenfrei*.
+
+**So liest du das Bild.** Für jeden Grad $k$ auf der x-Achse zeigt die y-Achse, welcher
+Anteil der Knoten *mindestens* $k$ Kanten hat (die *komplementäre kumulative Verteilung*,
+kurz CCDF). Beide Achsen sind logarithmisch: Jeder Teilstrich ist ein Faktor 10. Ein
+Potenzgesetz erscheint so als Gerade. Mindestens das Zehnfache des mittleren Grades haben hier
+`r pct(top_share, 0.01)` der Knoten – das klingt wenig, sind aber
+`r num(round(top_share * n))` Knoten pro Lauf.
 
 ```{r}
 #| label: fig-ccdf
 #| fig-cap: "Komplementäre kumulative Gradverteilung, alle Seeds gepoolt (log-log). Die Gerade der Theorie hat Steigung −2, also γ = 3."
 ```
 
+**Die Rechnung, Teil 1: Wie schnell wächst ein Knoten?** @barabasi1999 lösten das Modell zuerst näherungsweise (Mean-Field, „im Mittel“; ausführlich in @albert2002). Zur Zeit $t$ gibt es etwa $t$
+Knoten und $mt$ Kanten, die Summe aller Grade ist also $\sum_j k_j = 2mt$. Pro Schritt
+werden $m$ Kanten vergeben, Knoten $i$ erhält im Mittel
+$$
+\frac{dk_i}{dt} = m \cdot \frac{k_i}{2mt} = \frac{k_i}{2t}.
+$$
+Trennt man die Variablen, $\frac{dk_i}{k_i} = \frac{dt}{2t}$, und integriert, folgt
+$\ln k_i = \tfrac12 \ln t + \text{const}$. Knoten $i$ kommt zur Zeit $t_i$ mit $k_i = m$ an;
+das legt die Konstante fest:
+$$
+k_i(t) = m \left(\frac{t}{t_i}\right)^{1/2}.
+$$
+
+**Teil 2: Von der Wachstumsregel zur Verteilung.** Ein Knoten hat zur Zeit $t$ weniger als
+$k$ Kanten, wenn er spät genug kam: $k_i(t) < k \iff t_i > m^2 t / k^2$. Die Ankunftszeiten
+sind gleichmäßig über $1, \dots, t$ verteilt, also ist
+$P(k_i < k) = 1 - m^2/k^2$ und
+$$
+P(K \ge k) = \frac{m^2}{k^2}, \qquad p(k) = -\frac{d}{dk} P(K \ge k) = \frac{2m^2}{k^3}.
+$$
+Das ist ein Potenzgesetz mit $\gamma = 3$, unabhängig von $m$.
+
+**Teil 3: die exakte Lösung.** Die Näherung behandelt den Grad wie eine kontinuierliche
+Größe. Exakt rechnet man mit $N_k(t)$, der Zahl der Knoten mit Grad $k$ [@dorogovtsev2000; @krapivsky2000]. Ein Knoten mit Grad $k$ erhält pro
+Schritt mit Wahrscheinlichkeit $m \cdot k / (2mt) = k/(2t)$ eine Kante. In einem Schritt
+kommen also Knoten von Grad $k-1$ nach $k$, andere verlassen $k$ nach $k+1$, und bei $k = m$
+kommt der Neue hinzu. Im stationären Zustand ist $N_k \approx p(k)\, t$, und die Bilanz pro
+Schritt lautet
+$$
+p(k) = \frac{k-1}{2}\, p(k-1) - \frac{k}{2}\, p(k) + \delta_{k,m},
+$$
+wobei $\delta_{k,m} = 1$ für $k = m$ und sonst 0 ist. Für $k = m$ gibt es keinen Zufluss von
+unten, also $p(m)\,(1 + m/2) = 1$ und $p(m) = \frac{2}{m+2}$. Für $k > m$ folgt
+$p(k) = \frac{k-1}{k+2}\, p(k-1)$. Setzt man das immer wieder ein, kürzt sich das Produkt fast
+vollständig:
+$$
+p(k) = p(m) \prod_{j=m+1}^{k} \frac{j-1}{j+2}
+     = \frac{2}{m+2} \cdot \frac{m(m+1)(m+2)}{k(k+1)(k+2)}
+     = \frac{2m(m+1)}{k(k+1)(k+2)}.
+$$
+Für die Kurve im Bild summiert man über alle Grade ab $k$. Wegen
+$\frac{2}{j(j+1)(j+2)} = \frac{1}{j(j+1)} - \frac{1}{(j+1)(j+2)}$ heben sich die Glieder
+paarweise auf (eine *Teleskopsumme*):
+$$
+P(K \ge k) = \sum_{j \ge k} p(j) = \frac{m(m+1)}{k(k+1)}.
+$$
+Für große $k$ fallen beide Formeln wie $k^{-3}$ bzw. $k^{-2}$ – dasselbe Potenzgesetz wie in
+der Näherung, nur mit $m(m+1)$ statt $m^2$.
+
+**Was das heißt.** Die Punkte liegen auf der orangen Linie, ohne angepassten Parameter. Die
+Kurve fällt wie $k^{-2}$: Verdoppelt man $k$, sinkt der Anteil auf ein Viertel, egal wo man
+anfängt. Es gibt also keinen Grad, ab dem Riesen „unmöglich“ werden. Zwei Zutaten genügen:
+Wachstum und Bevorzugung.
+
 ## Potenzgesetz-Fit
 
-Diskreter Maximum-Likelihood-Fit nach Clauset, Shalizi & Newman (2009) mit `poweRlaw`;
-$k_\text{min}$ minimiert die Kolmogorov-Smirnov-Distanz.
+**Warum das wichtig ist.** Eine Gerade im log-log-Bild sieht überzeugend aus, ist aber kein
+Beweis. @clauset2009 zeigten, dass sich viele behauptete Potenzgesetze bei
+sauberer Prüfung nicht halten lassen oder nicht von anderen Verteilungen zu unterscheiden sind, und @broido2019 fanden unter Hunderten realer
+Netze nur wenige klar skalenfreie. Deshalb schätzen wir den Exponenten $\gamma$ statistisch,
+statt eine Gerade durchs Bild zu legen.
+
+**So liest du die Tabelle.** Jede Zeile ist ein Lauf. $k_\text{min}$ ist der Grad, ab dem
+das Potenzgesetz angepasst wird; „Anteil im Tail“ sagt, wie viele Knoten darüber liegen. „γ
+(Fit)“ ist der geschätzte Exponent. Die *KS-Distanz* ist die größte Lücke zwischen Daten und
+angepasster Kurve – je kleiner, desto besser. Die Spalte „γ (exakte Lösung)“ kommt ohne
+Simulation aus; sie wird unten erklärt.
 
 ```{r}
 #| label: tbl-fit
 #| tbl-cap: "Fit je Seed"
 ```
 
-γ über die Seeds: **`r fmt(mean(fit$gamma))` ± `r fmt(sd(fit$gamma))`** (Mittel ± SD).
+**Die Rechnung.** Ein diskretes Potenzgesetz ab $k_\text{min}$ hat die Wahrscheinlichkeiten
+$$
+p(k) = \frac{k^{-\gamma}}{\zeta(\gamma, k_\text{min})}, \qquad
+\zeta(\gamma, k_\text{min}) = \sum_{j \ge k_\text{min}} j^{-\gamma},
+$$
+wobei die *Hurwitz-Zetafunktion* $\zeta$ nur dafür sorgt, dass sich alles zu 1 summiert.
+Für $n$ beobachtete Grade $k_1, \dots, k_n \ge k_\text{min}$ ist die Log-Likelihood – wie
+plausibel die Daten bei gegebenem $\gamma$ sind –
+$$
+\ell(\gamma) = -n \ln \zeta(\gamma, k_\text{min}) - \gamma \sum_{i=1}^{n} \ln k_i .
+$$
+Der *Maximum-Likelihood-Schätzer* $\hat\gamma$ ist das $\gamma$, bei dem $\ell$ am größten
+ist. Die Ableitung null gesetzt ergibt
+$$
+-\frac{\partial_\gamma \zeta(\gamma, k_\text{min})}{\zeta(\gamma, k_\text{min})}
+= \frac{1}{n} \sum_{i=1}^{n} \ln k_i ,
+$$
+also: Der Mittelwert von $\ln k$ unter dem Modell muss dem Mittelwert in den Daten gleichen.
+`poweRlaw` löst das numerisch. $k_\text{min}$ wird nicht gesetzt, sondern gewählt: Für jeden
+Kandidaten wird $\hat\gamma$ geschätzt und die KS-Distanz
+$D = \max_{k \ge k_\text{min}} |S(k) - P(k)|$ zwischen empirischer CCDF $S$ und angepasster
+CCDF $P$ berechnet; genommen wird das $k_\text{min}$ mit kleinstem $D$.
 
-Ein fester kleiner $k_\text{min}$ unterschätzt γ: Die exakte Verteilung hat bei $k = 10$
-eine lokale Steigung von nur $-(1 + \frac{10}{11} + \frac{10}{12}) \approx -2{,}74$ und
-nähert sich $-3$ erst für große $k$. Der Fit muss $k_\text{min}$ deshalb schätzen, nicht setzen.
+**Ergebnis.** γ über die Seeds: **`r fmt(mean(fit$gamma))` ± `r fmt(sd(fit$gamma))`**
+(Mittel ± Standardabweichung zwischen den Läufen). `r sum(fit$gamma < 3)` von `r nrow(fit)` Läufen liegen unter 3. Das ist kein Zufall, sondern eine Folge der Krümmung
+der exakten Lösung. Ihre lokale Steigung im log-log-Bild ist
+$$
+\frac{d \ln p}{d \ln k} = -\left(1 + \frac{k}{k+1} + \frac{k}{k+2}\right),
+$$
+bei $k = 10$ also nur $`r tex(fmt(local_slope(10)))`$; den Wert $-3$ erreicht sie erst für
+$k \to \infty$. Wie groß der Effekt ist, lässt sich ohne Simulation ausrechnen: Man nimmt die
+exakte Verteilung ab dem jeweiligen $k_\text{min}$ als unendlich großen Datensatz und löst die
+Gleichung oben. Das ergibt die Spalte „γ (exakte Lösung)“:
+`r fmt(min(fit$gamma_exact), 3)` bis `r fmt(max(fit$gamma_exact), 3)`, im Mittel
+`r fmt(mean(fit$gamma_exact), 3)` gegen gemessene `r fmt(mean(fit$gamma), 3)`. Der größte
+Abstand je Lauf beträgt `r fmt(max(abs(fit$gamma - fit$gamma_exact)), 3)`.
+
+**Was das heißt.** Die Simulation ist nicht „etwas daneben“: Sie trifft die exakte Lösung, und
+die liegt bei endlichem $k$ eben unter 3. Wer einen festen kleinen $k_\text{min}$ setzt,
+unterschätzt $\gamma$ noch stärker. Für echte Daten gilt dieselbe Lehre: Ein einzelnes
+$\gamma$ ist eine Zusammenfassung über einen Bereich, kein Naturgesetz.
 
 ## Hubs entstehen durch frühen Start
 
-Theorie: Knoten $i$, der zum Zeitpunkt $t_i$ ankommt, hat am Ende den Grad
-$k_i \approx m\sqrt{N / t_i}$. Früh ankommen schlägt alles – im reinen BA-Modell gibt es
-keinen anderen Weg zum Hub. Genau das bricht Schritt 2 (Fitness) auf.
+**Warum das wichtig ist.** Wer wird im Modell zum Hub? Alle Knoten folgen derselben Regel,
+keiner ist „besser“. Bleibt nur der Zeitpunkt der Ankunft.
+
+**Beispiel aus der Wirklichkeit.** @newman2009 fand bei Zitationen einen messbaren
+*First-Mover-Vorteil*: Die ersten Arbeiten eines neuen Forschungsfelds wurden weit häufiger
+zitiert als spätere, in einem Ausmaß, das gut zu Preferential Attachment passt.
+
+**So liest du das Bild.** Jeder Punkt fasst Knoten zusammen, die etwa zur gleichen Zeit
+ankamen: x ist der Ankunftsschritt, y ihr mittlerer Grad am Ende. Beide Achsen sind
+logarithmisch. Links stehen die Pioniere, rechts die Nachzügler.
 
 ```{r}
 #| label: fig-birth
 #| fig-cap: "Mittlerer Endgrad nach Ankunftszeit (log-gebinnt, alle Seeds). Theorie: Steigung −1/2."
 ```
 
+**Die Rechnung.** Aus Teil 1 oben folgt für das Ende der Simulation ($t = N$):
+$$
+k_i = m \sqrt{N / t_i} \quad\Longrightarrow\quad
+\ln k_i = \ln m + \tfrac12 \ln N - \tfrac12 \ln t_i .
+$$
+Im log-log-Bild ist das eine Gerade mit Steigung $-\tfrac12$. Eine Regression von $\ln k_i$
+auf $\ln t_i$ über alle Knoten ergibt `r fmt(birth_slope)`. Konkret: Wer hundertmal früher
+kommt, hat am Ende $\sqrt{100} = 10$-mal so viele Kanten.
+
+**Was das heißt.** Der größte Hub war in jedem Lauf einer der ersten Knoten (Ankunftsrang
+`r min(hub_rank)` bis `r max(hub_rank)` von `r num(n)`). Früh ankommen schlägt alles –
+im reinen BA-Modell gibt es keinen anderen Weg zum Hub. Zufall verschiebt die Reihenfolge
+unter den Pionieren, aber kein Nachzügler holt auf. Genau das bricht [Schritt 2
+(Fitness)](fitness.html) auf.
+
 ## Befund
 
-- Die Gradverteilung folgt der exakten BA-Lösung über drei Größenordnungen.
-- Der geschätzte Exponent liegt bei γ ≈ `r fmt(mean(fit$gamma))`, erwartet 3. Die Lücke
-  passt zur Krümmung der exakten Lösung und zum endlichen N; separat geprüft ist das nicht.
+- Die Gradverteilung folgt der exakten BA-Lösung über drei Größenordnungen, ohne angepassten
+  Parameter.
+- Der geschätzte Exponent liegt bei γ ≈ `r fmt(mean(fit$gamma))`, erwartet asymptotisch 3.
+  Die Krümmung der exakten Lösung erklärt die Lücke: Ab denselben $k_\text{min}$ ergibt sie
+  γ ≈ `r fmt(mean(fit$gamma_exact))`.
 - Die größten Hubs erreichen `r num(min(fit$k_max))`–`r num(max(fit$k_max))` Kanten
-  bei mittlerem Grad `r fmt(mean(nodes$degree), 1)`.
-- Wer früh kommt, gewinnt: Der Endgrad fällt wie $t_i^{-1/2}$.
+  bei mittlerem Grad `r fmt(mean_k, 1)`.
+- Wer früh kommt, gewinnt: Der Endgrad fällt wie $t_i^{-1/2}$ (gemessen
+  $t_i^{`r tex(fmt(birth_slope))`}$).
+
+**Grenzen.** Das Modell kennt keine Qualität, kein Altern und kein Löschen von Kanten; echte
+Netze haben all das. Ihm fehlen auch die Dreiecke sozialer Netze (siehe
+[Netzwerk-Kennzahlen](network_metrics.html#clustering)). Und nicht jedes reale Netz ist
+skalenfrei [@broido2019]. Das Modell zeigt, dass Wachstum und Bevorzugung Hubs
+*erzeugen können*, nicht, dass jedes Netz so entstanden ist.
+
+**Mehr von Barabási.** Kapitel 4 („The Scale-Free Property“) und 5 („The Barabási-Albert Model“) seines Lehrbuchs *Network Science* [@barabasi2016], frei lesbar unter <http://networksciencebook.com>.
 
 *Reproduzieren:* `make sim`, dann `make report`.
 
 [English version](en/ba_powerlaw.html)
+
+## Literatur
+
+::: {#refs}
+:::

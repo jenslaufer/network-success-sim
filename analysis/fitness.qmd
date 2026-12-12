@@ -3,6 +3,7 @@ title: "Fitness: Können Spätstarter die Hubs überholen?"
 subtitle: "Schritt 2 – Bianconi–Barabási-Modell"
 date: today
 lang: de
+bibliography: references.bib
 format:
   html:
     embed-resources: true
@@ -26,34 +27,104 @@ knitr::read_chunk(here::here("analysis/R/fitness.R"))
 #| label: setup
 ```
 
-**Frage.** Im BA-Modell gewinnt, wer früh kommt (Schritt 1). Gibt es einen zweiten Weg zum
-Hub? Bianconi & Barabási (2001) geben jedem Knoten eine Fitness η, ein Maß für seine
-Anziehungskraft, etwa die Qualität eines Papers oder eines Produkts.
+**Die Frage.** Im Barabási–Albert-Modell gewinnt, wer früh kommt ([Schritt 1](ba_powerlaw.html)).
+Die Wirklichkeit kennt Gegenbeispiele: Google ging 1998 online, Jahre nach AltaVista und
+Yahoo, und wurde trotzdem zum größten Knoten des Webs [@barabasi2002]. Gibt es neben dem frühen Start einen
+zweiten Weg zum Hub – Qualität?
 
-**Modell.** Wie BA, aber ein Neuer wählt Knoten $i$ mit Wahrscheinlichkeit
-$\Pi_i \propto \eta_i k_i$, mit $\eta \sim U[0, 1)$. $N = `r tex(num(n))`$, $m = `r m`$,
-`r n_distinct(fit_nodes$seed)` Seeds. Zum Vergleich: die BA-Läufe aus Schritt 1, gleiche Größe.
+**Die Antwort.** Ja, aber er ist langsam: Fitte Knoten wachsen schneller, und ein Jüngerer
+überholt einen Älteren öfter (in `r pct(ov_fit)` statt `r pct(ov_ba)` zufälliger Paare). Die
+größten Hubs sind trotzdem die, die fit *und* früh waren.
 
-**Theorie.** Jeder Knoten wächst mit eigenem Exponenten:
-$k_i(t) = m\,(t / t_i)^{\beta(\eta_i)}$ mit $\beta(\eta) = \eta / C$. Für gleichverteilte Fitness
-ist $C$ die Lösung von $C \ln\frac{C}{C-1} = 2$, also $C = `r tex(fmt(C, 3))`$. Die Gradverteilung
-folgt $p(k) \sim k^{-(1+C)} / \ln k$, also $\gamma \approx `r tex(fmt(1 + C, 3))`$ plus eine
-logarithmische Korrektur.
+**Was du siehst.** Erst das Modell, dann wie schnell Knoten je nach Fitness wachsen, dann
+wer zum Hub wird und warum Überholen so lange dauert, zuletzt die Verteilung der
+Verbindungen. Jeder Abschnitt erklärt zuerst in Worten, was das Bild zeigt; die Herleitung
+folgt danach.
+
+## Das Modell: Anziehungskraft zählt mit
+
+**Warum das wichtig ist.** Im BA-Modell sind alle Knoten gleich, nur ihr Alter unterscheidet
+sie. Echte Knoten unterscheiden sich: Ein Fachartikel ist origineller, ein Produkt nützlicher,
+eine Website besser. @bianconi2001 gaben deshalb jedem Knoten eine *Fitness*
+$\eta$ (griechisch „eta“), eine Zahl zwischen 0 und 1 für seine Anziehungskraft. Sie wird bei
+der Ankunft ausgelost und ändert sich nie.
+
+**Die Regel.** Wie im BA-Modell kommt pro Schritt ein Knoten hinzu und verbindet sich mit
+$m = `r m`$ vorhandenen. Knoten $i$ wird nun mit der Wahrscheinlichkeit
+$$
+\Pi_i = \frac{\eta_i k_i}{\sum_j \eta_j k_j}
+$$
+gewählt: Grad *mal* Fitness. Ein Knoten mit Fitness 0,9 und 10 Kanten zieht genauso stark
+an wie einer mit Fitness 0,3 und 30 Kanten. Die Fitness ist gleichverteilt,
+$\eta \sim U[0, 1)$: Jeder Wert zwischen 0 und 1 ist gleich wahrscheinlich, der Mittelwert ist
+0,5. Simuliert wurden $N = `r tex(num(n))`$ Knoten in `r n_distinct(fit_nodes$seed)` Läufen.
+Zum Vergleich dienen die BA-Läufe aus Schritt 1, gleich groß.
 
 ## Wachstum je Fitness {#wachstum}
 
-Aus Endgrad und Ankunftszeit lässt sich β schätzen: $\ln(k_i / m) = \beta \ln(N / t_i)$.
-Die Steigung je Fitness-Klasse sollte auf der Geraden $\eta / C$ liegen.
+**Warum das wichtig ist.** Wenn Fitness etwas bewirkt, dann über das Tempo: Ein fitter Knoten
+sollte schneller Kanten sammeln als ein gleich alter, weniger fitter.
+
+**Beispiel aus der Wirklichkeit.** @wang2013 beschrieben die
+Zitationsgeschichte einzelner Fachartikel mit genau diesen Zutaten: bevorzugte Anbindung, ein
+Altern der Aufmerksamkeit und eine artikeleigene Fitness. Mit diesen drei Größen ließ sich der
+Verlauf der Zitationen vieler Artikel beschreiben.
+
+**So liest du das Bild.** Die Knoten sind nach Fitness in Klassen der Breite 0,05 sortiert.
+Jeder Punkt zeigt für eine Klasse den *Wachstumsexponenten* $\beta$: wie stark der Grad mit
+der Zeit zunimmt. $\beta = 0{,}5$ ist das Tempo des BA-Modells; höher heißt schneller. Die
+orange Linie ist die Vorhersage.
 
 ```{r}
 #| label: fig-beta
 #| fig-cap: "Wachstumsexponent β je Fitness-Klasse (Breite 0,05; Regression durch den Ursprung, alle Seeds). Orange: Theorie η/C."
 ```
 
-Die Messung folgt der Geraden, liegt aber bei hoher Fitness leicht darunter. Die Formel gilt
-für lange Zeiten; ob die Lücke mit wachsendem $N$ schrumpft, ist hier nicht geprüft.
+**Die Rechnung.** Wie im BA-Modell erhält Knoten $i$ pro Schritt im Mittel
+$$
+\frac{dk_i}{dt} = m \, \frac{\eta_i k_i}{\sum_j \eta_j k_j}.
+$$
+Im BA-Modell wuchs der Nenner wie $2mt$. Hier setzen wir an, dass er ebenfalls linear wächst,
+$\sum_j \eta_j k_j \approx C\,m\,t$ mit einer noch unbekannten Konstante $C$. Dann ist
+$\frac{dk_i}{dt} = \frac{\eta_i}{C} \frac{k_i}{t}$, und dieselbe Integration wie in Schritt 1
+liefert
+$$
+k_i(t) = m \left(\frac{t}{t_i}\right)^{\beta(\eta_i)}, \qquad \beta(\eta) = \frac{\eta}{C}.
+$$
+$C$ folgt daraus, dass der Ansatz zu sich selbst passen muss. Man setzt $k_j(t)$ in die
+Summe ein. Über alle Ankunftszeiten $t_j$ gemittelt ist
+$\int_1^t (t/t_j)^{\beta}\, dt_j \approx \frac{t}{1-\beta}$ (für $\beta < 1$), also
+$$
+\sum_j \eta_j k_j \approx m\,t \int_0^1 \frac{\eta}{1 - \eta/C}\, d\eta \overset{!}{=} C\,m\,t
+\quad\Longleftrightarrow\quad
+\int_0^1 \frac{\eta}{C - \eta}\, d\eta = 1 .
+$$
+Mit $\frac{\eta}{C-\eta} = \frac{C}{C-\eta} - 1$ ist das Integral
+$C \ln\frac{C}{C-1} - 1$; gleich 1 gesetzt bleibt
+$$
+C \ln\frac{C}{C-1} = 2, \qquad C = `r tex(fmt(C, 3))` \text{ (numerisch gelöst)}.
+$$
+Probe: Haben alle Knoten $\eta = 1$, wird die Bedingung zu $\frac{1}{C-1} = 1$, also $C = 2$
+und $\beta = \tfrac12$ – das BA-Modell. Gemessen wird $\beta$ je Klasse aus Endgrad und
+Ankunftszeit: $\ln(k_i / m) = \beta \ln(N / t_i)$ ist eine Gerade durch den Ursprung, ihre
+Steigung $\hat\beta = \sum x_i y_i / \sum x_i^2$ mit $x_i = \ln(N/t_i)$ und
+$y_i = \ln(k_i/m)$.
+
+**Was das heißt.** Die Messung folgt der Geraden: Wer doppelt so fit ist, wächst mit doppeltem
+Exponenten. Die fittesten Knoten wachsen wie $t^{`r tex(fmt(1 / C, 2))`}$ statt wie
+$t^{0{,}5}$. Bei hoher Fitness liegt die Messung leicht darunter (oberste Klasse:
+`r fmt(beta_top$beta)` statt `r fmt(beta_top$eta / C)`). Die Formel gilt für lange Zeiten;
+ob die Lücke mit wachsendem $N$ schrumpft, ist hier nicht geprüft.
 
 ## Wer wird Hub?
+
+**Warum das wichtig ist.** Schnelleres Wachstum ist das eine. Die eigentliche Frage ist, ob ein
+fitter Nachzügler die frühen Hubs wirklich einholt.
+
+**So liest du das Bild.** Jeder Punkt ist einer der 20 größten Hubs eines Laufs: links die
+früh Angekommenen, oben die mit vielen Kanten. Die Farbe zeigt die Fitness, dunkel heißt fit.
+Graue Punkte sind die 20 größten Hubs der BA-Läufe. Die Tabelle fasst den jeweils größten Hub
+zusammen; der *Ankunftsrang* zählt, als wievielter Knoten er ins Netz kam.
 
 ```{r}
 #| label: fig-hubs
@@ -74,37 +145,97 @@ BA: **`r pct(ov_ba)`**, Fitness: **`r pct(ov_fit)`**.
 Im Fitness-Modell überholt der Jüngere häufiger. Auch im BA-Modell kommt es vor: Wer zufällig
 früh ein paar Kanten mehr bekommt, zieht durch Preferential Attachment davon.
 
-**Die Spitze.** Der späteste Ankömmling unter den 20 größten Hubs kam im Mittel bei Schritt
-`r round(latest(ba_nodes))` (BA) bzw. `r round(latest(fit_nodes))` (Fitness). Fitness öffnet das
-Zeitfenster, aber bei $N = `r tex(num(n))`$ stammen die
-größten Hubs weiter aus der Frühphase: fit *und* früh.
+**Die Spitze.** Die 20 größten Hubs haben im Mittel die Fitness `r fmt(top_eta)` (alle Knoten:
+`r fmt(mean(fit_nodes$fitness))`). Der späteste Ankömmling unter ihnen kam im Mittel bei Schritt
+`r round(latest(ba_nodes))` (BA) bzw. `r round(latest(fit_nodes))` (Fitness). Fitness öffnet
+das Zeitfenster, aber bei $N = `r tex(num(n))`$ stammen die größten Hubs weiter aus der
+Frühphase: fit *und* früh.
 
-**Warum so langsam?** Aus $k_i = m (t/t_i)^{\eta_i/C}$ folgt: Ein Spätstarter $j$ überholt einen
-früheren Knoten $i$ mit kleinerer Fitness zur Zeit
-$t^* = \left(t_j^{\eta_j} / t_i^{\eta_i}\right)^{1/(\eta_j - \eta_i)}$. Er überholt sicher,
-aber der Abstand der Exponenten ist klein. Er steht im Nenner des Exponenten: Je kleiner er ist,
-desto schneller explodiert $t^*$.
+**Die Rechnung: Wann überholt ein Spätstarter?** Ein früher Knoten $i$ (Ankunft $t_i$,
+Fitness $\eta_i$) und ein später $j$ ($t_j > t_i$, $\eta_j > \eta_i$) wachsen nach
+$k = m (t/t_\cdot)^{\eta_\cdot/C}$. Gleichstand herrscht, wenn
+$$
+\frac{\eta_j}{C} \left(\ln t - \ln t_j\right) = \frac{\eta_i}{C} \left(\ln t - \ln t_i\right).
+$$
+$C$ kürzt sich heraus. Nach $\ln t$ aufgelöst:
+$$
+\ln t^* = \frac{\eta_j \ln t_j - \eta_i \ln t_i}{\eta_j - \eta_i}
+\quad\Longleftrightarrow\quad
+t^* = \left(\frac{t_j^{\eta_j}}{t_i^{\eta_i}}\right)^{1/(\eta_j - \eta_i)}.
+$$
+Der Spätstarter überholt also sicher – aber der Fitness-Abstand $\eta_j - \eta_i$ steht im
+Nenner des Exponenten. Je ähnlicher sich die beiden sind, desto schneller explodiert $t^*$. Die
+Tabelle rechnet das für einen Spätstarter mit $\eta_j = 1$, der bei Schritt 1.000 ankommt, gegen
+einen Knoten von Schritt 10 durch.
 
 ```{r}
 #| label: tbl-overtake
 #| tbl-cap: "Wann überholt ein Spätstarter (η = 1, Ankunft bei Schritt 1.000) einen frühen Knoten (Ankunft bei Schritt 10)? Theorie."
 ```
 
+**Was das heißt.** Gegen einen mittelmäßigen Pionier ($\eta = 0{,}5$) reichen
+`r num(round(10^t_star$log_t[t_star$eta_i == 0.5]))` Knoten. Gegen einen fast gleich guten
+Pionier ($\eta = 0{,}9$) bräuchte es $10^{`r round(t_star$log_t[t_star$eta_i == 0.9])`}$ Knoten – mehr,
+als es Webseiten, Menschen oder Fachartikel gibt. Qualität entscheidet
+unter Gleichaltrigen; gegen einen etablierten Star mit fast gleicher Qualität hilft sie kaum.
+Im Modell gelingt ein Aufstieg wie der von Google nur mit großem Fitness-Vorsprung.
+
 ## Gradverteilung
+
+**Warum das wichtig ist.** Wenn die fittesten Knoten schneller wachsen, sollten die Riesen noch
+größer und die Verteilung noch breiter werden als im BA-Modell.
+
+**So liest du das Bild.** Wie in Schritt 1: Für jeden Grad $k$ zeigt die y-Achse den Anteil der
+Knoten mit mindestens $k$ Kanten, beide Achsen logarithmisch. Je flacher die Kurve, desto mehr
+Riesen. Grau ist BA, blau Fitness.
 
 ```{r}
 #| label: fig-ccdf
 #| fig-cap: "Komplementäre kumulative Gradverteilung, alle Seeds gepoolt."
 ```
 
+**Die Rechnung.** Für eine feste Fitness $\eta$ wiederholt man das Argument aus Schritt 1: Ein
+Knoten hat weniger als $k$ Kanten, wenn er nach $t\,(m/k)^{C/\eta}$ ankam. Also ist
+$P_\eta(K \ge k) = (m/k)^{C/\eta}$ und
+$$
+p_\eta(k) = \frac{C}{\eta}\, m^{C/\eta}\, k^{-(1 + C/\eta)} .
+$$
+Jede Fitness-Klasse hat ihr eigenes Potenzgesetz, die fitten ein flacheres. Gemittelt über
+alle $\eta$:
+$$
+p(k) = \int_0^1 \frac{C}{\eta}\, m^{C/\eta}\, k^{-(1 + C/\eta)}\, d\eta .
+$$
+Für große $k$ zählt fast nur die Gegend um $\eta = 1$, denn dort fällt $k^{-C/\eta}$ am
+langsamsten. Mit $\eta = 1 - \varepsilon$ ist $C/\eta \approx C(1 + \varepsilon)$, und der
+Integrand wird zu $C\,m^C k^{-(1+C)}\, e^{-C \varepsilon \ln(k/m)}$. Das Integral über
+$\varepsilon$ ergibt $\frac{1}{C \ln(k/m)}$, also [@bianconi2001]
+$$
+p(k) \approx \frac{m^C\, k^{-(1+C)}}{\ln(k/m)} .
+$$
+Das ist kein reines Potenzgesetz: Neben $\gamma = 1 + C = `r tex(fmt(1 + C, 3))`$ steht der
+Faktor $1/\ln(k/m)$. Er macht die Kurve steiler, ihre lokale Steigung ist
+$-(1 + C) - 1/\ln(k/m)$, bei $k = 100$ etwa $`r tex(fmt(mf_slope(100)))`$.
+
 ```{r}
 #| label: tbl-fit
-#| tbl-cap: "Potenzgesetz-Fit je Seed (diskreter MLE, k_min nach KS-Distanz)"
+#| tbl-cap: "Potenzgesetz-Fit je Seed (diskreter MLE, k_min nach KS-Distanz). Rechts: was derselbe Fit auf der Mean-Field-Verteilung ergäbe."
 ```
 
-γ über die Seeds: **`r fmt(mean(fits$gamma))` ± `r fmt(sd(fits$gamma))`**, Theorie ohne
-Korrektur `r fmt(1 + C, 3)`. Ein reines Potenzgesetz ist das wegen der $1/\ln k$-Korrektur
-nicht; der Fit misst nur eine mittlere Steigung.
+**Ergebnis.** γ über die Seeds: **`r fmt(mean(fits$gamma))` ± `r fmt(sd(fits$gamma))`**, BA zum
+Vergleich `r fmt(gamma_ba)`. Der Fit läuft wie in Schritt 1 und misst nur eine mittlere
+Steigung ab $k_\text{min}$. Wendet man ihn auf die Mean-Field-Verteilung oben an (unendlich
+viele Daten, gleiches $k_\text{min}$), ergibt sich im Mittel
+`r fmt(mean(fits$gamma_mf), 3)`. Der Faktor $1/\ln k$ erklärt also, warum der Fit weit über
+`r fmt(1 + C, 3)` liegt; die Theorie schießt sogar um `r fmt(mean(fits$gamma_mf - fits$gamma), 2)`
+über die Messung hinaus. Dieser Rest bleibt hier offen.
+Die Mean-Field-Rechnung behandelt Grade als kontinuierlich; in Schritt 1 senkte die exakte,
+ganzzahlige Rechnung den erwarteten Fit-Wert genau in diese Richtung. Nachgerechnet ist das für
+das Fitness-Modell nicht.
+
+**Was das heißt.** Die Verteilung ist breiter als im BA-Modell: γ ≈ `r fmt(mean(fits$gamma))`
+statt `r fmt(gamma_ba)`. Der größte Hub ist
+`r round(hub(fit_nodes)$k_max / hub(ba_nodes)$k_max, 1) |> fmt(1)`-mal so groß wie im
+BA-Modell, hält aber nur rund `r pct(hub(fit_nodes)$share, 0.1)` aller Kantenenden.
 
 ## Befund
 
@@ -115,15 +246,25 @@ nicht; der Fit misst nur eine mittlere Steigung.
 - **Die Spitze bleibt früh:** Die größten Hubs sind fit *und* früh angekommen
   (größter Hub: η ≈ `r fmt(hub(fit_nodes)$fitness)`, Ankunftsrang ≈ `r round(hub(fit_nodes)$age_rank)`).
   Einen fitten, aber frühen Hub holt ein Spätstarter erst nach astronomisch langer Zeit ein.
-  Für echte Netze heißt das: Qualität entscheidet unter Gleichaltrigen, gegen einen
-  etablierten Star mit fast gleicher Qualität hilft sie kaum.
-- **Breitere Verteilung:** γ ≈ `r fmt(mean(fits$gamma))` statt ≈ 2,9 bei BA. Die fittesten
-  Knoten wachsen wie $t^{0,8}$ statt $t^{0,5}$; der größte Hub ist `r round(hub(fit_nodes)$k_max / hub(ba_nodes)$k_max, 1) |> fmt(1)`-mal so groß.
+- **Breitere Verteilung:** γ ≈ `r fmt(mean(fits$gamma))` statt `r fmt(gamma_ba)` bei BA. Die
+  fittesten Knoten wachsen wie $t^{`r tex(fmt(1 / C, 1))`}$ statt $t^{0{,}5}$; der größte Hub
+  ist `r round(hub(fit_nodes)$k_max / hub(ba_nodes)$k_max, 1) |> fmt(1)`-mal so groß.
 - **Kein Winner-takes-all:** Der größte Hub hält rund `r pct(hub(fit_nodes)$share, 0.1)`
-  aller Kantenenden. Laut Bianconi & Barabási braucht ein Sieger, der einen festen Anteil an sich
-  zieht („Bose-Einstein-Kondensation“), eine andere Fitness-Verteilung. Hier ist das nicht
+  aller Kantenenden. Laut @bianconi2001bec braucht ein Sieger, der einen festen Anteil an
+  sich zieht („Bose-Einstein-Kondensation“), eine andere Fitness-Verteilung. Hier ist das nicht
   geprüft und mit gleichverteilter Fitness nicht zu erwarten.
+
+**Grenzen.** Die Fitness ist hier gleichverteilt und bleibt ein Leben lang gleich; echte Qualität ist nicht gleichverteilt, und ob sie fest bleibt, ist eine offene Frage. Für Forschende fanden @sinatra2016 immerhin einen über die Karriere stabilen persönlichen *Q-Faktor*; Barabási macht daraus eines seiner Erfolgsgesetze [@barabasi2018]. Aufmerksamkeit altert im Modell nicht. Und die
+Simulation endet bei $N = `r tex(num(n))`$: Was die Theorie für astronomische Netzgrößen sagt,
+ist gerechnet, nicht beobachtet.
+
+**Mehr von Barabási.** Kapitel 6 („Evolving Networks“) seines Lehrbuchs *Network Science* [@barabasi2016], frei lesbar unter <http://networksciencebook.com>.
 
 *Reproduzieren:* `make sim`, dann `make report`.
 
 [English version](en/fitness.html)
+
+## Literatur
+
+::: {#refs}
+:::

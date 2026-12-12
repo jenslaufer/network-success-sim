@@ -1,4 +1,4 @@
-use network_success_sim::explain::{LANGS, METRICS, facts, fill, laws, texts};
+use network_success_sim::explain::{LANGS, METRICS, facts, fill, laws, story, texts};
 use network_success_sim::net::{NetParams, NetState, run};
 use std::collections::BTreeSet;
 
@@ -36,6 +36,11 @@ fn all_templates(lang: &str) -> Vec<(String, String)> {
     for (n, law) in laws(lang).iter().enumerate() {
         for (i, s) in law.templates().into_iter().enumerate() {
             out.push((format!("law{}#{i}", n + 1), s.to_string()));
+        }
+    }
+    for (n, chapter) in story(lang).iter().enumerate() {
+        for (i, s) in chapter.templates().into_iter().enumerate() {
+            out.push((format!("chapter{}#{i}", n + 1), s.to_string()));
         }
     }
     out
@@ -215,5 +220,160 @@ fn facts_survive_an_empty_network() {
     let s = NetState::new(NetParams::er(10, 2, 1));
     for id in METRICS {
         facts(id, &s);
+    }
+}
+
+const MODELS: [&str; 3] = ["ba", "er", "fitness"];
+const MARKS: [&str; 3] = ["none", "top5", "hub"];
+
+/// Word limit from docs/redesign/ux.md §4.3, given for English; German may run 10 % longer.
+fn limit(lang: &str, words: usize) -> usize {
+    if lang == "de" {
+        words + words.div_ceil(10)
+    } else {
+        words
+    }
+}
+
+fn words(s: &str) -> usize {
+    s.split_whitespace()
+        .filter(|w| w.chars().any(char::is_alphanumeric))
+        .count()
+}
+
+fn assert_words(lang: &str, at: &str, s: &str, max: usize) {
+    let n = words(s);
+    assert!(
+        n <= limit(lang, max),
+        "{lang} {at}: {n} words > {}: {s}",
+        limit(lang, max)
+    );
+}
+
+/// The tour: only the words differ between languages.
+#[test]
+fn story_chapters_match_across_languages() {
+    let (de, en) = (story("de"), story("en"));
+    assert_eq!(de.len(), 6);
+    assert_eq!(de.len(), en.len());
+    for (d, e) in de.iter().zip(&en) {
+        assert_eq!(
+            (&d.model, &d.metric, &d.mark, &d.laws),
+            (&e.model, &e.metric, &e.mark, &e.laws)
+        );
+    }
+}
+
+#[test]
+fn story_refers_to_known_models_metrics_and_laws() {
+    for lang in LANGS {
+        for c in story(lang) {
+            assert!(MODELS.contains(&c.model.as_str()), "{lang} {}", c.model);
+            assert!(MARKS.contains(&c.mark.as_str()), "{lang} {}", c.mark);
+            if let Some(m) = &c.metric {
+                assert!(METRICS.contains(&m.as_str()), "{lang} {m}");
+            }
+            assert!(
+                c.laws.iter().all(|l| (1..=5).contains(l)),
+                "{lang} {:?}",
+                c.laws
+            );
+        }
+        // the last chapter sums up the laws and has no metric
+        let last = story(lang).pop().unwrap();
+        assert!(
+            last.metric.is_none() && last.laws == [1, 2, 3, 4, 5],
+            "{lang}"
+        );
+    }
+}
+
+/// Lay text has no formulas and stays within the lengths of ux.md §4.3.
+#[test]
+fn story_is_short_plain_text() {
+    for lang in LANGS {
+        for (n, c) in story(lang).iter().enumerate() {
+            let at = format!("chapter{}", n + 1);
+            for s in c.templates() {
+                assert!(!s.contains('$'), "{lang} {at}: {s}");
+                // the tour shows chapter texts as they are; a placeholder would stay visible
+                assert!(!s.contains('{'), "{lang} {at}: placeholder in {s}");
+            }
+            assert_words(lang, &at, &c.title, 6);
+            assert_words(lang, &at, &c.lead, 25);
+            assert_words(lang, &at, &c.takeaway, 30);
+        }
+    }
+}
+
+/// Sources are plain citations: present, no TeX, no placeholders.
+#[test]
+fn chapters_and_laws_cite_a_source() {
+    for lang in LANGS {
+        let sources = story(lang)
+            .into_iter()
+            .map(|c| c.source)
+            .chain(laws(lang).into_iter().map(|l| l.source));
+        for s in sources {
+            assert!(!s.trim().is_empty(), "{lang}: empty source");
+            assert!(!s.contains('$') && !s.contains('{'), "{lang}: {s}");
+        }
+    }
+}
+
+/// Everyday layer: headline, two short paragraphs, a takeaway, a compare row (ux.md §4.2, §4.3).
+#[test]
+fn everyday_texts_follow_the_card_layout() {
+    for lang in LANGS {
+        let t = texts(lang);
+        for id in METRICS {
+            let e = &t[id].everyday;
+            let at = format!("[{id}]");
+            assert_words(lang, &at, &e.headline, 15);
+            assert!(
+                e.compare.chars().count() <= 40,
+                "{lang} {at} compare: {}",
+                e.compare
+            );
+            assert_eq!(
+                placeholders(&e.compare).len(),
+                1,
+                "{lang} {at} compare: {}",
+                e.compare
+            );
+            if let Some(m) = &e.mark {
+                assert!(MARKS.contains(&m.as_str()), "{lang} {at} mark {m}");
+            }
+            let models = [&e.text.ba, &e.text.er, &e.text.fitness];
+            let takeaways = [&e.takeaway.ba, &e.takeaway.er, &e.takeaway.fitness];
+            for (model, (text, takeaway)) in MODELS.iter().zip(models.into_iter().zip(takeaways)) {
+                let at = format!("[{id}.{model}]");
+                let p: Vec<&str> = text.trim().split("\n\n").collect();
+                assert_eq!(p.len(), 2, "{lang} {at}: {text}");
+                assert_words(lang, &at, p[0], 35);
+                assert_words(lang, &at, p[1], 30);
+                assert_words(lang, &at, takeaway, 30);
+                assert!(!takeaway.contains('$'), "{lang} {at}");
+                assert!(
+                    !takeaway.chars().any(|c| c.is_ascii_digit()),
+                    "{lang} {at}: no number"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn laws_have_short_titles_and_takeaways() {
+    for lang in LANGS {
+        for (n, law) in laws(lang).iter().enumerate() {
+            let at = format!("law{}", n + 1);
+            assert_words(lang, &at, &law.short, 12);
+            assert_words(lang, &at, &law.takeaway, 20);
+            assert!(
+                !law.short.contains('$') && !law.takeaway.contains('$'),
+                "{lang} {at}"
+            );
+        }
     }
 }

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variante 2 · Swiss / Datenjournalismus · Warum wenige so viel bekommen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // Design tokens. Type: Major Third (1.25) on 16 px -> 16 · 20 · 25 · 31 · 39 · 49 · 61 · 76.
+  // Space: 8 px base, 4 px for fine detail. Colour: neutral greys, one neutral blue for dots, one signal accent.
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'] },
+        colors: {
+          paper:   '#FFFFFF',
+          surface: '#F4F4F2',
+          ink:     '#141414', // 18.4:1
+          ink2:    '#3D3D3D', // 10.9:1
+          muted:   '#666666', // 5.7:1, notes and disabled
+          hair:    '#D6D6D6', // rules, 1 px
+          track:   '#E6E6E6', // empty bar
+          node:    '#6A7F99', // size = contacts, one neutral blue
+          accent:  '#D6001C', // "look here" only, 5.4:1
+        },
+        fontSize: {
+          tick: ['12px', '1.3'], note: ['14px', '1.5'], body: ['16px', '1.6'], ui: ['16px', '1.35'],
+          lead: ['20px', '1.4'], h3: ['25px', '1.15'], h2: ['31px', '1.12'], n39: ['39px', '1'],
+          n61: ['61px', '0.95'], n76: ['76px', '0.92'],
+        },
+        transitionTimingFunction: { ui: 'cubic-bezier(0.2, 0, 0, 1)', press: 'cubic-bezier(0.3, 0, 0.5, 1)' },
+      },
+    },
+  };
+</script>
+<style>
+  body { font-feature-settings: 'tnum' 1, 'kern' 1; -webkit-font-smoothing: antialiased; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .caps { text-transform: uppercase; letter-spacing: 0.1em; }
+  /* Interaction: colour changes only, 150 ms, own curve. Focus is a hard ink ring, never the accent. */
+  .ix { transition: background-color 150ms cubic-bezier(0.2,0,0,1), color 150ms cubic-bezier(0.2,0,0,1), border-color 150ms cubic-bezier(0.2,0,0,1); }
+  .ix:focus-visible { outline: 2px solid #141414; outline-offset: 2px; }
+  .ix:active { transition-timing-function: cubic-bezier(0.3,0,0.5,1); }
+  .btn-primary:active { background: #000; }
+  .net { touch-action: pan-y; }
+  .scroll-quiet { scrollbar-width: thin; scrollbar-color: #D6D6D6 transparent; }
+</style>
+</head>
+<body class="bg-[#E9E9E6] font-sans text-ink">
+
+<div class="min-w-[1360px] px-12 py-12">
+  <header class="mb-8 flex items-baseline gap-6 border-b border-[#C8C8C4] pb-4">
+    <p class="caps text-note font-semibold">Variante 2</p>
+    <p class="text-note text-ink2">Swiss / Datenjournalismus · Tour, Kapitel 1 abgeschlossen</p>
+  </header>
+
+  <div class="flex items-start gap-16">
+
+    <!-- ============ PHONE 390 × 844 ============ -->
+    <figure class="shrink-0">
+      <figcaption class="mb-4 flex justify-between text-note text-ink2 tnum">
+        <span class="font-semibold text-ink">Telefon</span><span>390 × 844 · Karte gescrollt</span>
+      </figcaption>
+
+      <div class="relative flex h-[844px] w-[390px] flex-col overflow-hidden bg-paper shadow-[0_0_0_1px_#C8C8C4]">
+        <!-- header 48 px -->
+        <header class="flex h-12 shrink-0 items-center justify-between border-b border-hair pl-4">
+          <h1 class="truncate text-ui font-semibold tracking-[-0.01em]">Warum wenige so viel bekommen</h1>
+          <div class="flex shrink-0 items-center">
+            <button class="ix inline-flex h-11 items-center gap-1 px-2 text-ui font-medium hover:bg-surface" aria-haspopup="listbox" aria-label="Modus: Tour. Wechseln zu Erkunden">
+              Tour
+              <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            </button>
+            <button class="ix h-11 w-11 text-note font-semibold tracking-[0.08em] hover:bg-surface" aria-label="Sprache: Deutsch">DE</button>
+          </div>
+        </header>
+
+        <!-- scroller: sticky network, card beneath -->
+        <main id="phoneScroll" class="scroll-quiet relative flex-1 overflow-y-auto">
+          <section class="sticky top-0 z-10 flex h-[354px] flex-col border-b border-hair bg-paper">
+            <svg class="net block h-[306px] w-full" viewBox="0 0 390 306" role="img"
+                 aria-label="Netz mit 400 Punkten. Die obersten 5 % der Punkte halten 27 % aller Verbindungen."><g stroke="#CDD3DB" stroke-width="0.75" stroke-linecap="round"><line x1="232.3" y1="169.5" x2="135.9" y2="156.0"/><line x1="135.9" y1="156.0" x2="187.9" y2="149.7"/><line x1="232.3" y1="169.5" x2="187.9" y2="149.7"/><line x1="187.9" y1="149.7" x2="166.8" y2="131.7"/><line x1="232.3" y1="169.5" x2="166.8" y2="131.7"/><line x1="232.3" y1="169.5" x2="197.0" y2="206.0"/><line x1="187.9" y1="149.7" x2="197.0" y2="206.0"/><line x1="232.3" y1="169.5" x2="216.1" y2="193.7"/><line x1="187.9" y1="149.7" x2="216.1" y2="193.7"/><line x1="232.3" y1="169.5" x2="258.3" y2="197.3"/><line x1="197.0" y1="206.0" x2="258.3" y2="197.3"/><line x1="197.0" y1="206.0" x2="159.7" y2="150.2"/><line x1="166.8" y1="131.7" x2="159.7" y2="150.2"/><line x1="187.9" y1="149.7" x2="277.9" y2="132.0"/><line x1="232.3" y1="169.5" x2="277.9" y2="132.0"/><line x1="277.9" y1="132.0" x2="245.2" y2="130.3"/><line x1="187.9" y1="149.7" x2="245.2" y2="130.3"/><line x1="166.8" y1="131.7" x2="193.5" y2="182.0"/><line x1="232.3" y1="169.5" x2="193.5" y2="182.0"/><line x1="197.0" y1="206.0" x2="274.0" y2="180.1"/><line x1="232.3" y1="169.5" x2="274.0" y2="180.1"/><line x1="187.9" y1="149.7" x2="166.1" y2="200.0"/><line x1="258.3" y1="197.3" x2="166.1" y2="200.0"/><line x1="277.9" y1="132.0" x2="206.6" y2="133.0"/><line x1="135.9" y1="156.0" x2="206.6" y2="133.0"/><line x1="197.0" y1="206.0" x2="99.7" y2="178.6"/><line x1="232.3" y1="169.5" x2="99.7" y2="178.6"/><line x1="197.0" y1="206.0" x2="216.6" y2="252.9"/><line x1="216.1" y1="193.7" x2="216.6" y2="252.9"/><line x1="166.8" y1="131.7" x2="74.5" y2="156.0"/><line x1="99.7" y1="178.6" x2="74.5" y2="156.0"/><line x1="232.3" y1="169.5" x2="259.6" y2="126.0"/><line x1="166.8" y1="131.7" x2="259.6" y2="126.0"/><line x1="187.9" y1="149.7" x2="106.3" y2="158.3"/><line x1="99.7" y1="178.6" x2="106.3" y2="158.3"/><line x1="135.9" y1="156.0" x2="182.6" y2="164.9"/><line x1="232.3" y1="169.5" x2="182.6" y2="164.9"/><line x1="245.2" y1="130.3" x2="273.3" y2="142.8"/><line x1="216.1" y1="193.7" x2="273.3" y2="142.8"/><line x1="258.3" y1="197.3" x2="246.9" y2="221.2"/><line x1="197.0" y1="206.0" x2="246.9" y2="221.2"/><line x1="232.3" y1="169.5" x2="164.4" y2="161.0"/><line x1="216.1" y1="193.7" x2="164.4" y2="161.0"/><line x1="197.0" y1="206.0" x2="121.1" y2="221.8"/><line x1="135.9" y1="156.0" x2="121.1" y2="221.8"/><line x1="106.3" y1="158.3" x2="139.7" y2="100.4"/><line x1="232.3" y1="169.5" x2="139.7" y2="100.4"/><line x1="232.3" y1="169.5" x2="246.0" y2="234.6"/><line x1="274.0" y1="180.1" x2="246.0" y2="234.6"/><line x1="197.0" y1="206.0" x2="147.0" y2="223.2"/><line x1="216.1" y1="193.7" x2="147.0" y2="223.2"/><line x1="277.9" y1="132.0" x2="314.5" y2="158.8"/><line x1="232.3" y1="169.5" x2="314.5" y2="158.8"/><line x1="166.8" y1="131.7" x2="93.6" y2="138.7"/><line x1="159.7" y1="150.2" x2="93.6" y2="138.7"/><line x1="106.3" y1="158.3" x2="61.9" y2="190.1"/><line x1="74.5" y1="156.0" x2="61.9" y2="190.1"/><line x1="258.3" y1="197.3" x2="334.6" y2="174.5"/><line x1="277.9" y1="132.0" x2="334.6" y2="174.5"/><line x1="232.3" y1="169.5" x2="291.6" y2="169.1"/><line x1="187.9" y1="149.7" x2="291.6" y2="169.1"/><line x1="159.7" y1="150.2" x2="206.4" y2="113.4"/><line x1="187.9" y1="149.7" x2="206.4" y2="113.4"/><line x1="187.9" y1="149.7" x2="229.7" y2="91.9"/><line x1="273.3" y1="142.8" x2="229.7" y2="91.9"/><line x1="106.3" y1="158.3" x2="99.9" y2="209.6"/><line x1="197.0" y1="206.0" x2="99.9" y2="209.6"/><line x1="147.0" y1="223.2" x2="85.6" y2="187.2"/><line x1="164.4" y1="161.0" x2="85.6" y2="187.2"/><line x1="99.7" y1="178.6" x2="35.0" y2="151.7"/><line x1="85.6" y1="187.2" x2="35.0" y2="151.7"/><line x1="273.3" y1="142.8" x2="344.3" y2="131.8"/><line x1="277.9" y1="132.0" x2="344.3" y2="131.8"/><line x1="61.9" y1="190.1" x2="134.0" y2="215.3"/><line x1="187.9" y1="149.7" x2="134.0" y2="215.3"/><line x1="229.7" y1="91.9" x2="260.1" y2="86.9"/><line x1="166.8" y1="131.7" x2="260.1" y2="86.9"/><line x1="187.9" y1="149.7" x2="212.8" y2="99.4"/><line x1="232.3" y1="169.5" x2="212.8" y2="99.4"/><line x1="166.1" y1="200.0" x2="166.2" y2="223.8"/><line x1="187.9" y1="149.7" x2="166.2" y2="223.8"/><line x1="274.0" y1="180.1" x2="275.4" y2="116.4"/><line x1="232.3" y1="169.5" x2="275.4" y2="116.4"/><line x1="197.0" y1="206.0" x2="265.1" y2="214.6"/><line x1="232.3" y1="169.5" x2="265.1" y2="214.6"/><line x1="197.0" y1="206.0" x2="217.3" y2="159.8"/><line x1="187.9" y1="149.7" x2="217.3" y2="159.8"/><line x1="291.6" y1="169.1" x2="370.0" y2="185.5"/><line x1="334.6" y1="174.5" x2="370.0" y2="185.5"/><line x1="275.4" y1="116.4" x2="221.0" y2="71.2"/><line x1="166.8" y1="131.7" x2="221.0" y2="71.2"/><line x1="232.3" y1="169.5" x2="309.0" y2="200.7"/><line x1="258.3" y1="197.3" x2="309.0" y2="200.7"/><line x1="217.3" y1="159.8" x2="187.1" y2="120.1"/><line x1="166.8" y1="131.7" x2="187.1" y2="120.1"/><line x1="246.0" y1="234.6" x2="187.4" y2="210.6"/><line x1="166.8" y1="131.7" x2="187.4" y2="210.6"/><line x1="99.9" y1="209.6" x2="124.1" y2="243.2"/><line x1="197.0" y1="206.0" x2="124.1" y2="243.2"/><line x1="260.1" y1="86.9" x2="316.1" y2="80.0"/><line x1="275.4" y1="116.4" x2="316.1" y2="80.0"/><line x1="164.4" y1="161.0" x2="177.9" y2="102.2"/><line x1="229.7" y1="91.9" x2="177.9" y2="102.2"/><line x1="134.0" y1="215.3" x2="195.1" y2="259.4"/><line x1="187.4" y1="210.6" x2="195.1" y2="259.4"/><line x1="206.4" y1="113.4" x2="169.5" y2="66.6"/><line x1="139.7" y1="100.4" x2="169.5" y2="66.6"/><line x1="166.8" y1="131.7" x2="157.6" y2="103.9"/><line x1="187.9" y1="149.7" x2="157.6" y2="103.9"/><line x1="187.9" y1="149.7" x2="116.9" y2="122.7"/><line x1="166.8" y1="131.7" x2="116.9" y2="122.7"/><line x1="195.1" y1="259.4" x2="227.7" y2="294.0"/><line x1="216.6" y1="252.9" x2="227.7" y2="294.0"/><line x1="216.1" y1="193.7" x2="204.5" y2="227.9"/><line x1="193.5" y1="182.0" x2="204.5" y2="227.9"/><line x1="232.3" y1="169.5" x2="304.1" y2="114.1"/><line x1="316.1" y1="80.0" x2="304.1" y2="114.1"/><line x1="232.3" y1="169.5" x2="306.1" y2="141.2"/><line x1="274.0" y1="180.1" x2="306.1" y2="141.2"/><line x1="93.6" y1="138.7" x2="37.7" y2="180.3"/><line x1="99.9" y1="209.6" x2="37.7" y2="180.3"/><line x1="370.0" y1="185.5" x2="334.7" y2="191.6"/><line x1="232.3" y1="169.5" x2="334.7" y2="191.6"/><line x1="197.0" y1="206.0" x2="153.1" y2="175.4"/><line x1="166.8" y1="131.7" x2="153.1" y2="175.4"/><line x1="232.3" y1="169.5" x2="231.8" y2="219.2"/><line x1="197.0" y1="206.0" x2="231.8" y2="219.2"/><line x1="166.8" y1="131.7" x2="215.7" y2="178.4"/><line x1="246.9" y1="221.2" x2="215.7" y2="178.4"/><line x1="166.8" y1="131.7" x2="73.3" y2="141.4"/><line x1="135.9" y1="156.0" x2="73.3" y2="141.4"/><line x1="147.0" y1="223.2" x2="151.6" y2="254.3"/><line x1="197.0" y1="206.0" x2="151.6" y2="254.3"/><line x1="232.3" y1="169.5" x2="297.5" y2="219.4"/><line x1="246.0" y1="234.6" x2="297.5" y2="219.4"/><line x1="73.3" y1="141.4" x2="20.0" y2="163.8"/><line x1="99.7" y1="178.6" x2="20.0" y2="163.8"/><line x1="232.3" y1="169.5" x2="149.5" y2="141.8"/><line x1="93.6" y1="138.7" x2="149.5" y2="141.8"/><line x1="273.3" y1="142.8" x2="257.6" y2="98.8"/><line x1="187.9" y1="149.7" x2="257.6" y2="98.8"/><line x1="35.0" y1="151.7" x2="44.1" y2="102.3"/><line x1="139.7" y1="100.4" x2="44.1" y2="102.3"/><line x1="277.9" y1="132.0" x2="283.6" y2="184.9"/><line x1="197.0" y1="206.0" x2="283.6" y2="184.9"/><line x1="246.0" y1="234.6" x2="238.2" y2="262.6"/><line x1="197.0" y1="206.0" x2="238.2" y2="262.6"/><line x1="274.0" y1="180.1" x2="316.5" y2="123.5"/><line x1="260.1" y1="86.9" x2="316.5" y2="123.5"/><line x1="283.6" y1="184.9" x2="288.6" y2="139.1"/><line x1="206.4" y1="113.4" x2="288.6" y2="139.1"/><line x1="116.9" y1="122.7" x2="58.3" y2="128.2"/><line x1="135.9" y1="156.0" x2="58.3" y2="128.2"/><line x1="259.6" y1="126.0" x2="338.6" y2="118.3"/><line x1="277.9" y1="132.0" x2="338.6" y2="118.3"/><line x1="99.7" y1="178.6" x2="80.8" y2="234.1"/><line x1="134.0" y1="215.3" x2="80.8" y2="234.1"/><line x1="99.7" y1="178.6" x2="66.3" y2="117.3"/><line x1="93.6" y1="138.7" x2="66.3" y2="117.3"/><line x1="166.8" y1="131.7" x2="231.9" y2="114.5"/><line x1="273.3" y1="142.8" x2="231.9" y2="114.5"/><line x1="139.7" y1="100.4" x2="166.0" y2="47.1"/><line x1="221.0" y1="71.2" x2="166.0" y2="47.1"/><line x1="166.8" y1="131.7" x2="95.2" y2="118.5"/><line x1="135.9" y1="156.0" x2="95.2" y2="118.5"/><line x1="232.3" y1="169.5" x2="334.8" y2="152.6"/><line x1="338.6" y1="118.3" x2="334.8" y2="152.6"/><line x1="229.7" y1="91.9" x2="231.4" y2="40.0"/><line x1="221.0" y1="71.2" x2="231.4" y2="40.0"/><line x1="232.3" y1="169.5" x2="150.1" y2="201.1"/><line x1="99.9" y1="209.6" x2="150.1" y2="201.1"/><line x1="166.2" y1="223.8" x2="159.7" y2="281.1"/><line x1="195.1" y1="259.4" x2="159.7" y2="281.1"/><line x1="166.8" y1="131.7" x2="235.2" y2="102.0"/><line x1="277.9" y1="132.0" x2="235.2" y2="102.0"/><line x1="212.8" y1="99.4" x2="295.3" y2="90.4"/><line x1="306.1" y1="141.2" x2="295.3" y2="90.4"/><line x1="106.3" y1="158.3" x2="114.4" y2="137.0"/><line x1="187.9" y1="149.7" x2="114.4" y2="137.0"/><line x1="232.3" y1="169.5" x2="176.4" y2="239.9"/><line x1="195.1" y1="259.4" x2="176.4" y2="239.9"/><line x1="93.6" y1="138.7" x2="110.8" y2="108.7"/><line x1="187.9" y1="149.7" x2="110.8" y2="108.7"/><line x1="283.6" y1="184.9" x2="281.7" y2="229.3"/><line x1="197.0" y1="206.0" x2="281.7" y2="229.3"/><line x1="166.8" y1="131.7" x2="194.6" y2="85.6"/><line x1="277.9" y1="132.0" x2="194.6" y2="85.6"/><line x1="232.3" y1="169.5" x2="272.9" y2="164.1"/><line x1="217.3" y1="159.8" x2="272.9" y2="164.1"/><line x1="66.3" y1="117.3" x2="117.5" y2="77.1"/><line x1="212.8" y1="99.4" x2="117.5" y2="77.1"/><line x1="221.0" y1="71.2" x2="272.0" y2="49.9"/><line x1="257.6" y1="98.8" x2="272.0" y2="49.9"/><line x1="194.6" y1="85.6" x2="139.6" y2="53.5"/><line x1="139.7" y1="100.4" x2="139.6" y2="53.5"/><line x1="134.0" y1="215.3" x2="223.0" y2="205.1"/><line x1="273.3" y1="142.8" x2="223.0" y2="205.1"/><line x1="197.0" y1="206.0" x2="167.0" y2="187.4"/><line x1="187.9" y1="149.7" x2="167.0" y2="187.4"/><line x1="232.3" y1="169.5" x2="238.9" y2="148.1"/><line x1="187.9" y1="149.7" x2="238.9" y2="148.1"/><line x1="227.7" y1="294.0" x2="268.5" y2="289.4"/><line x1="246.0" y1="234.6" x2="268.5" y2="289.4"/><line x1="194.6" y1="85.6" x2="150.2" y2="76.0"/><line x1="166.8" y1="131.7" x2="150.2" y2="76.0"/><line x1="273.3" y1="142.8" x2="367.8" y2="127.3"/><line x1="338.6" y1="118.3" x2="367.8" y2="127.3"/><line x1="223.0" y1="205.1" x2="232.6" y2="246.5"/><line x1="197.0" y1="206.0" x2="232.6" y2="246.5"/><line x1="166.1" y1="200.0" x2="79.0" y2="205.9"/><line x1="99.9" y1="209.6" x2="79.0" y2="205.9"/><line x1="232.3" y1="169.5" x2="282.8" y2="202.1"/><line x1="216.1" y1="193.7" x2="282.8" y2="202.1"/><line x1="121.1" y1="221.8" x2="51.2" y2="218.6"/><line x1="99.7" y1="178.6" x2="51.2" y2="218.6"/><line x1="176.4" y1="239.9" x2="105.6" y2="271.0"/><line x1="80.8" y1="234.1" x2="105.6" y2="271.0"/><line x1="110.8" y1="108.7" x2="97.6" y2="88.6"/><line x1="166.8" y1="131.7" x2="97.6" y2="88.6"/><line x1="79.0" y1="205.9" x2="80.8" y2="165.9"/><line x1="166.8" y1="131.7" x2="80.8" y2="165.9"/><line x1="197.0" y1="206.0" x2="137.5" y2="178.4"/><line x1="166.8" y1="131.7" x2="137.5" y2="178.4"/><line x1="246.0" y1="234.6" x2="174.0" y2="265.4"/><line x1="121.1" y1="221.8" x2="174.0" y2="265.4"/><line x1="195.1" y1="259.4" x2="274.7" y2="246.4"/><line x1="274.0" y1="180.1" x2="274.7" y2="246.4"/><line x1="134.0" y1="215.3" x2="68.4" y2="245.0"/><line x1="99.9" y1="209.6" x2="68.4" y2="245.0"/><line x1="260.1" y1="86.9" x2="248.9" y2="54.1"/><line x1="212.8" y1="99.4" x2="248.9" y2="54.1"/><line x1="187.9" y1="149.7" x2="142.8" y2="113.5"/><line x1="166.8" y1="131.7" x2="142.8" y2="113.5"/><line x1="197.0" y1="206.0" x2="250.8" y2="209.1"/><line x1="232.3" y1="169.5" x2="250.8" y2="209.1"/></g><g stroke="#D6001C" stroke-width="1.7999999999999998" stroke-linecap="round"><line x1="338.6" y1="118.3" x2="358.2" y2="102.1"/><line x1="277.9" y1="132.0" x2="358.2" y2="102.1"/></g><g fill="#6A7F99" stroke="#FFFFFF" stroke-width="0.75"><circle cx="232.3" cy="169.5" r="9.3"/><circle cx="135.9" cy="156.0" r="4.5"/><circle cx="187.9" cy="149.7" r="7.8"/><circle cx="166.8" cy="131.7" r="8.0"/><circle cx="197.0" cy="206.0" r="7.8"/><circle cx="216.1" cy="193.7" r="4.5"/><circle cx="258.3" cy="197.3" r="3.9"/><circle cx="159.7" cy="150.2" r="3.2"/><circle cx="277.9" cy="132.0" r="5.5"/><circle cx="245.2" cy="130.3" r="2.8"/><circle cx="193.5" cy="182.0" r="2.8"/><circle cx="274.0" cy="180.1" r="4.2"/><circle cx="166.1" cy="200.0" r="3.2"/><circle cx="206.6" cy="133.0" r="2.3"/><circle cx="99.7" cy="178.6" r="4.8"/><circle cx="216.6" cy="252.9" r="2.8"/><circle cx="74.5" cy="156.0" r="2.8"/><circle cx="259.6" cy="126.0" r="2.8"/><circle cx="106.3" cy="158.3" r="3.9"/><circle cx="182.6" cy="164.9" r="2.3"/><circle cx="273.3" cy="142.8" r="4.5"/><circle cx="246.9" cy="221.2" r="2.8"/><circle cx="164.4" cy="161.0" r="3.2"/><circle cx="121.1" cy="221.8" r="3.2"/><circle cx="139.7" cy="100.4" r="3.9"/><circle cx="246.0" cy="234.6" r="4.2"/><circle cx="147.0" cy="223.2" r="3.2"/><circle cx="314.5" cy="158.8" r="2.3"/><circle cx="93.6" cy="138.7" r="3.9"/><circle cx="61.9" cy="190.1" r="2.8"/><circle cx="334.6" cy="174.5" r="2.8"/><circle cx="291.6" cy="169.1" r="2.8"/><circle cx="206.4" cy="113.4" r="3.2"/><circle cx="229.7" cy="91.9" r="3.6"/><circle cx="99.9" cy="209.6" r="4.2"/><circle cx="85.6" cy="187.2" r="2.8"/><circle cx="35.0" cy="151.7" r="2.8"/><circle cx="344.3" cy="131.8" r="2.3"/><circle cx="134.0" cy="215.3" r="3.9"/><circle cx="260.1" cy="86.9" r="3.6"/><circle cx="212.8" cy="99.4" r="3.6"/><circle cx="166.2" cy="223.8" r="2.8"/><circle cx="275.4" cy="116.4" r="3.2"/><circle cx="265.1" cy="214.6" r="2.3"/><circle cx="217.3" cy="159.8" r="3.2"/><circle cx="370.0" cy="185.5" r="2.8"/><circle cx="221.0" cy="71.2" r="3.6"/><circle cx="309.0" cy="200.7" r="2.3"/><circle cx="187.1" cy="120.1" r="2.3"/><circle cx="187.4" cy="210.6" r="2.8"/><circle cx="124.1" cy="243.2" r="2.3"/><circle cx="316.1" cy="80.0" r="2.8"/><circle cx="177.9" cy="102.2" r="2.3"/><circle cx="195.1" cy="259.4" r="3.9"/><circle cx="169.5" cy="66.6" r="2.3"/><circle cx="157.6" cy="103.9" r="2.3"/><circle cx="116.9" cy="122.7" r="2.8"/><circle cx="227.7" cy="294.0" r="2.8"/><circle cx="204.5" cy="227.9" r="2.3"/><circle cx="304.1" cy="114.1" r="2.3"/><circle cx="306.1" cy="141.2" r="2.8"/><circle cx="37.7" cy="180.3" r="2.3"/><circle cx="334.7" cy="191.6" r="2.3"/><circle cx="153.1" cy="175.4" r="2.3"/><circle cx="231.8" cy="219.2" r="2.3"/><circle cx="215.7" cy="178.4" r="2.3"/><circle cx="73.3" cy="141.4" r="2.8"/><circle cx="151.6" cy="254.3" r="2.3"/><circle cx="297.5" cy="219.4" r="2.3"/><circle cx="20.0" cy="163.8" r="2.3"/><circle cx="149.5" cy="141.8" r="2.3"/><circle cx="257.6" cy="98.8" r="2.8"/><circle cx="44.1" cy="102.3" r="2.3"/><circle cx="283.6" cy="184.9" r="3.2"/><circle cx="238.2" cy="262.6" r="2.3"/><circle cx="316.5" cy="123.5" r="2.3"/><circle cx="288.6" cy="139.1" r="2.3"/><circle cx="58.3" cy="128.2" r="2.3"/><circle cx="338.6" cy="118.3" r="3.6"/><circle cx="80.8" cy="234.1" r="2.8"/><circle cx="66.3" cy="117.3" r="2.8"/><circle cx="231.9" cy="114.5" r="2.3"/><circle cx="166.0" cy="47.1" r="2.3"/><circle cx="95.2" cy="118.5" r="2.3"/><circle cx="334.8" cy="152.6" r="2.3"/><circle cx="231.4" cy="40.0" r="2.3"/><circle cx="150.1" cy="201.1" r="2.3"/><circle cx="159.7" cy="281.1" r="2.3"/><circle cx="235.2" cy="102.0" r="2.3"/><circle cx="295.3" cy="90.4" r="2.3"/><circle cx="114.4" cy="137.0" r="2.3"/><circle cx="176.4" cy="239.9" r="2.8"/><circle cx="110.8" cy="108.7" r="2.8"/><circle cx="281.7" cy="229.3" r="2.3"/><circle cx="194.6" cy="85.6" r="3.2"/><circle cx="272.9" cy="164.1" r="2.3"/><circle cx="117.5" cy="77.1" r="2.3"/><circle cx="272.0" cy="49.9" r="2.3"/><circle cx="139.6" cy="53.5" r="2.3"/><circle cx="223.0" cy="205.1" r="2.8"/><circle cx="167.0" cy="187.4" r="2.3"/><circle cx="238.9" cy="148.1" r="2.3"/><circle cx="268.5" cy="289.4" r="2.3"/><circle cx="150.2" cy="76.0" r="2.3"/><circle cx="367.8" cy="127.3" r="2.3"/><circle cx="232.6" cy="246.5" r="2.3"/><circle cx="79.0" cy="205.9" r="2.8"/><circle cx="282.8" cy="202.1" r="2.3"/><circle cx="51.2" cy="218.6" r="2.3"/><circle cx="105.6" cy="271.0" r="2.3"/><circle cx="97.6" cy="88.6" r="2.3"/><circle cx="80.8" cy="165.9" r="2.3"/><circle cx="137.5" cy="178.4" r="2.3"/><circle cx="174.0" cy="265.4" r="2.3"/><circle cx="274.7" cy="246.4" r="2.3"/><circle cx="68.4" cy="245.0" r="2.3"/><circle cx="248.9" cy="54.1" r="2.3"/><circle cx="142.8" cy="113.5" r="2.3"/><circle cx="250.8" cy="209.1" r="2.3"/></g><g fill="none" stroke="#141414" stroke-width="1.25"><circle cx="232.3" cy="169.5" r="11.8"/><circle cx="166.8" cy="131.7" r="10.5"/><circle cx="187.9" cy="149.7" r="10.3"/><circle cx="197.0" cy="206.0" r="10.3"/><circle cx="277.9" cy="132.0" r="8.0"/><circle cx="99.7" cy="178.6" r="7.3"/></g><circle cx="358.2" cy="102.1" r="7.8" fill="#D6001C" fill-opacity=".14"/><circle cx="358.2" cy="102.1" r="2.6" fill="#D6001C"/><g class="hub-label"><line x1="232.3" y1="26.0" x2="232.3" y2="155.6" stroke="#D6001C" stroke-width="1.25"/><text text-anchor="middle" x="232.3" y="20.0" font-size="14" font-weight="600" fill="#D6001C" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">größter: kam als 1. an</text></g></svg>
+            <div class="flex h-12 items-center justify-between pl-1 pr-4">
+              <button class="ix inline-flex h-11 items-center gap-2 px-3 text-ui font-medium hover:bg-surface">↻ Nochmal ansehen</button>
+              <p class="tnum text-ui text-muted"><span class="font-semibold text-ink">400</span> Punkte</p>
+            </div>
+          </section>
+
+          <article class="px-6 pb-12 pt-8">
+            <p class="tnum text-note font-medium tracking-[0.08em] text-muted">1 / 6</p>
+            <h2 class="mt-2 text-h3 font-semibold tracking-[-0.015em]">Wer hat, dem wird gegeben</h2>
+            <p class="mt-4 text-lead text-ink2">Jeder neue Punkt verbindet sich mit zwei anderen. Schau, welche er wählt.</p>
+
+            <div id="phoneStat" class="mt-8 border-t border-ink pt-6">
+              <p aria-hidden="true" class="tnum flex items-start font-light">
+                <span class="text-n61 tracking-[-0.045em]">27</span><span class="ml-1 mt-1 text-h3">%</span>
+              </p>
+              <p class="mt-4 text-lead font-semibold leading-[1.3] tracking-[-0.01em]" aria-live="polite">Die obersten 5&nbsp;% der Punkte halten 27&nbsp;% aller Verbindungen.</p>
+              <div class="mt-6" aria-hidden="true">
+                <div class="relative h-2 bg-track">
+                  <div class="absolute inset-y-0 left-0 w-[27%] bg-ink"></div>
+                </div>
+                <div class="relative mt-1 h-4 text-tick text-muted tnum">
+                  <span class="absolute left-[5%] -translate-x-px border-l border-muted pl-1">5 % = gleich verteilt</span>
+                  <span class="absolute right-0">100 %</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="mt-8 max-w-[34em] text-body">2013 erschien ein Krimi eines unbekannten Autors namens Robert Galbraith. Gute Kritiken, kaum Käufer. Dann wurde bekannt: Er stammt von J.&nbsp;K. Rowling. Das Buch schoss an die Spitze der Bestsellerlisten. Derselbe Text, ein anderer Name.</p>
+            <p class="mt-4 max-w-[34em] text-body">So wächst dieses Netz: Neue Verbindungen gehen bevorzugt an die, die schon viele haben. Qualität gibt es hier nicht, nur Zeitpunkt und Zufall. Wer früh einen kleinen Vorsprung hat, baut ihn aus.</p>
+
+            <aside class="mt-8 border-t-2 border-ink pt-4">
+              <p class="caps text-note font-semibold">Für dich</p>
+              <p class="mt-2 text-[18px] font-medium leading-[1.45] tracking-[-0.005em]">Wenig Reichweite ist kein Urteil über deine Arbeit. Viel Reichweite allein beweist keine Qualität.</p>
+            </aside>
+
+            <nav class="mt-8 border-y border-hair">
+              <a href="#" class="ix group -mx-2 flex h-12 items-center justify-between px-2 text-ui font-medium hover:bg-surface">
+                <span class="underline decoration-hair decoration-1 underline-offset-4 group-hover:decoration-ink">Gesetz 1 von Barabásis fünf</span><span aria-hidden="true">›</span>
+              </a>
+              <button class="ix -mx-2 flex h-12 w-[calc(100%+16px)] items-center gap-2 border-t border-hair px-2 text-left text-ui font-medium hover:bg-surface" aria-expanded="false">▸ Diagramm zeigen</button>
+            </nav>
+
+            <p class="mt-6 text-note text-muted">Quelle: Barabási &amp; Albert, Science 286 (1999) · Barabási, Network Science, Kap.&nbsp;5</p>
+          </article>
+        </main>
+
+        <!-- bottom bar 64 px, thumb zone -->
+        <footer class="flex h-16 shrink-0 items-center justify-between border-t border-hair bg-paper pl-4 pr-4">
+          <button class="ix h-11 w-11 border border-hair text-h3 leading-none text-muted" aria-label="Zurück" aria-disabled="true">‹</button>
+          <ol class="flex gap-2" aria-label="Kapitel 1 von 6">
+            <li class="h-2 w-2 rounded-full bg-ink"></li>
+            <li class="h-2 w-2 rounded-full border border-[#8A8A8A]"></li>
+            <li class="h-2 w-2 rounded-full border border-[#8A8A8A]"></li>
+            <li class="h-2 w-2 rounded-full border border-[#8A8A8A]"></li>
+            <li class="h-2 w-2 rounded-full border border-[#8A8A8A]"></li>
+            <li class="h-2 w-2 rounded-full border border-[#8A8A8A]"></li>
+          </ol>
+          <button class="ix btn-primary h-12 min-w-[136px] bg-ink px-6 text-[17px] font-semibold text-paper hover:bg-[#3A3A3A]">Weiter ›</button>
+        </footer>
+      </div>
+    </figure>
+
+    <!-- ============ DESKTOP 1440 × 900 at 60 % ============ -->
+    <figure class="shrink-0">
+      <figcaption class="mb-4 flex justify-between text-note text-ink2 tnum">
+        <span class="font-semibold text-ink">Desktop</span><span>1440 × 900 · auf 60 % verkleinert</span>
+      </figcaption>
+
+      <div class="h-[540px] w-[864px] overflow-hidden bg-paper shadow-[0_0_0_1px_#C8C8C4]">
+        <div class="flex h-[900px] w-[1440px] origin-top-left scale-[0.6] flex-col bg-paper">
+          <header class="flex h-14 shrink-0 items-center justify-between border-b border-hair px-8">
+            <h1 class="text-lead font-semibold tracking-[-0.015em]">Warum wenige so viel bekommen</h1>
+            <div class="flex items-center gap-4">
+              <div role="group" aria-label="Modus" class="flex border border-ink">
+                <button class="ix h-11 bg-ink px-4 text-ui font-medium text-paper" aria-pressed="true">Tour</button>
+                <button class="ix h-11 px-4 text-ui font-medium hover:bg-surface" aria-pressed="false">Erkunden</button>
+              </div>
+              <button class="ix h-11 w-11 text-note font-semibold tracking-[0.08em] hover:bg-surface" aria-label="Sprache: Deutsch">DE</button>
+            </div>
+          </header>
+
+          <main class="flex min-h-0 flex-1">
+            <!-- network, flex-1 -->
+            <section class="flex min-w-0 flex-1 flex-col">
+              <svg class="net block min-h-0 w-full flex-1" viewBox="0 0 984 712" preserveAspectRatio="xMidYMid meet" role="img"
+                   aria-label="Netz mit 400 Punkten. Die obersten 5 % der Punkte halten 27 % aller Verbindungen."><g stroke="#CDD3DB" stroke-width="1" stroke-linecap="round"><line x1="583.1" y1="393.8" x2="347.4" y2="362.0"/><line x1="347.4" y1="362.0" x2="474.6" y2="347.1"/><line x1="583.1" y1="393.8" x2="474.6" y2="347.1"/><line x1="474.6" y1="347.1" x2="423.0" y2="304.5"/><line x1="583.1" y1="393.8" x2="423.0" y2="304.5"/><line x1="583.1" y1="393.8" x2="497.0" y2="480.0"/><line x1="474.6" y1="347.1" x2="497.0" y2="480.0"/><line x1="583.1" y1="393.8" x2="543.5" y2="451.2"/><line x1="474.6" y1="347.1" x2="543.5" y2="451.2"/><line x1="583.1" y1="393.8" x2="646.8" y2="459.6"/><line x1="497.0" y1="480.0" x2="646.8" y2="459.6"/><line x1="497.0" y1="480.0" x2="405.7" y2="348.3"/><line x1="423.0" y1="304.5" x2="405.7" y2="348.3"/><line x1="474.6" y1="347.1" x2="694.7" y2="305.4"/><line x1="583.1" y1="393.8" x2="694.7" y2="305.4"/><line x1="694.7" y1="305.4" x2="614.9" y2="301.3"/><line x1="474.6" y1="347.1" x2="614.9" y2="301.3"/><line x1="423.0" y1="304.5" x2="488.4" y2="423.5"/><line x1="583.1" y1="393.8" x2="488.4" y2="423.5"/><line x1="497.0" y1="480.0" x2="685.1" y2="418.9"/><line x1="583.1" y1="393.8" x2="685.1" y2="418.9"/><line x1="474.6" y1="347.1" x2="421.2" y2="465.9"/><line x1="646.8" y1="459.6" x2="421.2" y2="465.9"/><line x1="694.7" y1="305.4" x2="520.4" y2="307.7"/><line x1="347.4" y1="362.0" x2="520.4" y2="307.7"/><line x1="497.0" y1="480.0" x2="258.9" y2="415.5"/><line x1="583.1" y1="393.8" x2="258.9" y2="415.5"/><line x1="497.0" y1="480.0" x2="544.8" y2="590.8"/><line x1="543.5" y1="451.2" x2="544.8" y2="590.8"/><line x1="423.0" y1="304.5" x2="197.4" y2="362.0"/><line x1="258.9" y1="415.5" x2="197.4" y2="362.0"/><line x1="583.1" y1="393.8" x2="650.0" y2="291.3"/><line x1="423.0" y1="304.5" x2="650.0" y2="291.3"/><line x1="474.6" y1="347.1" x2="275.2" y2="367.5"/><line x1="258.9" y1="415.5" x2="275.2" y2="367.5"/><line x1="347.4" y1="362.0" x2="461.7" y2="383.0"/><line x1="583.1" y1="393.8" x2="461.7" y2="383.0"/><line x1="614.9" y1="301.3" x2="683.4" y2="330.8"/><line x1="543.5" y1="451.2" x2="683.4" y2="330.8"/><line x1="646.8" y1="459.6" x2="619.0" y2="516.1"/><line x1="497.0" y1="480.0" x2="619.0" y2="516.1"/><line x1="583.1" y1="393.8" x2="417.1" y2="373.8"/><line x1="543.5" y1="451.2" x2="417.1" y2="373.8"/><line x1="497.0" y1="480.0" x2="311.2" y2="517.5"/><line x1="347.4" y1="362.0" x2="311.2" y2="517.5"/><line x1="275.2" y1="367.5" x2="356.7" y2="230.7"/><line x1="583.1" y1="393.8" x2="356.7" y2="230.7"/><line x1="583.1" y1="393.8" x2="616.6" y2="547.6"/><line x1="685.1" y1="418.9" x2="616.6" y2="547.6"/><line x1="497.0" y1="480.0" x2="374.6" y2="520.9"/><line x1="543.5" y1="451.2" x2="374.6" y2="520.9"/><line x1="694.7" y1="305.4" x2="784.4" y2="368.7"/><line x1="583.1" y1="393.8" x2="784.4" y2="368.7"/><line x1="423.0" y1="304.5" x2="244.0" y2="321.1"/><line x1="405.7" y1="348.3" x2="244.0" y2="321.1"/><line x1="275.2" y1="367.5" x2="166.4" y2="442.6"/><line x1="197.4" y1="362.0" x2="166.4" y2="442.6"/><line x1="646.8" y1="459.6" x2="833.3" y2="405.7"/><line x1="694.7" y1="305.4" x2="833.3" y2="405.7"/><line x1="583.1" y1="393.8" x2="728.3" y2="393.0"/><line x1="474.6" y1="347.1" x2="728.3" y2="393.0"/><line x1="405.7" y1="348.3" x2="519.8" y2="261.4"/><line x1="474.6" y1="347.1" x2="519.8" y2="261.4"/><line x1="474.6" y1="347.1" x2="576.8" y2="210.5"/><line x1="683.4" y1="330.8" x2="576.8" y2="210.5"/><line x1="275.2" y1="367.5" x2="259.3" y2="488.7"/><line x1="497.0" y1="480.0" x2="259.3" y2="488.7"/><line x1="374.6" y1="520.9" x2="224.4" y2="435.6"/><line x1="417.1" y1="373.8" x2="224.4" y2="435.6"/><line x1="258.9" y1="415.5" x2="100.7" y2="351.9"/><line x1="224.4" y1="435.6" x2="100.7" y2="351.9"/><line x1="683.4" y1="330.8" x2="857.3" y2="304.9"/><line x1="694.7" y1="305.4" x2="857.3" y2="304.9"/><line x1="166.4" y1="442.6" x2="342.7" y2="502.0"/><line x1="474.6" y1="347.1" x2="342.7" y2="502.0"/><line x1="576.8" y1="210.5" x2="651.3" y2="198.9"/><line x1="423.0" y1="304.5" x2="651.3" y2="198.9"/><line x1="474.6" y1="347.1" x2="535.4" y2="228.3"/><line x1="583.1" y1="393.8" x2="535.4" y2="228.3"/><line x1="421.2" y1="465.9" x2="421.6" y2="522.2"/><line x1="474.6" y1="347.1" x2="421.6" y2="522.2"/><line x1="685.1" y1="418.9" x2="688.7" y2="268.4"/><line x1="583.1" y1="393.8" x2="688.7" y2="268.4"/><line x1="497.0" y1="480.0" x2="663.5" y2="500.5"/><line x1="583.1" y1="393.8" x2="663.5" y2="500.5"/><line x1="497.0" y1="480.0" x2="546.5" y2="371.0"/><line x1="474.6" y1="347.1" x2="546.5" y2="371.0"/><line x1="728.3" y1="393.0" x2="920.0" y2="431.7"/><line x1="833.3" y1="405.7" x2="920.0" y2="431.7"/><line x1="688.7" y1="268.4" x2="555.6" y2="161.7"/><line x1="423.0" y1="304.5" x2="555.6" y2="161.7"/><line x1="583.1" y1="393.8" x2="770.8" y2="467.6"/><line x1="646.8" y1="459.6" x2="770.8" y2="467.6"/><line x1="546.5" y1="371.0" x2="472.7" y2="277.3"/><line x1="423.0" y1="304.5" x2="472.7" y2="277.3"/><line x1="616.6" y1="547.6" x2="473.4" y2="491.0"/><line x1="423.0" y1="304.5" x2="473.4" y2="491.0"/><line x1="259.3" y1="488.7" x2="318.6" y2="567.9"/><line x1="497.0" y1="480.0" x2="318.6" y2="567.9"/><line x1="651.3" y1="198.9" x2="788.1" y2="182.4"/><line x1="688.7" y1="268.4" x2="788.1" y2="182.4"/><line x1="417.1" y1="373.8" x2="450.1" y2="234.9"/><line x1="576.8" y1="210.5" x2="450.1" y2="234.9"/><line x1="342.7" y1="502.0" x2="492.3" y2="606.4"/><line x1="473.4" y1="491.0" x2="492.3" y2="606.4"/><line x1="519.8" y1="261.4" x2="429.5" y2="150.8"/><line x1="356.7" y1="230.7" x2="429.5" y2="150.8"/><line x1="423.0" y1="304.5" x2="400.6" y2="239.0"/><line x1="474.6" y1="347.1" x2="400.6" y2="239.0"/><line x1="474.6" y1="347.1" x2="300.9" y2="283.3"/><line x1="423.0" y1="304.5" x2="300.9" y2="283.3"/><line x1="492.3" y1="606.4" x2="572.1" y2="688.0"/><line x1="544.8" y1="590.8" x2="572.1" y2="688.0"/><line x1="543.5" y1="451.2" x2="515.3" y2="531.8"/><line x1="488.4" y1="423.5" x2="515.3" y2="531.8"/><line x1="583.1" y1="393.8" x2="758.7" y2="263.0"/><line x1="788.1" y1="182.4" x2="758.7" y2="263.0"/><line x1="583.1" y1="393.8" x2="763.6" y2="327.1"/><line x1="685.1" y1="418.9" x2="763.6" y2="327.1"/><line x1="244.0" y1="321.1" x2="107.3" y2="419.3"/><line x1="259.3" y1="488.7" x2="107.3" y2="419.3"/><line x1="920.0" y1="431.7" x2="833.6" y2="446.2"/><line x1="583.1" y1="393.8" x2="833.6" y2="446.2"/><line x1="497.0" y1="480.0" x2="389.4" y2="407.9"/><line x1="423.0" y1="304.5" x2="389.4" y2="407.9"/><line x1="583.1" y1="393.8" x2="582.1" y2="511.3"/><line x1="497.0" y1="480.0" x2="582.1" y2="511.3"/><line x1="423.0" y1="304.5" x2="542.6" y2="415.0"/><line x1="619.0" y1="516.1" x2="542.6" y2="415.0"/><line x1="423.0" y1="304.5" x2="194.4" y2="327.6"/><line x1="347.4" y1="362.0" x2="194.4" y2="327.6"/><line x1="374.6" y1="520.9" x2="385.9" y2="594.2"/><line x1="497.0" y1="480.0" x2="385.9" y2="594.2"/><line x1="583.1" y1="393.8" x2="742.8" y2="511.8"/><line x1="616.6" y1="547.6" x2="742.8" y2="511.8"/><line x1="194.4" y1="327.6" x2="64.0" y2="380.5"/><line x1="258.9" y1="415.5" x2="64.0" y2="380.5"/><line x1="583.1" y1="393.8" x2="380.7" y2="328.4"/><line x1="244.0" y1="321.1" x2="380.7" y2="328.4"/><line x1="683.4" y1="330.8" x2="645.2" y2="227.0"/><line x1="474.6" y1="347.1" x2="645.2" y2="227.0"/><line x1="100.7" y1="351.9" x2="122.9" y2="235.1"/><line x1="356.7" y1="230.7" x2="122.9" y2="235.1"/><line x1="694.7" y1="305.4" x2="708.7" y2="430.4"/><line x1="497.0" y1="480.0" x2="708.7" y2="430.4"/><line x1="616.6" y1="547.6" x2="597.8" y2="613.8"/><line x1="497.0" y1="480.0" x2="597.8" y2="613.8"/><line x1="685.1" y1="418.9" x2="789.3" y2="285.3"/><line x1="651.3" y1="198.9" x2="789.3" y2="285.3"/><line x1="708.7" y1="430.4" x2="721.0" y2="322.0"/><line x1="519.8" y1="261.4" x2="721.0" y2="322.0"/><line x1="300.9" y1="283.3" x2="157.6" y2="296.4"/><line x1="347.4" y1="362.0" x2="157.6" y2="296.4"/><line x1="650.0" y1="291.3" x2="843.1" y2="273.1"/><line x1="694.7" y1="305.4" x2="843.1" y2="273.1"/><line x1="258.9" y1="415.5" x2="212.6" y2="546.5"/><line x1="342.7" y1="502.0" x2="212.6" y2="546.5"/><line x1="258.9" y1="415.5" x2="177.1" y2="270.5"/><line x1="244.0" y1="321.1" x2="177.1" y2="270.5"/><line x1="423.0" y1="304.5" x2="582.3" y2="264.1"/><line x1="683.4" y1="330.8" x2="582.3" y2="264.1"/><line x1="356.7" y1="230.7" x2="421.2" y2="104.7"/><line x1="555.6" y1="161.7" x2="421.2" y2="104.7"/><line x1="423.0" y1="304.5" x2="248.0" y2="273.4"/><line x1="347.4" y1="362.0" x2="248.0" y2="273.4"/><line x1="583.1" y1="393.8" x2="833.9" y2="354.0"/><line x1="843.1" y1="273.1" x2="833.9" y2="354.0"/><line x1="576.8" y1="210.5" x2="581.0" y2="88.0"/><line x1="555.6" y1="161.7" x2="581.0" y2="88.0"/><line x1="583.1" y1="393.8" x2="382.1" y2="468.5"/><line x1="259.3" y1="488.7" x2="382.1" y2="468.5"/><line x1="421.6" y1="522.2" x2="405.8" y2="657.5"/><line x1="492.3" y1="606.4" x2="405.8" y2="657.5"/><line x1="423.0" y1="304.5" x2="590.4" y2="234.4"/><line x1="694.7" y1="305.4" x2="590.4" y2="234.4"/><line x1="535.4" y1="228.3" x2="737.4" y2="207.0"/><line x1="763.6" y1="327.1" x2="737.4" y2="207.0"/><line x1="275.2" y1="367.5" x2="294.9" y2="317.0"/><line x1="474.6" y1="347.1" x2="294.9" y2="317.0"/><line x1="583.1" y1="393.8" x2="446.5" y2="560.2"/><line x1="492.3" y1="606.4" x2="446.5" y2="560.2"/><line x1="244.0" y1="321.1" x2="286.2" y2="250.3"/><line x1="474.6" y1="347.1" x2="286.2" y2="250.3"/><line x1="708.7" y1="430.4" x2="704.1" y2="535.1"/><line x1="497.0" y1="480.0" x2="704.1" y2="535.1"/><line x1="423.0" y1="304.5" x2="491.0" y2="195.6"/><line x1="694.7" y1="305.4" x2="491.0" y2="195.6"/><line x1="583.1" y1="393.8" x2="682.6" y2="381.0"/><line x1="546.5" y1="371.0" x2="682.6" y2="381.0"/><line x1="177.1" y1="270.5" x2="302.6" y2="175.7"/><line x1="535.4" y1="228.3" x2="302.6" y2="175.7"/><line x1="555.6" y1="161.7" x2="680.3" y2="111.4"/><line x1="645.2" y1="227.0" x2="680.3" y2="111.4"/><line x1="491.0" y1="195.6" x2="356.5" y2="120.0"/><line x1="356.7" y1="230.7" x2="356.5" y2="120.0"/><line x1="342.7" y1="502.0" x2="560.5" y2="478.1"/><line x1="683.4" y1="330.8" x2="560.5" y2="478.1"/><line x1="497.0" y1="480.0" x2="423.5" y2="436.2"/><line x1="474.6" y1="347.1" x2="423.5" y2="436.2"/><line x1="583.1" y1="393.8" x2="599.4" y2="343.3"/><line x1="474.6" y1="347.1" x2="599.4" y2="343.3"/><line x1="572.1" y1="688.0" x2="671.7" y2="677.2"/><line x1="616.6" y1="547.6" x2="671.7" y2="677.2"/><line x1="491.0" y1="195.6" x2="382.5" y2="173.0"/><line x1="423.0" y1="304.5" x2="382.5" y2="173.0"/><line x1="683.4" y1="330.8" x2="914.7" y2="294.2"/><line x1="843.1" y1="273.1" x2="914.7" y2="294.2"/><line x1="560.5" y1="478.1" x2="584.0" y2="575.9"/><line x1="497.0" y1="480.0" x2="584.0" y2="575.9"/><line x1="421.2" y1="465.9" x2="208.4" y2="479.9"/><line x1="259.3" y1="488.7" x2="208.4" y2="479.9"/><line x1="583.1" y1="393.8" x2="706.6" y2="470.8"/><line x1="543.5" y1="451.2" x2="706.6" y2="470.8"/><line x1="311.2" y1="517.5" x2="140.4" y2="510.0"/><line x1="258.9" y1="415.5" x2="140.4" y2="510.0"/><line x1="446.5" y1="560.2" x2="273.2" y2="633.6"/><line x1="212.6" y1="546.5" x2="273.2" y2="633.6"/><line x1="286.2" y1="250.3" x2="253.8" y2="202.7"/><line x1="423.0" y1="304.5" x2="253.8" y2="202.7"/><line x1="208.4" y1="479.9" x2="212.8" y2="385.3"/><line x1="423.0" y1="304.5" x2="212.8" y2="385.3"/><line x1="497.0" y1="480.0" x2="351.3" y2="414.8"/><line x1="423.0" y1="304.5" x2="351.3" y2="414.8"/><line x1="616.6" y1="547.6" x2="440.7" y2="620.4"/><line x1="311.2" y1="517.5" x2="440.7" y2="620.4"/><line x1="492.3" y1="606.4" x2="686.9" y2="575.6"/><line x1="685.1" y1="418.9" x2="686.9" y2="575.6"/><line x1="342.7" y1="502.0" x2="182.4" y2="572.1"/><line x1="259.3" y1="488.7" x2="182.4" y2="572.1"/><line x1="651.3" y1="198.9" x2="623.8" y2="121.2"/><line x1="535.4" y1="228.3" x2="623.8" y2="121.2"/><line x1="474.6" y1="347.1" x2="364.4" y2="261.5"/><line x1="423.0" y1="304.5" x2="364.4" y2="261.5"/><line x1="497.0" y1="480.0" x2="628.5" y2="487.3"/><line x1="583.1" y1="393.8" x2="628.5" y2="487.3"/></g><g stroke="#D6001C" stroke-width="2.4" stroke-linecap="round"><line x1="843.1" y1="273.1" x2="891.0" y2="234.7"/><line x1="694.7" y1="305.4" x2="891.0" y2="234.7"/></g><g fill="#6A7F99" stroke="#FFFFFF" stroke-width="1"><circle cx="583.1" cy="393.8" r="17.5"/><circle cx="347.4" cy="362.0" r="8.5"/><circle cx="474.6" cy="347.1" r="14.7"/><circle cx="423.0" cy="304.5" r="15.0"/><circle cx="497.0" cy="480.0" r="14.7"/><circle cx="543.5" cy="451.2" r="8.5"/><circle cx="646.8" cy="459.6" r="7.3"/><circle cx="405.7" cy="348.3" r="6.0"/><circle cx="694.7" cy="305.4" r="10.4"/><circle cx="614.9" cy="301.3" r="5.2"/><circle cx="488.4" cy="423.5" r="5.2"/><circle cx="685.1" cy="418.9" r="7.9"/><circle cx="421.2" cy="465.9" r="6.0"/><circle cx="520.4" cy="307.7" r="4.2"/><circle cx="258.9" cy="415.5" r="9.0"/><circle cx="544.8" cy="590.8" r="5.2"/><circle cx="197.4" cy="362.0" r="5.2"/><circle cx="650.0" cy="291.3" r="5.2"/><circle cx="275.2" cy="367.5" r="7.3"/><circle cx="461.7" cy="383.0" r="4.2"/><circle cx="683.4" cy="330.8" r="8.5"/><circle cx="619.0" cy="516.1" r="5.2"/><circle cx="417.1" cy="373.8" r="6.0"/><circle cx="311.2" cy="517.5" r="6.0"/><circle cx="356.7" cy="230.7" r="7.3"/><circle cx="616.6" cy="547.6" r="7.9"/><circle cx="374.6" cy="520.9" r="6.0"/><circle cx="784.4" cy="368.7" r="4.2"/><circle cx="244.0" cy="321.1" r="7.3"/><circle cx="166.4" cy="442.6" r="5.2"/><circle cx="833.3" cy="405.7" r="5.2"/><circle cx="728.3" cy="393.0" r="5.2"/><circle cx="519.8" cy="261.4" r="6.0"/><circle cx="576.8" cy="210.5" r="6.7"/><circle cx="259.3" cy="488.7" r="7.9"/><circle cx="224.4" cy="435.6" r="5.2"/><circle cx="100.7" cy="351.9" r="5.2"/><circle cx="857.3" cy="304.9" r="4.2"/><circle cx="342.7" cy="502.0" r="7.3"/><circle cx="651.3" cy="198.9" r="6.7"/><circle cx="535.4" cy="228.3" r="6.7"/><circle cx="421.6" cy="522.2" r="5.2"/><circle cx="688.7" cy="268.4" r="6.0"/><circle cx="663.5" cy="500.5" r="4.2"/><circle cx="546.5" cy="371.0" r="6.0"/><circle cx="920.0" cy="431.7" r="5.2"/><circle cx="555.6" cy="161.7" r="6.7"/><circle cx="770.8" cy="467.6" r="4.2"/><circle cx="472.7" cy="277.3" r="4.2"/><circle cx="473.4" cy="491.0" r="5.2"/><circle cx="318.6" cy="567.9" r="4.2"/><circle cx="788.1" cy="182.4" r="5.2"/><circle cx="450.1" cy="234.9" r="4.2"/><circle cx="492.3" cy="606.4" r="7.3"/><circle cx="429.5" cy="150.8" r="4.2"/><circle cx="400.6" cy="239.0" r="4.2"/><circle cx="300.9" cy="283.3" r="5.2"/><circle cx="572.1" cy="688.0" r="5.2"/><circle cx="515.3" cy="531.8" r="4.2"/><circle cx="758.7" cy="263.0" r="4.2"/><circle cx="763.6" cy="327.1" r="5.2"/><circle cx="107.3" cy="419.3" r="4.2"/><circle cx="833.6" cy="446.2" r="4.2"/><circle cx="389.4" cy="407.9" r="4.2"/><circle cx="582.1" cy="511.3" r="4.2"/><circle cx="542.6" cy="415.0" r="4.2"/><circle cx="194.4" cy="327.6" r="5.2"/><circle cx="385.9" cy="594.2" r="4.2"/><circle cx="742.8" cy="511.8" r="4.2"/><circle cx="64.0" cy="380.5" r="4.2"/><circle cx="380.7" cy="328.4" r="4.2"/><circle cx="645.2" cy="227.0" r="5.2"/><circle cx="122.9" cy="235.1" r="4.2"/><circle cx="708.7" cy="430.4" r="6.0"/><circle cx="597.8" cy="613.8" r="4.2"/><circle cx="789.3" cy="285.3" r="4.2"/><circle cx="721.0" cy="322.0" r="4.2"/><circle cx="157.6" cy="296.4" r="4.2"/><circle cx="843.1" cy="273.1" r="6.7"/><circle cx="212.6" cy="546.5" r="5.2"/><circle cx="177.1" cy="270.5" r="5.2"/><circle cx="582.3" cy="264.1" r="4.2"/><circle cx="421.2" cy="104.7" r="4.2"/><circle cx="248.0" cy="273.4" r="4.2"/><circle cx="833.9" cy="354.0" r="4.2"/><circle cx="581.0" cy="88.0" r="4.2"/><circle cx="382.1" cy="468.5" r="4.2"/><circle cx="405.8" cy="657.5" r="4.2"/><circle cx="590.4" cy="234.4" r="4.2"/><circle cx="737.4" cy="207.0" r="4.2"/><circle cx="294.9" cy="317.0" r="4.2"/><circle cx="446.5" cy="560.2" r="5.2"/><circle cx="286.2" cy="250.3" r="5.2"/><circle cx="704.1" cy="535.1" r="4.2"/><circle cx="491.0" cy="195.6" r="6.0"/><circle cx="682.6" cy="381.0" r="4.2"/><circle cx="302.6" cy="175.7" r="4.2"/><circle cx="680.3" cy="111.4" r="4.2"/><circle cx="356.5" cy="120.0" r="4.2"/><circle cx="560.5" cy="478.1" r="5.2"/><circle cx="423.5" cy="436.2" r="4.2"/><circle cx="599.4" cy="343.3" r="4.2"/><circle cx="671.7" cy="677.2" r="4.2"/><circle cx="382.5" cy="173.0" r="4.2"/><circle cx="914.7" cy="294.2" r="4.2"/><circle cx="584.0" cy="575.9" r="4.2"/><circle cx="208.4" cy="479.9" r="5.2"/><circle cx="706.6" cy="470.8" r="4.2"/><circle cx="140.4" cy="510.0" r="4.2"/><circle cx="273.2" cy="633.6" r="4.2"/><circle cx="253.8" cy="202.7" r="4.2"/><circle cx="212.8" cy="385.3" r="4.2"/><circle cx="351.3" cy="414.8" r="4.2"/><circle cx="440.7" cy="620.4" r="4.2"/><circle cx="686.9" cy="575.6" r="4.2"/><circle cx="182.4" cy="572.1" r="4.2"/><circle cx="623.8" cy="121.2" r="4.2"/><circle cx="364.4" cy="261.5" r="4.2"/><circle cx="628.5" cy="487.3" r="4.2"/></g><g fill="none" stroke="#141414" stroke-width="1.75"><circle cx="583.1" cy="393.8" r="22.0"/><circle cx="423.0" cy="304.5" r="19.5"/><circle cx="474.6" cy="347.1" r="19.2"/><circle cx="497.0" cy="480.0" r="19.2"/><circle cx="694.7" cy="305.4" r="14.9"/><circle cx="258.9" cy="415.5" r="13.5"/></g><circle cx="891.0" cy="234.7" r="11.7" fill="#D6001C" fill-opacity=".14"/><circle cx="891.0" cy="234.7" r="4.9" fill="#D6001C"/><g class="hub-label"><line x1="583.1" y1="46.0" x2="583.1" y2="369.8" stroke="#D6001C" stroke-width="1.5"/><text text-anchor="middle" x="583.1" y="40.0" font-size="18" font-weight="600" fill="#D6001C" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">größter: kam als 1. an</text></g></svg>
+              <div class="flex h-24 shrink-0 items-center justify-between border-t border-hair px-8">
+                <button class="ix inline-flex h-11 items-center gap-2 border border-hair px-4 text-ui font-medium hover:border-ink hover:bg-surface">↻ Nochmal ansehen</button>
+                <ul class="flex items-center gap-8 text-note text-ink2">
+                  <li class="flex items-center gap-2">
+                    <svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true"><circle cx="4" cy="12" r="3" fill="#6A7F99"/><circle cx="14" cy="10.5" r="4.5" fill="#6A7F99"/><circle cx="27" cy="8" r="7" fill="#6A7F99"/></svg>
+                    Größe = Kontakte
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="#6A7F99"/><circle cx="8" cy="8" r="7" fill="none" stroke="#141414" stroke-width="1.25"/></svg>
+                    oberste 5&nbsp;%
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#D6001C" fill-opacity=".14"/><circle cx="8" cy="8" r="4" fill="#D6001C"/></svg>
+                    neuester Punkt
+                  </li>
+                </ul>
+                <p class="tnum flex items-baseline gap-2 text-ui text-muted"><span class="text-n39 font-light tracking-[-0.02em] text-ink">400</span>Punkte</p>
+              </div>
+            </section>
+
+            <!-- card, 456 px, own scroll; nav sticky at its foot -->
+            <aside class="flex w-[456px] shrink-0 flex-col border-l border-hair">
+              <div class="scroll-quiet min-h-0 flex-1 overflow-y-auto px-10 pb-10 pt-10">
+                <p class="tnum text-note font-medium tracking-[0.08em] text-muted">1 / 6</p>
+                <h2 class="mt-2 text-h2 font-semibold tracking-[-0.02em]">Wer hat, dem wird gegeben</h2>
+                <p class="mt-4 text-lead text-ink2">Jeder neue Punkt verbindet sich mit zwei anderen. Schau, welche er wählt.</p>
+
+                <div class="mt-8 border-t border-ink pt-6">
+                  <div class="grid grid-cols-[auto_1fr] items-start gap-x-6">
+                    <p aria-hidden="true" class="tnum flex items-start font-light">
+                      <span class="text-n76 tracking-[-0.05em]">27</span><span class="ml-1 mt-1 text-h2">%</span>
+                    </p>
+                    <p class="pt-1 text-lead font-semibold leading-[1.3] tracking-[-0.01em]" aria-live="polite">Die obersten 5&nbsp;% der Punkte halten 27&nbsp;% aller Verbindungen.</p>
+                  </div>
+                  <div class="mt-6" aria-hidden="true">
+                    <div class="relative h-2 bg-track">
+                      <div class="absolute inset-y-0 left-0 w-[27%] bg-ink"></div>
+                    </div>
+                    <div class="relative mt-1 h-4 text-tick text-muted tnum">
+                      <span class="absolute left-[5%] -translate-x-px border-l border-muted pl-1">5 % = gleich verteilt</span>
+                      <span class="absolute right-0">100 %</span>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="mt-8 text-body">2013 erschien ein Krimi eines unbekannten Autors namens Robert Galbraith. Gute Kritiken, kaum Käufer. Dann wurde bekannt: Er stammt von J.&nbsp;K. Rowling. Das Buch schoss an die Spitze der Bestsellerlisten. Derselbe Text, ein anderer Name.</p>
+                <p class="mt-4 text-body">So wächst dieses Netz: Neue Verbindungen gehen bevorzugt an die, die schon viele haben. Qualität gibt es hier nicht, nur Zeitpunkt und Zufall. Wer früh einen kleinen Vorsprung hat, baut ihn aus.</p>
+
+                <aside class="mt-8 border-t-2 border-ink pt-4">
+                  <p class="caps text-note font-semibold">Für dich</p>
+                  <p class="mt-2 text-[18px] font-medium leading-[1.45] tracking-[-0.005em]">Wenig Reichweite ist kein Urteil über deine Arbeit. Viel Reichweite allein beweist keine Qualität.</p>
+                </aside>
+
+                <nav class="mt-8 border-y border-hair">
+                  <a href="#" class="ix group -mx-2 flex h-12 items-center justify-between px-2 text-ui font-medium hover:bg-surface">
+                    <span class="underline decoration-hair decoration-1 underline-offset-4 group-hover:decoration-ink">Gesetz 1 von Barabásis fünf</span><span aria-hidden="true">›</span>
+                  </a>
+                  <button class="ix -mx-2 flex h-12 w-[calc(100%+16px)] items-center gap-2 border-t border-hair px-2 text-left text-ui font-medium hover:bg-surface" aria-expanded="false">▸ Diagramm zeigen</button>
+                </nav>
+
+                <p class="mt-6 text-note text-muted">Quelle: Barabási &amp; Albert, Science 286 (1999) · Barabási, Network Science, Kap.&nbsp;5</p>
+              </div>
+
+              <footer class="flex h-20 shrink-0 items-center justify-between border-t border-hair px-10">
+                <button class="ix h-11 w-11 border border-hair text-h3 leading-none text-muted" aria-label="Zurück" aria-disabled="true">‹</button>
+                <ol class="flex gap-2" aria-label="Kapitel 1 von 6">
+                  <li class="h-2 w-2 rounded-full bg-ink"></li>
+                  <li class="h-2 w-2 rounded-full border border-[#8A8A8A]"></li>
+                  <li class="h-2 w-2 rounded-full border border-[#8A8A8A]"></li>
+                  <li class="h-2 w-2 rounded-full border border-[#8A8A8A]"></li>
+                  <li class="h-2 w-2 rounded-full border border-[#8A8A8A]"></li>
+                  <li class="h-2 w-2 rounded-full border border-[#8A8A8A]"></li>
+                </ol>
+                <button class="ix btn-primary h-12 min-w-[136px] bg-ink px-6 text-[17px] font-semibold text-paper hover:bg-[#3A3A3A]">Weiter ›</button>
+              </footer>
+            </aside>
+          </main>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</div>
+
+<script>
+  // Show the phone in state 3.2: card scrolled so the headline sits right under the sticky network.
+  const scrollPhone = () => {
+    const box = document.getElementById('phoneScroll');
+    const stat = document.getElementById('phoneStat');
+    box.scrollTop = stat.offsetTop - 354 - 24;
+  };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(scrollPhone));
+</script>
+</body>
+</html>

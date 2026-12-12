@@ -1,5 +1,5 @@
 //! Explanations at three depths (everyday, understanding, mathematics), per metric and model,
-//! and Barabási's five laws of success. Texts live in `content/*.{de,en}.toml`;
+//! Barabási's five laws of success, and the tour. Texts live in `content/*.{de,en}.toml`;
 //! `{name}` placeholders are filled from `facts`, `$…$` is TeX rendered by the web app.
 
 use crate::net::NetState;
@@ -35,6 +35,12 @@ pub struct Everyday {
     pub headline: String,
     /// Fact (a percentage) shown as a bar under the headline.
     pub bar: Option<String>,
+    /// One compare-strip row: one live number, at most 40 characters.
+    pub compare: String,
+    /// "What it means for you", per model.
+    pub takeaway: PerModel,
+    /// What Explore outlines in the network: none, top5 or hub.
+    pub mark: Option<String>,
     #[serde(flatten)]
     pub text: PerModel,
 }
@@ -74,9 +80,13 @@ impl MetricText {
         let (e, u, m) = (&self.everyday, &self.understand, &self.maths);
         vec![
             &e.headline,
+            &e.compare,
             &e.text.ba,
             &e.text.er,
             &e.text.fitness,
+            &e.takeaway.ba,
+            &e.takeaway.er,
+            &e.takeaway.fitness,
             &u.summary,
             &u.measures,
             &u.reading,
@@ -94,7 +104,13 @@ impl MetricText {
 #[derive(Deserialize, Serialize)]
 pub struct Law {
     pub title: String,
+    /// Card title, at most 12 words.
+    pub short: String,
     pub says: String,
+    /// What a person can do with it, at most 20 words.
+    pub takeaway: String,
+    /// Plain-text citation.
+    pub source: String,
     pub formula: Option<String>,
     /// Per model, with live numbers from the degree `facts`; `None`: not simulated yet.
     pub here: Option<PerModel>,
@@ -102,7 +118,7 @@ pub struct Law {
 
 impl Law {
     pub fn templates(&self) -> Vec<&str> {
-        let mut t = vec![self.title.as_str(), &self.says];
+        let mut t = vec![self.title.as_str(), &self.short, &self.says, &self.takeaway];
         t.extend(self.formula.as_deref());
         if let Some(h) = &self.here {
             t.extend([h.ba.as_str(), &h.er, &h.fitness]);
@@ -114,6 +130,35 @@ impl Law {
 #[derive(Deserialize)]
 struct Laws {
     law: Vec<Law>,
+}
+
+/// One tour chapter: it sets model and metric and frames that metric's everyday text.
+#[derive(Deserialize, Serialize)]
+pub struct Chapter {
+    pub model: String,
+    /// None for the closing chapter, which shows the laws.
+    pub metric: Option<String>,
+    /// What the network outlines once complete: none, top5 or hub.
+    pub mark: String,
+    /// Numbers of the laws this chapter illustrates.
+    #[serde(default)]
+    pub laws: Vec<u8>,
+    pub title: String,
+    pub lead: String,
+    pub takeaway: String,
+    /// Plain-text citation of the chapter's claim.
+    pub source: String,
+}
+
+impl Chapter {
+    pub fn templates(&self) -> Vec<&str> {
+        vec![&self.title, &self.lead, &self.takeaway]
+    }
+}
+
+#[derive(Deserialize)]
+struct Story {
+    chapter: Vec<Chapter>,
 }
 
 pub fn texts(lang: &str) -> HashMap<String, MetricText> {
@@ -134,6 +179,18 @@ pub fn laws(lang: &str) -> Vec<Law> {
     let laws: Laws =
         toml::from_str(src).unwrap_or_else(|e| panic!("content/laws.{lang}.toml: {e}"));
     laws.law
+}
+
+/// The tour, in chapter order.
+pub fn story(lang: &str) -> Vec<Chapter> {
+    let src = match lang {
+        "de" => include_str!("../content/story.de.toml"),
+        "en" => include_str!("../content/story.en.toml"),
+        _ => panic!("unknown language {lang}"),
+    };
+    let story: Story =
+        toml::from_str(src).unwrap_or_else(|e| panic!("content/story.{lang}.toml: {e}"));
+    story.chapter
 }
 
 /// Replace each `{name}` by its value; TeX between dollars keeps its braces.
