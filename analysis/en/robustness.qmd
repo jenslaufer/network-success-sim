@@ -1,0 +1,90 @@
+---
+title: "Robustness: random failure versus targeted attack"
+subtitle: "Step 2 – Albert, Jeong & Barabási (2000)"
+date: today
+lang: en
+format:
+  html:
+    embed-resources: true
+    toc: true
+    fig-width: 4.6
+    fig-height: 3.6
+    fig-dpi: 200
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+#| include: false
+lang <- "en"
+source(here::here("analysis/R/common.R"))
+knitr::read_chunk(here::here("analysis/R/robustness.R"))
+```
+
+```{r}
+#| label: setup
+```
+
+**Question.** How many nodes can a network lose before it falls apart? And does it matter
+*which* ones go?
+
+**Experiment.** Networks with $N = `r tex(num(n))`$ nodes and $m = 3$ (BA, fitness; the random
+network with the same number of edges), `r n_distinct(attack$seed)` seeds each. Nodes are
+removed one after another: in **failure** in random order, in **attack** by initial degree,
+largest first. We measure the share $S$ of nodes in the largest connected component.
+Computed backwards with union–find (Newman & Ziff 2000).
+
+## Breakdown curves {#zerfall}
+
+```{r}
+#| label: fig-curves
+#| fig-cap: "Share in the giant component against share removed. Line: mean over seeds; band: minimum to maximum."
+#| fig-width: 8
+#| fig-height: 3.6
+```
+
+## Critical threshold {#schwelle}
+
+For random failure the degree distribution gives a prediction (Molloy–Reed criterion,
+Cohen et al. 2000): a giant component exists as long as
+$\kappa = \langle k^2 \rangle / \langle k \rangle > 2$. After removing a share $f$ this holds
+up to $f_c = 1 - \frac{1}{\kappa_0 - 1}$, with $\kappa_0$ of the intact network. In the
+random network $\kappa_0 = \langle k \rangle + 1$, so $f_c = 1 - 1/\langle k \rangle$.
+In a scale-free network $\kappa_0$ grows without bound with $N$, and $f_c$ moves towards 1.
+
+We measure $f$ where $S$ first drops below 5%. At finite $N$ the threshold blurs; the number
+is a guide, not an exact value.
+
+```{r}
+#| label: tbl-threshold
+#| tbl-cap: "Share removed when S/N first drops below 50% and 5% (mean over seeds)"
+```
+
+```{r}
+#| label: f05
+```
+
+## Findings
+
+- **Targeted attack hits scale-free networks hard:** the BA network falls apart (S < 5%) when
+  `r f05("ba", "degree")` of the nodes are gone, the fitness network already at
+  `r f05("fitness", "degree")`, the random network only at
+  `r f05("er", "degree")`. The hubs hold the network together; the more concentrated
+  they are, the faster it falls.
+- **Random failure:** all three hold out for long. The scale-free network breaks a little
+  later (BA `r f05("ba", "random")`, random network
+  `r f05("er", "random")`). Up to about half, the curves run almost alike; the difference
+  lies in the tail.
+- **Theory:** the Molloy–Reed threshold fits the random network well. For the scale-free
+  networks it predicts 94–98%; measured, $S$ drops below 5% earlier. The prediction holds for
+  infinitely large networks, the threshold blurs at $N = 10{,}000$, and 5% is an arbitrary
+  cut-off.
+- **Robust and vulnerable at once:** the same hubs that cushion random failures are the weak
+  spot under attack (Albert, Jeong & Barabási 2000).
+- The attack uses only the initial degree. Hitting the currently largest node after every
+  step would probably destroy the network even faster; that is not measured here.
+
+*Reproduce:* `make sim`, then `make report`.
+
+[Deutsche Fassung](../robustness.html)

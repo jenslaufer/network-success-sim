@@ -1,0 +1,129 @@
+---
+title: "Fitness: Can late starters overtake the hubs?"
+subtitle: "Step 2 – Bianconi–Barabási model"
+date: today
+lang: en
+format:
+  html:
+    embed-resources: true
+    toc: true
+    fig-width: 4.6
+    fig-height: 3.6
+    fig-dpi: 200
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+#| include: false
+lang <- "en"
+source(here::here("analysis/R/common.R"))
+knitr::read_chunk(here::here("analysis/R/fitness.R"))
+```
+
+```{r}
+#| label: setup
+```
+
+**Question.** In the BA model, whoever arrives early wins (Step 1). Is there a second path to
+becoming a hub? Bianconi & Barabási (2001) give each node a fitness η, a measure of its
+attractiveness, such as the quality of a paper or a product.
+
+**Model.** Like BA, but a newcomer picks node $i$ with probability
+$\Pi_i \propto \eta_i k_i$, with $\eta \sim U[0, 1)$. $N = `r tex(num(n))`$, $m = `r m`$,
+`r n_distinct(fit_nodes$seed)` seeds. For comparison: the BA runs from Step 1, same size.
+
+**Theory.** Each node grows with its own exponent:
+$k_i(t) = m\,(t / t_i)^{\beta(\eta_i)}$ with $\beta(\eta) = \eta / C$. For uniformly distributed fitness,
+$C$ is the solution of $C \ln\frac{C}{C-1} = 2$, so $C = `r tex(fmt(C, 3))`$. The degree distribution
+follows $p(k) \sim k^{-(1+C)} / \ln k$, so $\gamma \approx `r tex(fmt(1 + C, 3))`$ plus a
+logarithmic correction.
+
+## Growth by fitness {#wachstum}
+
+From final degree and arrival time we can estimate β: $\ln(k_i / m) = \beta \ln(N / t_i)$.
+The slope per fitness class should lie on the line $\eta / C$.
+
+```{r}
+#| label: fig-beta
+#| fig-cap: "Growth exponent β per fitness class (width 0.05; regression through the origin, all seeds). Orange: theory η/C."
+```
+
+The measurement follows the line but lies slightly below it at high fitness. The formula holds
+for long times; whether the gap shrinks as $N$ grows is not tested here.
+
+## Who becomes a hub?
+
+```{r}
+#| label: fig-hubs
+#| fig-cap: "The 20 largest hubs per seed: arrival time versus final degree, color = fitness. Gray: the 20 largest in the BA model."
+```
+
+```{r}
+#| label: tbl-hubs
+#| tbl-cap: "Largest hub per model (mean over seeds)"
+```
+
+```{r}
+#| label: overtake
+```
+
+**Overtaking rate.** Draw two random nodes: how often does the younger one have more edges?
+BA: **`r pct(ov_ba)`**, Fitness: **`r pct(ov_fit)`**.
+In the fitness model, the younger node overtakes more often. It happens in the BA model too: a node
+that happens to get a few extra edges early pulls ahead through preferential attachment.
+
+**The top.** The latest arrival among the 20 largest hubs came, on average, at step
+`r round(latest(ba_nodes))` (BA) and `r round(latest(fit_nodes))` (Fitness). Fitness widens the
+time window, but at $N = `r tex(num(n))`$ the largest hubs still come
+from the early phase: fit *and* early.
+
+**Why so slow?** From $k_i = m (t/t_i)^{\eta_i/C}$ it follows that a late starter $j$ overtakes an
+earlier node $i$ with lower fitness at time
+$t^* = \left(t_j^{\eta_j} / t_i^{\eta_i}\right)^{1/(\eta_j - \eta_i)}$. It is certain to overtake,
+but the gap between the exponents is small. That gap sits in the denominator of the exponent: the smaller it is,
+the faster $t^*$ explodes.
+
+```{r}
+#| label: tbl-overtake
+#| tbl-cap: "When does a late starter (η = 1, arriving at step 1,000) overtake an early node (arriving at step 10)? Theory."
+```
+
+## Degree distribution
+
+```{r}
+#| label: fig-ccdf
+#| fig-cap: "Complementary cumulative degree distribution, all seeds pooled."
+```
+
+```{r}
+#| label: tbl-fit
+#| tbl-cap: "Power-law fit per seed (discrete MLE, k_min by KS distance)"
+```
+
+γ across seeds: **`r fmt(mean(fits$gamma))` ± `r fmt(sd(fits$gamma))`**, theory without
+correction `r fmt(1 + C, 3)`. Because of the $1/\ln k$ correction, this is not a pure power law;
+the fit only measures an average slope.
+
+## Findings
+
+- **Fitness beats age in growth:** Each node grows like $t^{\eta/C}$; the measurement
+  follows the theory $\beta = \eta / C$, slightly below it at high fitness.
+- **Overtaking becomes more common:** In `r pct(ov_fit)` of random pairs the younger
+  node has more edges, in the BA model in `r pct(ov_ba)`.
+- **The top stays early:** The largest hubs are fit *and* arrived early
+  (largest hub: η ≈ `r fmt(hub(fit_nodes)$fitness)`, arrival rank ≈ `r round(hub(fit_nodes)$age_rank)`).
+  A late starter catches up with a fit but early hub only after an astronomically long time.
+  For real networks this means: quality decides among peers of the same age, but against an
+  established star of nearly equal quality it hardly helps.
+- **Broader distribution:** γ ≈ `r fmt(mean(fits$gamma))` instead of ≈ 2.9 for BA. The fittest
+  nodes grow like $t^{0.8}$ instead of $t^{0.5}$; the largest hub is `r round(hub(fit_nodes)$k_max / hub(ba_nodes)$k_max, 1) |> fmt(1)` times as large.
+- **No winner-takes-all:** The largest hub holds about `r pct(hub(fit_nodes)$share, 0.1)`
+  of all edge ends. According to Bianconi & Barabási, a winner that draws a fixed share to itself
+  ("Bose-Einstein condensation") requires a different fitness distribution. That is not
+  tested here and not to be expected with uniformly distributed fitness.
+
+*Reproduce:* `make sim`, then `make report`.
+
+[Deutsche Fassung](../fitness.html)

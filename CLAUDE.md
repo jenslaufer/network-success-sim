@@ -4,7 +4,7 @@ Barabási's network findings as agent-based simulation (krABMaga), watched in a 
 
 ## Commands
 
-- `make test` – Rust tests (Docker). `make sim` – headless runs → `data/ba/`. `make report` – Quarto/R on the host; copies HTML to `web/reports/` (served with the web app).
+- `make test` – Rust tests (Docker). `make sim` – headless runs → `data/ba/`. `make report` – Quarto/R on the host; renders German and English, copies HTML to `web/reports/` and `web/reports/en/` (served with the web app).
 - `make web` – wasm core (`webcore/`, Docker) + UI tests and build (`ui/`, Node on the host) → `web/`. `make up` – nginx on 127.0.0.1:8788 + Cloudflare quick tunnel; `make url` – phone address; `make down`.
 
 ## Rules
@@ -25,3 +25,4 @@ Barabási's network findings as agent-based simulation (krABMaga), watched in a 
 - Debian's binaryen 108 corrupts the wasm; the image pins binaryen 133.
 - Texts live in `content/{explain,laws}.{de,en}.toml`; change both languages together. A `{name}` must be computed in `facts` (`src/explain.rs`) and appear in both languages; `tests/explain.rs` fails otherwise.
 - TeX goes between `$…$` in literal strings (`'''`); placeholders inside TeX stay unfilled. `ui/src/content.test.js` typesets every formula.
+- Report code lives in `analysis/R/<report>.R`, read with `knitr::read_chunk`; the `.qmd` files hold prose and empty labelled chunks only. Change German and English prose together; `tests/reports.rs` checks anchors, chunks and app links.

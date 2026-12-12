@@ -16,21 +16,14 @@ execute:
 ---
 
 ```{r}
+#| include: false
+lang <- "de"
+source(here::here("analysis/R/common.R"))
+knitr::read_chunk(here::here("analysis/R/ba_powerlaw.R"))
+```
+
+```{r}
 #| label: setup
-library(tidyverse)
-library(poweRlaw)
-
-blue <- "#257de0"    # simulation
-orange <- "#f47230"  # theory
-theme_set(theme_minimal(base_size = 13) +
-  theme(panel.grid.minor = element_blank(), legend.position = "top"))
-
-m <- 3
-nodes <- list.files(here::here("data/ba"), "^nodes_seed\\d+\\.csv$", full.names = TRUE) |>
-  set_names(\(f) str_extract(f, "\\d+(?=\\.csv)")) |>
-  map(read_csv, show_col_types = FALSE) |>
-  list_rbind(names_to = "seed")
-n <- n_distinct(nodes$id)
 ```
 
 **Frage.** Erzeugen Wachstum und Preferential Attachment eine Gradverteilung nach
@@ -38,7 +31,7 @@ Potenzgesetz $p(k) \sim k^{-\gamma}$ mit $\gamma = 3$ – also Hubs?
 
 **Modell.** krABMaga-Simulation, Start mit einer Clique aus $m+1$ Knoten. Pro Schritt
 kommt ein Knoten hinzu und verbindet sich mit $m = `r m`$ verschiedenen Knoten, jeweils
-mit Wahrscheinlichkeit proportional zum Grad. $N = `r format(n, big.mark = ".")`$ Knoten,
+mit Wahrscheinlichkeit proportional zum Grad. $N = `r tex(num(n))`$ Knoten,
 `r n_distinct(nodes$seed)` Seeds.
 
 ## Verteilung: Simulation gegen Theorie
@@ -49,20 +42,6 @@ $P(K \ge k) = \frac{m(m+1)}{k(k+1)}$. Für große $k$ fällt beides wie $k^{-3}$
 ```{r}
 #| label: fig-ccdf
 #| fig-cap: "Komplementäre kumulative Gradverteilung, alle Seeds gepoolt (log-log). Die Gerade der Theorie hat Steigung −2, also γ = 3."
-ccdf <- nodes |>
-  count(degree) |>
-  arrange(desc(degree)) |>
-  mutate(p = cumsum(n) / sum(n))
-theory <- tibble(degree = unique(round(10^seq(log10(m), log10(max(ccdf$degree)), length.out = 200)))) |>
-  mutate(p = m * (m + 1) / (degree * (degree + 1)))
-
-ggplot(ccdf, aes(degree, p)) +
-  geom_line(data = theory, aes(colour = "Theorie  m(m+1)/(k(k+1))"), linewidth = 0.8) +
-  geom_point(aes(colour = "Simulation"), size = 1.2, alpha = 0.7) +
-  scale_x_log10(labels = scales::label_number(big.mark = ".")) +
-  scale_y_log10(labels = scales::label_log()) +
-  scale_colour_manual(NULL, values = c(blue, orange) |> set_names("Simulation", "Theorie  m(m+1)/(k(k+1))")) +
-  labs(x = "Grad k", y = "P(K ≥ k)")
 ```
 
 ## Potenzgesetz-Fit
@@ -73,22 +52,9 @@ $k_\text{min}$ minimiert die Kolmogorov-Smirnov-Distanz.
 ```{r}
 #| label: tbl-fit
 #| tbl-cap: "Fit je Seed"
-fit <- nodes |>
-  split(~seed) |>
-  map(\(d) {
-    pl <- displ$new(d$degree)
-    est <- estimate_xmin(pl, xmins = m:60)
-    tibble(k_min = est$xmin, gamma = est$pars, ks = est$gof,
-           tail_share = mean(d$degree >= est$xmin), k_max = max(d$degree))
-  }) |>
-  list_rbind(names_to = "seed")
-
-fit |>
-  mutate(gamma = round(gamma, 3), ks = round(ks, 4), tail_share = scales::percent(tail_share, 0.1)) |>
-  knitr::kable(col.names = c("Seed", "k_min", "γ", "KS-Distanz", "Anteil im Tail", "k_max"))
 ```
 
-γ über die Seeds: **`r sprintf("%.2f ± %.2f", mean(fit$gamma), sd(fit$gamma))`** (Mittel ± SD).
+γ über die Seeds: **`r fmt(mean(fit$gamma))` ± `r fmt(sd(fit$gamma))`** (Mittel ± SD).
 
 Ein fester kleiner $k_\text{min}$ unterschätzt γ: Die exakte Verteilung hat bei $k = 10$
 eine lokale Steigung von nur $-(1 + \frac{10}{11} + \frac{10}{12}) \approx -2{,}74$ und
@@ -103,30 +69,17 @@ keinen anderen Weg zum Hub. Genau das bricht Schritt 2 (Fitness) auf.
 ```{r}
 #| label: fig-birth
 #| fig-cap: "Mittlerer Endgrad nach Ankunftszeit (log-gebinnt, alle Seeds). Theorie: Steigung −1/2."
-by_birth <- nodes |>
-  filter(birth > 0) |>
-  mutate(bin = round(log10(birth) * 10) / 10) |>
-  summarise(birth = 10^mean(log10(birth)), degree = mean(degree), .by = bin)
-birth_theory <- tibble(birth = 10^seq(0, log10(n), length.out = 100)) |>
-  mutate(degree = m * sqrt(n / birth))
-
-ggplot(by_birth, aes(birth, degree)) +
-  geom_line(data = birth_theory, aes(colour = "Theorie  m·√(N/tᵢ)"), linewidth = 0.8) +
-  geom_point(aes(colour = "Simulation"), size = 2) +
-  scale_x_log10(labels = scales::label_number(big.mark = ".")) +
-  scale_y_log10() +
-  scale_colour_manual(NULL, values = c(blue, orange) |> set_names("Simulation", "Theorie  m·√(N/tᵢ)")) +
-  labs(x = "Ankunftsschritt tᵢ", y = "Endgrad k")
 ```
 
 ## Befund
 
 - Die Gradverteilung folgt der exakten BA-Lösung über drei Größenordnungen.
-- Der geschätzte Exponent liegt bei γ ≈ `r round(mean(fit$gamma), 2)`, erwartet 3. Die Lücke
+- Der geschätzte Exponent liegt bei γ ≈ `r fmt(mean(fit$gamma))`, erwartet 3. Die Lücke
   passt zur Krümmung der exakten Lösung und zum endlichen N; separat geprüft ist das nicht.
-- Die größten Hubs erreichen `r min(fit$k_max)`–`r max(fit$k_max)` Kanten bei mittlerem Grad
-  `r round(mean(nodes$degree), 1)`.
+- Die größten Hubs erreichen `r num(min(fit$k_max))`–`r num(max(fit$k_max))` Kanten
+  bei mittlerem Grad `r fmt(mean(nodes$degree), 1)`.
 - Wer früh kommt, gewinnt: Der Endgrad fällt wie $t_i^{-1/2}$.
 
-*Reproduzieren:* `docker compose run --rm rust sh -c 'for s in 1 2 3 4 5; do cargo run -q --release -- --seed $s --out data/ba/nodes_seed$s.csv; done'`,
-dann `quarto render analysis/ba_powerlaw.qmd`.
+*Reproduzieren:* `make sim`, dann `make report`.
+
+[English version](en/ba_powerlaw.html)

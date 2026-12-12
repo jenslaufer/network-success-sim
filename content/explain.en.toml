@@ -52,8 +52,8 @@ Wider than in the BA network: the tail reaches further, the biggest hubs are big
 The ten biggest have a mean fitness of {fit_top}. No orange curve: there is only a law for large k with a log correction, no exact formula as in the BA model."""
 
 [degree.maths]
-fitness_link = "reports/fitness.html"
-link = "reports/network_metrics.html#grad"
+fitness_link = "reports/en/fitness.html"
+link = "reports/en/network_metrics.html#grad"
 ba = '''
 Growth and preferential attachment:
 $\Pi(k_i) = \dfrac{k_i}{\sum_j k_j}$
@@ -119,7 +119,7 @@ While the network is fragmented, only reachable pairs count."""
 fitness = "Even fewer steps than in the BA network: bigger hubs shorten the paths more."
 
 [distance.maths]
-link = "reports/network_metrics.html#wege"
+link = "reports/en/network_metrics.html#wege"
 ba = '''
 Ultra-small world for $\gamma = 3$ (Cohen & Havlin 2003); in the random network, by contrast, the small world on the right:
 $\langle d \rangle \sim \dfrac{\ln N}{\ln \ln N} \quad \text{instead of} \quad \langle d \rangle \sim \dfrac{\ln N}{\ln \langle k \rangle}$
@@ -177,7 +177,7 @@ Higher than in the BA network. A newcomer with two edges has clustering 1 if its
 In the fitness network, many aim at the same fit hubs."""
 
 [clustering.maths]
-link = "reports/network_metrics.html#clustering"
+link = "reports/en/network_metrics.html#clustering"
 ba = '''
 Local, with $L_i$ = edges between the neighbors of $i$:
 $C_i = \dfrac{2 L_i}{k_i (k_i - 1)}$
@@ -235,8 +235,8 @@ er = "Brokerage is spread widely, no node is irreplaceable."
 fitness = "Even more concentrated at a few hubs than in the BA network: a targeted attack hits hardest here."
 
 [betweenness.maths]
-fitness_link = "reports/robustness.html#schwelle"
-link = "reports/network_metrics.html#betweenness"
+fitness_link = "reports/en/robustness.html#schwelle"
+link = "reports/en/network_metrics.html#betweenness"
 ba = '''
 With $\sigma_{st}$ = number of shortest paths from $s$ to $t$ and $\sigma_{st}(i)$ = those through $i$:
 $b_i = \dfrac{2}{(N-1)(N-2)} \sum_{s<t;\; s,t \ne i} \dfrac{\sigma_{st}(i)}{\sigma_{st}}$
@@ -301,7 +301,7 @@ er = "Core numbers vary: a denser core, plus a fringe of weakly connected nodes.
 fitness = "As in the BA network, all have exactly m: fitness redistributes the edges, no denser cores form."
 
 [core.maths]
-link = "reports/network_metrics.html#kern"
+link = "reports/en/network_metrics.html#kern"
 ba = '''
 $k$-core: largest subnetwork in which every node has $\ge k$ neighbors in the subnetwork.
 Core number of a node: the largest such $k$. Computation: repeatedly peel off the smallest degree.
@@ -355,7 +355,7 @@ er = "It is flat: the neighbors' degree does not depend on your own."
 fitness = "It falls more steeply than in the BA network: small nodes hang on a few very big hubs."
 
 [neighbour.maths]
-link = "reports/network_metrics.html#nachbargrad"
+link = "reports/en/network_metrics.html#nachbargrad"
 ba = '''
 $k_{nn}(k)$ = mean degree of the neighbors of nodes with degree $k$.
 A random edge leads to an above-average degree (friendship paradox):

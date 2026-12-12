@@ -16,36 +16,20 @@ execute:
 ---
 
 ```{r}
+#| include: false
+lang <- "de"
+source(here::here("analysis/R/common.R"))
+knitr::read_chunk(here::here("analysis/R/robustness.R"))
+```
+
+```{r}
 #| label: setup
-library(tidyverse)
-
-blue <- "#257de0"
-orange <- "#f47230"
-theme_set(theme_minimal(base_size = 13) +
-  theme(panel.grid.minor = element_blank(), legend.position = "top"))
-
-models <- c(ba = "BA", er = "Zufallsnetz", fitness = "Fitness")
-read_robust <- function(kind) {
-  list.files(here::here("data/robust"), str_glue("_{kind}_seed\\d+\\.csv$"), full.names = TRUE) |>
-    set_names(basename) |>
-    map(read_csv, show_col_types = FALSE) |>
-    list_rbind(names_to = "file") |>
-    mutate(model = factor(models[str_extract(file, "^[a-z]+")], levels = models),
-           seed = str_extract(file, "\\d+(?=\\.csv)"), .keep = "unused")
-}
-attack <- read_robust("attack")
-nodes <- read_robust("nodes")
-n <- n_distinct(nodes$id)
-fmt <- \(x, d = 2) format(round(x, d), decimal.mark = ",", nsmall = d)
-strategies <- c(random = "Zufälliger Ausfall", degree = "Gezielter Angriff")
-attack <- attack |>
-  mutate(f = removed / n, s = giant / n, strategy = factor(strategies[strategy], levels = strategies))
 ```
 
 **Frage.** Wie viele Knoten kann ein Netz verlieren, bevor es zerfällt? Und spielt es eine
 Rolle, *welche* wegfallen?
 
-**Versuch.** Netze mit $N = `r format(n, big.mark = ".", decimal.mark = ",")`$ Knoten und $m = 3$ (BA, Fitness;
+**Versuch.** Netze mit $N = `r tex(num(n))`$ Knoten und $m = 3$ (BA, Fitness;
 das Zufallsnetz mit gleich vielen Kanten), je `r n_distinct(attack$seed)` Seeds. Knoten werden
 nacheinander entfernt: beim **Ausfall** in zufälliger Reihenfolge, beim **Angriff** nach dem
 Anfangsgrad, die größten zuerst. Gemessen wird der Anteil $S$ der Knoten in der größten
@@ -58,17 +42,6 @@ zusammenhängenden Komponente. Berechnung rückwärts mit Union-Find (Newman & Z
 #| fig-cap: "Anteil in der Riesenkomponente gegen entfernten Anteil. Linie: Mittel über Seeds; Band: Minimum bis Maximum."
 #| fig-width: 8
 #| fig-height: 3.6
-attack |>
-  filter(removed %% 20 == 0) |>
-  summarise(s_mean = mean(s), s_min = min(s), s_max = max(s), .by = c(model, strategy, f)) |>
-  ggplot(aes(f, s_mean, colour = strategy, fill = strategy)) +
-  geom_ribbon(aes(ymin = s_min, ymax = s_max), alpha = 0.2, colour = NA) +
-  geom_line(linewidth = 0.8) +
-  facet_wrap(~model) +
-  scale_colour_manual(NULL, values = c(blue, orange) |> set_names(strategies), aesthetics = c("colour", "fill")) +
-  scale_x_continuous(labels = scales::label_percent()) +
-  scale_y_continuous(labels = scales::label_percent()) +
-  labs(x = "Entfernter Anteil f", y = "Riesenkomponente S / N")
 ```
 
 ## Kritische Schwelle {#schwelle}
@@ -86,39 +59,22 @@ Schwelle; die Zahl ist ein Anhaltspunkt, keine exakte Bestimmung.
 ```{r}
 #| label: tbl-threshold
 #| tbl-cap: "Entfernter Anteil, bei dem S/N zuerst unter 50 % bzw. 5 % fällt (Mittel über Seeds)"
-first_below <- \(f, s, x) min(f[s < x], 1)
-measured <- attack |>
-  summarise(f50 = first_below(f, s, 0.5), f05 = first_below(f, s, 0.05), .by = c(model, strategy, seed)) |>
-  summarise(f50 = mean(f50), f05 = mean(f05), .by = c(model, strategy))
-predicted <- nodes |>
-  summarise(kappa = mean(degree^2) / mean(degree), .by = c(model, seed)) |>
-  summarise(kappa = mean(kappa), .by = model) |>
-  mutate(f_c = 1 - 1 / (kappa - 1), strategy = factor(strategies["random"], levels = strategies))
-
-measured |>
-  left_join(predicted, by = c("model", "strategy")) |>
-  arrange(model, strategy) |>
-  transmute(model, strategy,
-            f50 = scales::percent(f50, 1), f05 = scales::percent(f05, 1),
-            kappa = if_else(is.na(kappa), "", fmt(kappa, 1)),
-            f_c = if_else(is.na(f_c), "", scales::percent(f_c, 1))) |>
-  knitr::kable(col.names = c("Modell", "Strategie", "S < 50 % bei", "S < 5 % bei", "κ₀", "Theorie f_c"))
 ```
 
 ```{r}
-f05 <- \(mod, strat) measured |> filter(model == mod, strategy == strategies[strat]) |> pull(f05)
+#| label: f05
 ```
 
 ## Befund
 
 - **Gezielter Angriff trifft skalenfreie Netze hart:** Das BA-Netz zerfällt (S < 5 %), wenn
-  `r scales::percent(f05("BA", "degree"), 1)` der Knoten fehlen, das Fitness-Netz schon bei
-  `r scales::percent(f05("Fitness", "degree"), 1)`, das Zufallsnetz erst bei
-  `r scales::percent(f05("Zufallsnetz", "degree"), 1)`. Die Hubs halten das Netz zusammen;
+  `r f05("ba", "degree")` der Knoten fehlen, das Fitness-Netz schon bei
+  `r f05("fitness", "degree")`, das Zufallsnetz erst bei
+  `r f05("er", "degree")`. Die Hubs halten das Netz zusammen;
   je stärker sie konzentriert sind, desto schneller fällt es.
 - **Zufälliger Ausfall:** Alle drei halten lange durch. Das skalenfreie Netz zerfällt etwas
-  später (BA `r scales::percent(f05("BA", "random"), 1)`, Zufallsnetz
-  `r scales::percent(f05("Zufallsnetz", "random"), 1)`). Bis etwa zur Hälfte verlaufen die Kurven
+  später (BA `r f05("ba", "random")`, Zufallsnetz
+  `r f05("er", "random")`). Bis etwa zur Hälfte verlaufen die Kurven
   fast gleich; der Unterschied liegt im Ausläufer.
 - **Theorie:** Die Molloy-Reed-Schwelle trifft das Zufallsnetz gut. Für die skalenfreien Netze
   sagt sie 94–98 % voraus; gemessen fällt $S$ früher unter 5 %. Die Vorhersage gilt für
@@ -129,4 +85,6 @@ f05 <- \(mod, strat) measured |> filter(model == mod, strategy == strategies[str
 - Der Angriff nutzt nur den Anfangsgrad. Wer nach jedem Schritt neu den größten Knoten trifft,
   zerstört das Netz vermutlich noch schneller; das ist hier nicht gemessen.
 
-*Reproduzieren:* `make sim`, dann `quarto render analysis/robustness.qmd`.
+*Reproduzieren:* `make sim`, dann `make report`.
+
+[English version](en/robustness.html)

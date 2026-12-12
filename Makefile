@@ -17,12 +17,11 @@ sim:
 	  && for m in ba er fitness; do for s in $(SEEDS); do cargo run -q --release -- --model $$m --n 10000 --m 3 --seed $$s \
 	       --out data/robust/$${m}_nodes_seed$$s.csv --attack data/robust/$${m}_attack_seed$$s.csv; done; done'
 
+# Reports in German (analysis/*.qmd) and English (analysis/en/*.qmd); code in analysis/R/
 report:
-	quarto render analysis/ba_powerlaw.qmd
-	quarto render analysis/network_metrics.qmd
-	quarto render analysis/fitness.qmd
-	quarto render analysis/robustness.qmd
-	mkdir -p web/reports && cp analysis/*.html web/reports/
+	for r in ba_powerlaw network_metrics fitness robustness; do \
+	  quarto render analysis/$$r.qmd && quarto render analysis/en/$$r.qmd || exit 1; done
+	mkdir -p web/reports/en && cp analysis/*.html web/reports/ && cp analysis/en/*.html web/reports/en/
 
 # Web app → web/: Rust core as wasm (webcore/), UI in ui/ (Vue, Vite, Tailwind, KaTeX); Node on the host
 web:
