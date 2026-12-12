@@ -1,8 +1,9 @@
 ---
 title: "Network metrics: scale-free versus random"
-subtitle: "Distributions of eight metrics, explained"
+subtitle: "Distributions of eight metrics, with explanations"
 date: today
 lang: en
+bibliography: ../references.bib
 format:
   html:
     embed-resources: true
@@ -31,18 +32,30 @@ knitr::read_chunk(here::here("analysis/R/network_metrics.R"))
 #| label: load
 ```
 
-Two networks of the same size – `r num(n)` nodes, `r num(ecount(nets$BA))` edges,
-mean degree 6 – built in two ways:
+**The question.** Two networks are the same size and have the same number of connections. Are
+they then built the same way?
 
-- **Scale-free (Barabási–Albert):** The network grows; each newcomer prefers to link to
-  nodes that already have many connections.
-- **Random (Erdős–Rényi):** The same number of edges, each between two randomly drawn
-  nodes. No growth, no preference. This is the baseline.
+**The answer.** No: same average, but completely different distributions – the grown network
+has hubs with up to `r s("BA", "Max. Grad")` connections, the random network no node above
+`r s("ER", "Max. Grad")`. **A mean tells you almost nothing about a network; the distribution
+does.**
 
-Same size, same average – and yet completely different distributions. That is what this
-page is about: **a mean tells you almost nothing about a network; the distribution does.**
+**What you will see.** Eight metrics, each with the same outline: why it matters, a real-world
+example, how to read the plot, the maths behind it, and what follows. The maths can be skipped.
+
+Both networks have `r num(n)` nodes, `r num(ecount(nets$BA))` edges and a mean degree of
+`r fmt(mean_k, 1)`. They were built in two ways:
+
+- **Scale-free (Barabási–Albert, BA):** the network grows; each newcomer links to
+  $m = `r m_ba`$ nodes, preferring those that already have many connections
+  ([Step 1](ba_powerlaw.html); @barabasi1999).
+- **Random (Erdős–Rényi, ER):** the same number of edges, each between two randomly drawn
+  nodes [@erdos1959]. No growth, no preference. This is the baseline, the *null model*.
 
 ## Overview
+
+**How to read the table.** Each row is one metric for the whole network. The sections below
+explain them one by one and show how they are distributed over the nodes.
 
 ```{r}
 #| label: tbl-summary
@@ -51,141 +64,257 @@ page is about: **a mean tells you almost nothing about a network; the distributi
 
 ## 1 Degree {#grad}
 
-**Measures:** the number of connections of a node.
+**Why it matters.** The *degree* $k_i$ counts the connections of node $i$: friends, links,
+flight routes. It is the simplest metric and shapes many of the others.
 
-**Plot:** share of nodes with at least *k* connections, log-log.
-A straight line means a power law; a bend means there is a typical size.
+**A real-world example.** In the global flight network a few hubs such as Frankfurt or Atlanta
+connect hundreds of destinations, most airports only a handful. Links on the Web are similarly
+unequal [@albert1999].
+
+**How to read the plot.** For each degree $k$ the y-axis shows the share of nodes with at least
+$k$ connections. Both axes are logarithmic. A straight line means a power law, a steep drop
+means there is a typical size. Dashed: the theory for each model.
 
 ```{r}
 #| label: fig-degree
-#| fig-cap: "Degree distribution (complementary cumulative, log-log)"
+#| fig-cap: "Degree distribution (complementary cumulative, log-log). Dashed: exact BA solution and Poisson distribution."
 ```
 
-**Meaning:** In the random network almost all nodes have 2 to 12 connections, the largest
-`r s("ER", "Max. Grad")`. In the scale-free network the curve falls as a straight line over two
-orders of magnitude; the largest node has `r s("BA", "Max. Grad")` connections – a
-**hub**, which practically never occurs in the random network. Hubs are the hallmark of
-scale-free networks.
+**The maths.** In the random network each of a node's $N-1$ possible edges is present with the
+same small probability $p = \langle k \rangle / (N-1)$, independently of the others. The number
+of edges is therefore binomial, and for large $N$ a *Poisson distribution*:
+$$
+p(k) = e^{-\langle k \rangle} \frac{\langle k \rangle^k}{k!} .
+$$
+Consecutive values have the ratio $p(k+1)/p(k) = \langle k \rangle/(k+1)$. Once $k$ is well
+above the mean, the probability shrinks by a growing factor with each step – faster than any
+power law. For the BA network the exact solution from Step 1 holds,
+$P(K \ge k) = \frac{m(m+1)}{k(k+1)}$.
+
+**What this means.** In the random network `r pct(er_in_range)` of nodes have between
+`r er_range[[1]]` and `r er_range[[2]]` connections, the largest `r s("ER", "Max. Grad")`. In
+the scale-free network the curve falls as a straight line over two orders of magnitude; the
+largest node has `r s("BA", "Max. Grad")` connections – a **hub** that practically never occurs
+in the random network. Hubs are the hallmark of scale-free networks.
 
 ## 2 Shortest paths {#wege}
 
-**Measures:** for each pair of nodes, the smallest number of steps from one to the other.
+**Why it matters.** How many steps separate two nodes? That decides how fast a message, a rumor
+or a virus spreads. The *distance* $d_{ij}$ is the smallest number of edges on a path from $i$
+to $j$.
 
-**Plot:** share of all pairs at each distance.
+**A real-world example.** In the 1960s Stanley Milgram had letters passed on through acquaintances to a target person in Boston [@travers1969]. The letters that arrived needed only a few stations – hence the
+phrase "six degrees of separation" between two people.
+
+**How to read the plot.** For each distance (x-axis) the y-axis shows the share of all node
+pairs that lie exactly that far apart.
 
 ```{r}
 #| label: fig-distance
 #| fig-cap: "Distribution of shortest paths over all node pairs"
 ```
 
-**Meaning:** Both networks are **small worlds**: with `r num(n)` nodes, any two
-nodes are on average only `r fmt(s("ER", "Mittlere Distanz"))` (random) or
-`r fmt(s("BA", "Mittlere Distanz"))` steps (scale-free) apart. In the scale-free network the
-world is even smaller, because many paths take a shortcut through the hubs: diameter
-`r s("BA", "Durchmesser")` instead of `r s("ER", "Durchmesser")`.
+**The maths.** In the random network one step from a node reaches about $\langle k \rangle$
+nodes, two steps about $\langle k \rangle^2$, $d$ steps $\langle k \rangle^d$ – as long as the
+network still looks like a tree. All $N$ nodes are reached when $\langle k \rangle^d = N$, so
+$$
+\ell \approx \frac{\ln N}{\ln \langle k \rangle} = `r tex(fmt(l_er_simple))` .
+$$
+A more precise calculation [@fronczak2004] gives
+$\ell \approx \frac{\ln N - \gamma_E}{\ln \langle k \rangle} + \frac12 = `r tex(fmt(l_er_refined))`$,
+with Euler's constant $\gamma_E \approx 0.577$; measured: `r fmt(s("ER", "Mittlere Distanz"))`.
+Distance grows only with the *logarithm* of network size: ten times more nodes lengthen paths by
+a fixed amount, not tenfold. In the BA network it grows even more slowly, like
+$\ln N / \ln \ln N$ [@bollobas2004]; this formula gives only the growth, not an exact
+value.
+
+**What this means.** Both networks are **small worlds**: with `r num(n)` nodes, any two nodes
+are on average only `r fmt(s("ER", "Mittlere Distanz"))` (random) or
+`r fmt(s("BA", "Mittlere Distanz"))` steps apart (scale-free). The scale-free world is even
+smaller because many paths take a shortcut through the hubs: diameter – the longest of all
+shortest paths – `r s("BA", "Durchmesser")` instead of `r s("ER", "Durchmesser")`.
 
 ## 3 Clustering {#clustering}
 
-**Measures:** How many of my contacts know each other? 1 = all, 0 = none.
+**Why it matters.** Do my contacts also know each other? In circles of friends mostly yes.
+*Clustering* measures this density: 1 means all my contacts know each other, 0 means none do.
 
-**Plot:** mean clustering of the nodes per degree.
+**A real-world example.** @watts1998 found that film actors, the power grid of the
+western United States and the nervous system of the roundworm *C. elegans* all have clustering
+far above that of a random network of the same size – while paths stay short.
+
+**How to read the plot.** Nodes are grouped by degree; each point shows the mean clustering of a
+group.
 
 ```{r}
 #| label: fig-clustering
 #| fig-cap: "Local clustering by degree (mean per degree, nodes with degree ≥ 2)"
 ```
 
-**Meaning:** In both models contacts hardly know each other (global
+**The maths.** A node with $k_i$ contacts has $k_i(k_i-1)/2$ pairs of contacts. If $T_i$ of them
+are linked (each such pair forms a triangle with $i$), the local clustering is
+$$
+C_i = \frac{T_i}{k_i(k_i - 1)/2} .
+$$
+The table shows the global variant: three times the number of triangles divided by the number
+of connected triples. In the random network each pair of contacts is linked independently with
+probability $p = \langle k \rangle/(N-1)$, so
+$C = p = `r tex(format(signif(c_er_theory, 2), decimal.mark = dec, scientific = FALSE))`$;
+measured `r format(signif(s("ER", "Clustering"), 2), decimal.mark = dec)`. In the BA network
+$C$ falls like $(\ln N)^2/N$ [@fronczak2003], so it also goes to zero.
+
+**What this means.** In both models contacts hardly know each other (global
 `r format(signif(s("BA", "Clustering"), 2), decimal.mark = dec)` and
-`r format(signif(s("ER", "Clustering"), 2), decimal.mark = dec)`). Real social networks
-are often orders of magnitude higher: friends of my friends are often my friends too. **The
-BA model lacks this property** – a known shortcoming that extended models
-(e.g. with triadic closure) fix.
+`r format(signif(s("ER", "Clustering"), 2), decimal.mark = dec)`). Real social networks are
+often orders of magnitude higher: friends of my friends are often my friends too. That is exactly why *weak* ties outside these dense circles often bring new information, for example when looking for a job [@granovetter1973]. **The BA
+model lacks this property** – a known shortcoming that extended models fix (for example with
+triadic closure: whoever knows two people introduces them to each other).
 
 ## 4 Betweenness (broker role) {#betweenness}
 
-**Measures:** On what share of all shortest paths does a node lie? A node with high
-betweenness controls the flow – information, money, contagion.
+**Why it matters.** Whoever stands between others controls the flow – of information, money or
+infection. *Betweenness* measures on what share of the shortest paths between other nodes a node
+lies.
 
-**Plot:** share of nodes with at least this betweenness, log-log.
+**A real-world example.** @padgett1993 explained the rise of the Medici in
+15th-century Florence by their position in the network of marriages and business: many families
+were connected to each other only through the Medici.
+
+**How to read the plot.** For each value on the x-axis the y-axis shows the share of nodes with
+at least that much betweenness. Both axes logarithmic.
 
 ```{r}
 #| label: fig-betweenness
 #| fig-cap: "Betweenness centrality (normalized, complementary cumulative)"
 ```
 
-**Meaning:** In the scale-free network the largest hub lies on
-`r pct(max(node_df$betweenness[node_df$model == models[["BA"]]]), 0.1)`
-of all shortest paths; in the random network the strongest broker lies on
-`r pct(max(node_df$betweenness[node_df$model == models[["ER"]]]), 0.01)`.
-Brokerage power is extremely unequal in the scale-free network – and these are exactly the
-nodes a targeted attack hits (step 2).
+**The maths.** Let $\sigma_{st}$ be the number of shortest paths from $s$ to $t$ and
+$\sigma_{st}(i)$ the number of those passing through $i$. Then
+$$
+b_i = \frac{1}{(N-1)(N-2)/2} \sum_{s < t,\; s, t \ne i} \frac{\sigma_{st}(i)}{\sigma_{st}} ,
+$$
+normalized by the number of pairs without $i$ [@freeman1977]. A useful check: a shortest path of
+length $d$ has $d - 1$ intermediate stations. Summed over all nodes,
+$\sum_i b_i \approx \ell - 1$, so the total "brokerage work" is fixed by the mean distance. Split
+evenly, each node would get $(\ell - 1)/N$, in the BA network `r pct(b_even("BA"), 0.001)`. The
+only question is how unevenly it is split.
 
-## 5 Closeness (nearness to all)
+**What this means.** In the scale-free network the largest hub lies on
+`r pct(b_max("BA"), 0.1)` of shortest paths, `r num(round(b_max("BA") / b_even("BA")))` times
+the even share. In the random network the strongest broker reaches `r pct(b_max("ER"), 0.01)`,
+`r num(round(b_max("ER") / b_even("ER")))` times. Brokerage power is extremely unequal in the
+scale-free network – and these are exactly the nodes a targeted attack hits
+([robustness](robustness.html)).
 
-**Measures:** the inverse of the mean distance to all other nodes. High = everywhere in a
-few steps.
+## 5 Closeness (nearness to all) {#closeness}
 
-**Plot:** distribution over all nodes of the largest component.
+**Why it matters.** Whoever is only a few steps from everyone else hears news early and spreads
+it fast. *Closeness* measures this nearness to the whole network.
+
+**A real-world example.** A parcel service looks for a site for its distribution center: it
+wants the place with the smallest mean distance to all customers – that is the node with the
+highest closeness.
+
+**How to read the plot.** The curves show how closeness is distributed over the nodes of the
+largest component (a smoothed frequency distribution). Right means close to everyone.
 
 ```{r}
 #| label: fig-closeness
-#| fig-cap: "Closeness centrality (normalized), density"
+#| fig-cap: "Closeness centrality (normalized), density, nodes of the largest component"
 ```
 
-**Meaning:** Unlike degree and betweenness, closeness is **not** extremely distributed even
-in the scale-free network: thanks to the hubs, even the periphery is only a few steps away.
-The whole network shifts to the right – shorter paths for everyone. In small worlds nearness
-is cheap; **brokerage is expensive.**
+**The maths.** Closeness is the reciprocal of the mean distance to all others:
+$$
+c_i = \frac{N - 1}{\sum_{j \ne i} d_{ij}} .
+$$
+Since every distance lies between 1 and the diameter $D$, $c_i$ lies between $1/D$ and 1. In a
+small world $D$ is small, so closeness cannot spread over orders of magnitude – unlike degree
+and betweenness, which have no such bound.
 
-## 6 PageRank (prestige)
+**What this means.** The closest node in the BA network is only
+`r fmt(close_ratio[[models[["BA"]]]], 1)` times as close to everyone as the farthest, in the
+random network `r fmt(close_ratio[[models[["ER"]]]], 1)` times. Thanks to the hubs even the
+periphery is only a few steps away, and the whole scale-free network shifts right – shorter
+paths for everyone. Nearness is cheap in small worlds; **brokerage is expensive.**
 
-**Measures:** What matters is being linked by those who matter – the principle behind Google
-Search. Scaled here so that the mean is 1.
+## 6 PageRank (reputation) {#pagerank}
 
-**Plot:** share of nodes with at least this PageRank, log-log.
+**Why it matters.** Not every connection counts the same: a link from a respected page weighs
+more than one from an unknown page. *PageRank* measures this recursive reputation.
+
+**A real-world example.** @brin1998 described PageRank as the method Google used to
+rank search results: what matters is being linked by those who matter.
+
+**How to read the plot.** PageRank is scaled here so that the average is 1. For each value the
+y-axis shows the share of nodes with at least that PageRank, both axes logarithmic.
 
 ```{r}
 #| label: fig-pagerank
 #| fig-cap: "PageRank × N (mean = 1), complementary cumulative"
 ```
 
-**Meaning:** In the scale-free network the most prestigious node has
-`r num(round(pr_ratio[[models[["BA"]]]]))` times the PageRank of the least important one; in the random network,
-`r num(round(pr_ratio[[models[["ER"]]]]))` times. Prestige follows degree here – this is the
-bridge to Barabási's laws of success: success is a property of the network, not of the
-individual.
+**The maths.** A random surfer follows a random edge of its node with probability $d = 0.85$
+and otherwise jumps to a random node. PageRank is the share of time spent at each node:
+$$
+\mathrm{PR}_i = \frac{1-d}{N} + d \sum_j A_{ij}\, \frac{\mathrm{PR}_j}{k_j} ,
+$$
+with $A_{ij} = 1$ if $i$ and $j$ are linked. In an undirected network without jumps ($d = 1$),
+$\mathrm{PR}_i = k_i / \sum_j k_j$ solves this equation: substituting gives
+$\sum_j A_{ij}\, \frac{1}{\sum k} = \frac{k_i}{\sum k}$. Multiplied by $N$, that is
+$k_i / \langle k \rangle$. Without direction, PageRank is essentially degree; the jumps pull all
+values somewhat towards 1. On the Web, where links have a direction, this is different.
+
+**What this means.** PageRank and degree correlate here at `r fmt(pr_cor[[models[["BA"]]]], 4)`
+(BA) and `r fmt(pr_cor[[models[["ER"]]]], 4)` (ER). In the scale-free network the most
+reputable node has `r num(round(pr_ratio[[models[["BA"]]]]))` times the PageRank of the least,
+in the random network `r num(round(pr_ratio[[models[["ER"]]]]))` times. Reputation follows
+degree here – this is the bridge to Barabási's laws of success [@barabasi2018]: success depends on the network,
+not only on individual performance.
 
 ## 7 k-core (solid core) {#kern}
 
-**Measures:** the largest part of the network in which every node has at least *k* neighbors
-**within** that part. A node's core number is the largest such *k*.
-High core number = part of a dense, resilient center.
+**Why it matters.** A hub can be a star – many contacts who do not know each other – or part of a
+dense, resilient center. The *k-core* tells the two apart: it is the largest part of the network
+in which every node has at least $k$ neighbors **within** that part. A node's *core number* is
+the largest $k$ for which it still belongs to the $k$-core [@seidman1983].
 
-**Plot:** share of nodes per core number.
+**A real-world example.** @kitsak2010 showed that the core number predicts how
+far an infection spreads from a node better than degree does: whoever sits in the dense core
+infects more than a hub on the periphery.
+
+**How to read the plot.** Each bar shows the share of nodes with that core number.
 
 ```{r}
 #| label: fig-coreness
 #| fig-cap: "Distribution of core numbers"
 ```
 
-**Meaning:** A surprise: in the BA network **all** nodes have core number 3.
-This follows from the construction rule. Every node has at least 3 neighbors, so the whole
-network belongs to the 3-core. For the 4-core, remove all nodes with fewer than 4 neighbors:
-first the last arrival (it has exactly its own 3 edges), then the one before it, which now
-also has only its own 3 edges left – and so on, until nothing remains.
-Hubs here are stars, not dense clubs. The random network, by contrast, has a shell of weakly
-connected nodes around a 4-core holding
-`r pct(mean(node_df$coreness[node_df$model == models[["ER"]]] == 4))` of the nodes.
+**The maths.** The $k$-core is found by peeling: remove all nodes with fewer than $k$ neighbors,
+then again all that have dropped below $k$ as a result, until nothing changes. In the BA network
+the result can be proved. Every node arrives with $m = `r m_ba`$ edges, so it has at least $m$
+neighbors: the whole network is the $m$-core. For the $(m+1)$-core, peel backwards in arrival
+order. The last arrival has only its $m$ own edges and goes. The one before had its $m$ own
+edges plus edges from later nodes – but those are already gone, so it goes too. And so on down
+to the starting group, whose $m+1$ nodes each have only $m$ neighbors among themselves. Nothing
+remains.
+
+**What this means.** A surprise: in the BA network **all** nodes have core number `r m_ba`. Hubs
+here are stars, not dense clubs. The random network, in contrast, has a shell of weakly
+connected nodes around a `r er_core`-core holding
+`r pct(mean(by_model("ER", "coreness") == er_core))` of nodes.
 
 ## 8 Neighbor degree (who connects to whom?) {#nachbargrad}
 
-**Measures:** the mean degree of my neighbors, plotted against my own degree.
-If the curve rises, the large connect to the large (*assortative*, typical of social networks);
-if it falls, the small hang on the large (*disassortative*, typical of technological and
-biological networks).
+**Why it matters.** Do well-connected nodes link mainly to each other or to poorly connected
+ones? This shapes how things spread and how vulnerable a network is.
 
-**Plot:** mean neighbor degree per degree.
+**A real-world example.** @newman2002 found: in social networks such as co-authorship, big
+nodes tend to link to big ones (*assortative*); in the Internet, the Web and protein networks,
+small nodes tend to hang on big ones (*disassortative*).
+
+**How to read the plot.** Nodes are grouped by their own degree (x-axis); the y-axis shows the
+mean degree of their neighbors. If the curve rises, the network is assortative; if it falls,
+disassortative.
 
 ```{r}
 #| label: fig-knn
@@ -196,33 +325,55 @@ biological networks).
 #| label: friend-paradox
 ```
 
-**Meaning:** The *friendship paradox* holds in both networks: on average your friends have
-more friends than you do, because well-connected people appear on many friend lists. Following
-a random edge, you land at degree `r fmt(friend[[models[["ER"]]]], 1)` in the random network
-and at `r fmt(friend[[models[["BA"]]]], 1)` in the scale-free network – with an average of
-6 connections in both.
+**The maths.** Following a random edge, you land on a node of degree $k$ with probability
+$k\,p(k)/\langle k \rangle$ – well-connected nodes take part in more edges. The mean degree there
+is
+$$
+\sum_k k \cdot \frac{k\, p(k)}{\langle k \rangle}
+= \frac{\langle k^2 \rangle}{\langle k \rangle}
+= \langle k \rangle + \frac{\mathrm{Var}(k)}{\langle k \rangle} ,
+$$
+because $\langle k^2 \rangle = \langle k \rangle^2 + \mathrm{Var}(k)$. As soon as degrees vary at
+all, this exceeds $\langle k \rangle$ [@feld1991]. *Assortativity* $r$ is the correlation of the
+degrees at both ends of an edge: positive is assortative, negative disassortative.
 
-The curve shows more: in the random network the neighbor degree is flat – no matter how
-connected I am myself. In the scale-free network it is precisely the **poorly** connected
-nodes that have the best-connected neighbors: they hang on hubs. The assortativity
-coefficient condenses this into one number (`r fmt(s("BA", "Assortativität"), 3)`) and in
-doing so hides how steeply the curve falls – another case where the distribution says more
-than the mean.
+**What this means.** The *friendship paradox* holds in both networks: on average your friends have more friends than you. @christakis2010 used this as an early-warning system: friends of randomly chosen students caught the flu earlier, on average, than the randomly chosen students themselves. Following a random edge lands you at degree
+`r fmt(friend[[models[["ER"]]]], 1)` in the random network and
+`r fmt(friend[[models[["BA"]]]], 1)` in the scale-free one – with an average of
+`r fmt(mean_k, 1)` connections in both. The difference is the variance:
+`r fmt(deg_var[[models[["ER"]]]], 1)` against `r fmt(deg_var[[models[["BA"]]]], 1)`.
+
+The curve shows more: in the random network neighbor degree is flat – no matter how connected I
+am myself. In the scale-free network it is precisely the **poorly** connected who have the
+best-connected neighbors: they hang on hubs. The assortativity coefficient condenses this into
+one number (`r fmt(s("BA", "Assortativität"), 3)`) and thereby hides how steeply the curve falls
+– another case where the distribution says more than the mean.
 
 ## Findings
 
 | | Random (ER) | Scale-free (BA) |
 |---|---|---|
-| Typical node | exists (degree ≈ 6) | does not exist – "scale-free" |
+| Typical node | exists (degree ≈ `r fmt(mean_k, 0)`) | does not exist – "scale-free" |
 | Hubs | none | yes, degree up to `r s("BA", "Max. Grad")` |
 | Brokerage | even | concentrated on a few |
 | Paths | short | even shorter (via hubs) |
-| Dense core | 4-core | none above 3 |
+| Dense core | `r er_core`-core | none above `r m_ba` |
 | Clustering | almost zero | almost zero – missing from the model |
 
-*Data:* `make sim` (Rust, seed 1, N = 10,000, m = 3), metrics with igraph
+**Limits.** Each network comes from a single run (seed 1) with $N = `r tex(num(n))`$; the numbers
+vary somewhat from run to run. Both models are idealizations: real networks have triangles,
+directions and weights that are missing here.
+
+*Data:* `make sim` (Rust, seed 1, $N = `r tex(num(n))`$, $m = `r m_ba`$), metrics with igraph
 `r packageVersion("igraph")`.
+
+**Further reading from Barabási.** chapters 3 ("Random Networks"), 4 ("The Scale-Free Property") and 7 ("Degree Correlations") of his textbook *Network Science* [@barabasi2016], free to read at <http://networksciencebook.com>.
 
 *Reproduce:* `make sim`, then `make report`.
 
 [Deutsche Fassung](../network_metrics.html)
+
+## References
+
+::: {#refs}
+:::

@@ -3,6 +3,7 @@ title: "Netzwerk-Kennzahlen: skalenfrei gegen zufällig"
 subtitle: "Verteilungen von acht Kennzahlen, mit Erklärung"
 date: today
 lang: de
+bibliography: references.bib
 format:
   html:
     embed-resources: true
@@ -31,18 +32,31 @@ knitr::read_chunk(here::here("analysis/R/network_metrics.R"))
 #| label: load
 ```
 
-Zwei Netze gleicher Größe – `r num(n)` Knoten, `r num(ecount(nets$BA))` Kanten,
-mittlerer Grad 6 – entstanden auf zwei Arten:
+**Die Frage.** Zwei Netze sind gleich groß und haben gleich viele Verbindungen. Sind sie dann
+auch gleich gebaut?
 
-- **Skalenfrei (Barabási–Albert):** Das Netz wächst; jeder Neue verbindet sich bevorzugt
-  mit Knoten, die schon viele Verbindungen haben.
-- **Zufall (Erdős–Rényi):** Dieselbe Zahl an Kanten, jede zwischen zwei zufällig gezogenen
-  Knoten. Kein Wachstum, keine Vorliebe. Das ist die Vergleichsbasis.
+**Die Antwort.** Nein: Gleicher Durchschnitt, aber völlig verschiedene Verteilungen – das
+gewachsene Netz hat Hubs mit bis zu `r s("BA", "Max. Grad")` Verbindungen, das Zufallsnetz
+keinen Knoten über `r s("ER", "Max. Grad")`. **Ein Mittelwert verrät fast nichts über ein
+Netzwerk; die Verteilung schon.**
 
-Gleiche Größe, gleicher Durchschnitt – und doch völlig verschiedene Verteilungen. Darum geht
-es auf dieser Seite: **Ein Mittelwert verrät fast nichts über ein Netzwerk; die Verteilung schon.**
+**Was du siehst.** Acht Kennzahlen, jede mit derselben Gliederung: warum sie zählt, ein
+Beispiel aus der Wirklichkeit, wie man das Bild liest, die Rechnung dahinter und was daraus
+folgt. Die Rechnungen lassen sich überspringen.
+
+Beide Netze haben `r num(n)` Knoten, `r num(ecount(nets$BA))` Kanten und den mittleren Grad
+`r fmt(mean_k, 1)`. Sie entstanden auf zwei Arten:
+
+- **Skalenfrei (Barabási–Albert, BA):** Das Netz wächst; jeder Neue verbindet sich mit
+  $m = `r m_ba`$ Knoten, bevorzugt mit solchen, die schon viele Verbindungen haben
+  ([Schritt 1](ba_powerlaw.html); @barabasi1999).
+- **Zufall (Erdős–Rényi, ER):** Dieselbe Zahl an Kanten, jede zwischen zwei zufällig gezogenen
+  Knoten [@erdos1959]. Kein Wachstum, keine Vorliebe. Das ist die Vergleichsbasis, das *Nullmodell*.
 
 ## Überblick
+
+**So liest du die Tabelle.** Jede Zeile ist eine Kennzahl für das ganze Netz. Die Abschnitte
+unten erklären sie einzeln und zeigen, wie sie sich über die Knoten verteilt.
 
 ```{r}
 #| label: tbl-summary
@@ -51,140 +65,267 @@ es auf dieser Seite: **Ein Mittelwert verrät fast nichts über ein Netzwerk; di
 
 ## 1 Grad {#grad}
 
-**Misst:** die Zahl der Verbindungen eines Knotens.
+**Warum das wichtig ist.** Der *Grad* $k_i$ zählt die Verbindungen von Knoten $i$: Freunde,
+Links, Flugrouten. Er ist die einfachste Kennzahl und bestimmt viele der anderen.
 
-**Bild:** Anteil der Knoten mit mindestens *k* Verbindungen, doppelt logarithmisch.
-Eine Gerade bedeutet Potenzgesetz, ein Abknicken bedeutet: Es gibt eine typische Größe.
+**Beispiel aus der Wirklichkeit.** Im weltweiten Flugnetz verbinden wenige Drehkreuze wie
+Frankfurt oder Atlanta Hunderte Ziele, die meisten Flughäfen nur eine Handvoll. Links im Web
+sind ähnlich ungleich verteilt [@albert1999].
+
+**So liest du das Bild.** Für jeden Grad $k$ zeigt die y-Achse, welcher Anteil der Knoten
+mindestens $k$ Verbindungen hat. Beide Achsen sind logarithmisch. Eine Gerade bedeutet ein
+Potenzgesetz, ein steiler Abbruch bedeutet: Es gibt eine typische Größe. Gestrichelt: die
+Theorie für jedes Modell.
 
 ```{r}
 #| label: fig-degree
-#| fig-cap: "Gradverteilung (komplementär kumulativ, log-log)"
+#| fig-cap: "Gradverteilung (komplementär kumulativ, log-log). Gestrichelt: exakte BA-Lösung bzw. Poisson-Verteilung."
 ```
 
-**Bedeutung:** Im Zufallsnetz haben fast alle Knoten 2 bis 12 Verbindungen, der größte
-`r s("ER", "Max. Grad")`. Im skalenfreien Netz fällt die Kurve als Gerade über zwei
-Größenordnungen; der größte Knoten hat `r s("BA", "Max. Grad")` Verbindungen – ein
-**Hub**, den es im Zufallsnetz praktisch nie gibt. Hubs sind das Markenzeichen
-skalenfreier Netze.
+**Die Rechnung.** Im Zufallsnetz ist jede der $N-1$ möglichen Kanten eines Knotens mit
+derselben kleinen Wahrscheinlichkeit $p = \langle k \rangle / (N-1)$ vorhanden, unabhängig von
+den anderen. Die Zahl der Kanten ist also binomialverteilt und für großes $N$ eine
+*Poisson-Verteilung*:
+$$
+p(k) = e^{-\langle k \rangle} \frac{\langle k \rangle^k}{k!} .
+$$
+Aufeinanderfolgende Werte stehen im Verhältnis
+$p(k+1)/p(k) = \langle k \rangle/(k+1)$. Sobald $k$ deutlich über dem Mittel liegt, schrumpft
+die Wahrscheinlichkeit mit jedem Schritt um einen wachsenden Faktor – schneller als jedes
+Potenzgesetz. Für das BA-Netz gilt die exakte Lösung aus Schritt 1,
+$P(K \ge k) = \frac{m(m+1)}{k(k+1)}$.
+
+**Was das heißt.** Im Zufallsnetz haben `r pct(er_in_range)` der Knoten zwischen
+`r er_range[[1]]` und `r er_range[[2]]` Verbindungen, der größte `r s("ER", "Max. Grad")`. Im
+skalenfreien Netz fällt die Kurve als Gerade über zwei Größenordnungen; der größte Knoten hat
+`r s("BA", "Max. Grad")` Verbindungen – ein **Hub**, den es im Zufallsnetz praktisch nie gibt.
+Hubs sind das Markenzeichen skalenfreier Netze.
 
 ## 2 Kürzeste Wege {#wege}
 
-**Misst:** für jedes Knotenpaar die kleinste Zahl an Schritten von einem zum anderen.
+**Warum das wichtig ist.** Wie viele Schritte trennen zwei Knoten? Davon hängt ab, wie schnell
+sich eine Nachricht, ein Gerücht oder ein Virus ausbreitet. Die *Distanz* $d_{ij}$ ist die
+kleinste Zahl an Kanten auf einem Weg von $i$ nach $j$.
 
-**Bild:** Anteil aller Paare je Distanz.
+**Beispiel aus der Wirklichkeit.** Stanley Milgram ließ in den 1960er-Jahren Briefe über Bekannte an eine Zielperson in Boston weiterreichen [@travers1969]. Die Briefe, die ankamen, brauchten nur wenige Stationen –
+daher die Redewendung von den „sechs Stufen“ zwischen zwei Menschen.
+
+**So liest du das Bild.** Für jede Distanz (x-Achse) zeigt die y-Achse, welcher Anteil aller
+Knotenpaare genau so weit auseinanderliegt.
 
 ```{r}
 #| label: fig-distance
 #| fig-cap: "Verteilung der kürzesten Wege über alle Knotenpaare"
 ```
 
-**Bedeutung:** Beide Netze sind **kleine Welten**: Bei `r num(n)` Knoten trennen zwei
+**Die Rechnung.** Im Zufallsnetz erreicht man von einem Knoten aus in einem Schritt etwa
+$\langle k \rangle$ Knoten, in zwei etwa $\langle k \rangle^2$, in $d$ Schritten
+$\langle k \rangle^d$ – solange das Netz noch wie ein Baum aussieht. Alle $N$ Knoten sind
+erreicht, wenn $\langle k \rangle^d = N$, also
+$$
+\ell \approx \frac{\ln N}{\ln \langle k \rangle} = `r tex(fmt(l_er_simple))` .
+$$
+Eine genauere Rechnung [@fronczak2004] ergibt
+$\ell \approx \frac{\ln N - \gamma_E}{\ln \langle k \rangle} + \frac12 = `r tex(fmt(l_er_refined))`$,
+mit der Euler-Konstante $\gamma_E \approx 0{,}577$; gemessen sind es
+`r fmt(s("ER", "Mittlere Distanz"))`. Die Distanz wächst nur mit dem *Logarithmus* der
+Netzgröße: Zehnmal mehr Knoten verlängern die Wege um einen festen Betrag, nicht um das
+Zehnfache. Im BA-Netz wächst sie noch langsamer, wie $\ln N / \ln \ln N$ [@bollobas2004]; diese Formel gibt nur das Wachstum an, keinen genauen Wert.
+
+**Was das heißt.** Beide Netze sind **kleine Welten**: Bei `r num(n)` Knoten trennen zwei
 beliebige Knoten im Mittel nur `r fmt(s("ER", "Mittlere Distanz"))` (Zufall) bzw.
 `r fmt(s("BA", "Mittlere Distanz"))` Schritte (skalenfrei). Im skalenfreien Netz ist die
-Welt noch kleiner, weil viele Wege über die Hubs abkürzen: Durchmesser
-`r s("BA", "Durchmesser")` statt `r s("ER", "Durchmesser")`.
+Welt noch kleiner, weil viele Wege über die Hubs abkürzen: Durchmesser – der längste aller
+kürzesten Wege – `r s("BA", "Durchmesser")` statt `r s("ER", "Durchmesser")`.
 
 ## 3 Clustering {#clustering}
 
-**Misst:** Wie viele meiner Kontakte kennen sich untereinander? 1 = alle, 0 = keiner.
+**Warum das wichtig ist.** Kennen sich meine Kontakte auch untereinander? In Freundeskreisen
+meist ja. Das *Clustering* misst diese Dichte: 1 heißt, alle meine Kontakte kennen sich, 0 heißt,
+keiner.
 
-**Bild:** mittleres Clustering der Knoten je Grad.
+**Beispiel aus der Wirklichkeit.** @watts1998 fanden für Filmschauspieler, das
+Stromnetz der westlichen USA und das Nervensystem des Fadenwurms *C. elegans* ein Clustering weit
+über dem eines Zufallsnetzes gleicher Größe – bei trotzdem kurzen Wegen.
+
+**So liest du das Bild.** Die Knoten sind nach Grad gruppiert; jeder Punkt zeigt das mittlere
+Clustering einer Gruppe.
 
 ```{r}
 #| label: fig-clustering
 #| fig-cap: "Lokales Clustering nach Grad (Mittelwert je Grad, Knoten mit Grad ≥ 2)"
 ```
 
-**Bedeutung:** In beiden Modellen kennen sich die Kontakte kaum (global
+**Die Rechnung.** Ein Knoten mit $k_i$ Kontakten hat $k_i(k_i-1)/2$ Kontaktpaare. Sind davon
+$T_i$ miteinander verbunden (jedes solche Paar bildet mit $i$ ein Dreieck), ist das lokale
+Clustering
+$$
+C_i = \frac{T_i}{k_i(k_i - 1)/2} .
+$$
+Die Tabelle zeigt die globale Variante: dreimal die Zahl der Dreiecke, geteilt durch die Zahl der
+verbundenen Dreiergruppen. Im Zufallsnetz ist jedes Kontaktpaar unabhängig mit Wahrscheinlichkeit
+$p = \langle k \rangle/(N-1)$ verbunden, also $C = p = `r tex(format(signif(c_er_theory, 2), decimal.mark = dec, scientific = FALSE))`$; gemessen
+`r format(signif(s("ER", "Clustering"), 2), decimal.mark = dec)`. Im BA-Netz fällt $C$ wie
+$(\ln N)^2/N$ [@fronczak2003], also ebenfalls gegen null.
+
+**Was das heißt.** In beiden Modellen kennen sich die Kontakte kaum (global
 `r format(signif(s("BA", "Clustering"), 2), decimal.mark = dec)` bzw.
 `r format(signif(s("ER", "Clustering"), 2), decimal.mark = dec)`). Echte soziale Netze
-liegen oft um Größenordnungen höher: Freunde meiner Freunde sind häufig auch meine Freunde. **Diese
+liegen oft um Größenordnungen höher: Freunde meiner Freunde sind häufig auch meine Freunde. Gerade deshalb bringen oft die *schwachen* Kontakte außerhalb dieser dichten Kreise neue Information, etwa bei der Jobsuche [@granovetter1973]. **Diese
 Eigenschaft fehlt dem BA-Modell** – ein bekannter Mangel, den erweiterte Modelle
-(z. B. mit Triadenschluss) beheben.
+(z. B. mit Triadenschluss: Wer zwei Leute kennt, stellt sie einander vor) beheben.
 
 ## 4 Betweenness (Vermittlerrolle) {#betweenness}
 
-**Misst:** Auf welchem Anteil aller kürzesten Wege liegt ein Knoten? Wer viel Betweenness
-hat, kontrolliert den Fluss – Information, Geld, Ansteckung.
+**Warum das wichtig ist.** Wer zwischen anderen steht, kontrolliert den Fluss – von Information,
+Geld oder Ansteckung. Die *Betweenness* misst, auf welchem Anteil der kürzesten Wege zwischen
+anderen Knoten ein Knoten liegt.
 
-**Bild:** Anteil der Knoten mit mindestens dieser Betweenness, log-log.
+**Beispiel aus der Wirklichkeit.** @padgett1993 erklärten den Aufstieg der Medici im
+Florenz des 15. Jahrhunderts mit ihrer Stellung im Netz aus Heiraten und Geschäften: Viele
+Familien waren nur über die Medici miteinander verbunden.
+
+**So liest du das Bild.** Für jeden Wert auf der x-Achse zeigt die y-Achse, welcher Anteil der
+Knoten mindestens so viel Betweenness hat. Beide Achsen logarithmisch.
 
 ```{r}
 #| label: fig-betweenness
 #| fig-cap: "Betweenness-Zentralität (normiert, komplementär kumulativ)"
 ```
 
-**Bedeutung:** Im skalenfreien Netz liegt der größte Hub auf
-`r pct(max(node_df$betweenness[node_df$model == models[["BA"]]]), 0.1)`
-aller kürzesten Wege, im Zufallsnetz der stärkste Vermittler auf
-`r pct(max(node_df$betweenness[node_df$model == models[["ER"]]]), 0.01)`.
-Vermittlungsmacht ist im skalenfreien Netz extrem ungleich verteilt – und genau diese
-Knoten trifft ein gezielter Angriff (Schritt 2).
+**Die Rechnung.** Sei $\sigma_{st}$ die Zahl der kürzesten Wege von $s$ nach $t$ und
+$\sigma_{st}(i)$ die Zahl derer, die durch $i$ führen. Dann ist
+$$
+b_i = \frac{1}{(N-1)(N-2)/2} \sum_{s < t,\; s, t \ne i} \frac{\sigma_{st}(i)}{\sigma_{st}} ,
+$$
+normiert auf die Zahl der Paare ohne $i$ [@freeman1977]. Eine nützliche Probe: Ein kürzester Weg
+der Länge $d$ hat $d - 1$ Zwischenstationen. Summiert über alle Knoten ist
+$\sum_i b_i \approx \ell - 1$, die gesamte „Vermittlungsarbeit“ liegt also durch die mittlere
+Distanz fest. Gleichmäßig verteilt bekäme jeder Knoten $(\ell - 1)/N$, im BA-Netz
+`r pct(b_even("BA"), 0.001)`. Die Frage ist nur, wie ungleich sie sich verteilt.
 
-## 5 Closeness (Nähe zu allen)
+**Was das heißt.** Im skalenfreien Netz liegt der größte Hub auf
+`r pct(b_max("BA"), 0.1)` der kürzesten Wege, das
+`r num(round(b_max("BA") / b_even("BA")))`-Fache des gleichmäßigen Anteils. Im Zufallsnetz
+erreicht der stärkste Vermittler `r pct(b_max("ER"), 0.01)`, das
+`r num(round(b_max("ER") / b_even("ER")))`-Fache. Vermittlungsmacht ist im skalenfreien Netz
+extrem ungleich verteilt – und genau diese Knoten trifft ein gezielter Angriff
+([Robustheit](robustness.html)).
 
-**Misst:** Kehrwert der mittleren Distanz zu allen anderen Knoten. Hoch = in wenigen
-Schritten überall.
+## 5 Closeness (Nähe zu allen) {#closeness}
 
-**Bild:** Verteilung über alle Knoten der größten Komponente.
+**Warum das wichtig ist.** Wer von allen anderen nur wenige Schritte entfernt ist, erfährt
+Neuigkeiten früh und verbreitet sie schnell. Die *Closeness* misst diese Nähe zum ganzen Netz.
+
+**Beispiel aus der Wirklichkeit.** Ein Paketdienst sucht den Standort für sein Verteilzentrum:
+Gesucht ist der Ort mit der kleinsten mittleren Entfernung zu allen Kunden – das ist der Knoten
+mit der höchsten Closeness.
+
+**So liest du das Bild.** Die Kurven zeigen, wie sich die Closeness über die Knoten der größten
+Komponente verteilt (eine geglättete Häufigkeitsverteilung). Rechts heißt: nah an allen.
 
 ```{r}
 #| label: fig-closeness
-#| fig-cap: "Closeness-Zentralität (normiert), Dichte"
+#| fig-cap: "Closeness-Zentralität (normiert), Dichte, Knoten der größten Komponente"
 ```
 
-**Bedeutung:** Anders als Grad und Betweenness ist Closeness auch im skalenfreien Netz
-**nicht** extrem verteilt: Selbst der Rand ist dank der Hubs nur wenige Schritte entfernt.
-Das ganze Netz rückt nach rechts – kürzere Wege für alle. Nähe ist in kleinen Welten
-billig; **Vermittlung ist teuer.**
+**Die Rechnung.** Die Closeness ist der Kehrwert der mittleren Distanz zu allen anderen:
+$$
+c_i = \frac{N - 1}{\sum_{j \ne i} d_{ij}} .
+$$
+Weil jede Distanz zwischen 1 und dem Durchmesser $D$ liegt, liegt $c_i$ zwischen $1/D$ und 1. In
+einer kleinen Welt ist $D$ klein, also kann sich die Closeness gar nicht über Größenordnungen
+spreizen – anders als Grad und Betweenness, die keine solche Grenze haben.
 
-## 6 PageRank (Ansehen)
+**Was das heißt.** Der nächste Knoten ist im BA-Netz nur
+`r fmt(close_ratio[[models[["BA"]]]], 1)`-mal so nah an allen wie der fernste, im Zufallsnetz
+`r fmt(close_ratio[[models[["ER"]]]], 1)`-mal. Selbst der Rand ist dank der Hubs nur wenige
+Schritte entfernt, und das ganze skalenfreie Netz rückt nach rechts – kürzere Wege für alle.
+Nähe ist in kleinen Welten billig; **Vermittlung ist teuer.**
 
-**Misst:** Wichtig ist, wer von Wichtigen verlinkt wird – das Prinzip der Google-Suche.
-Hier skaliert, sodass der Durchschnitt 1 ist.
+## 6 PageRank (Ansehen) {#pagerank}
 
-**Bild:** Anteil der Knoten mit mindestens diesem PageRank, log-log.
+**Warum das wichtig ist.** Nicht jede Verbindung zählt gleich: Ein Link von einer angesehenen
+Seite wiegt mehr als einer von einer unbekannten. Der *PageRank* misst dieses rekursive
+Ansehen.
+
+**Beispiel aus der Wirklichkeit.** @brin1998 beschrieben mit dem PageRank das Verfahren,
+mit dem Google Suchergebnisse ordnete: Wichtig ist, wer von Wichtigen verlinkt wird.
+
+**So liest du das Bild.** Der PageRank ist hier so skaliert, dass der Durchschnitt 1 ist. Für
+jeden Wert zeigt die y-Achse den Anteil der Knoten mit mindestens diesem PageRank, beide Achsen
+logarithmisch.
 
 ```{r}
 #| label: fig-pagerank
 #| fig-cap: "PageRank × N (Mittel = 1), komplementär kumulativ"
 ```
 
-**Bedeutung:** Im skalenfreien Netz hat der angesehenste Knoten das
+**Die Rechnung.** Ein Zufallssurfer folgt mit Wahrscheinlichkeit $d = 0{,}85$ einer zufälligen
+Kante seines Knotens und springt sonst an einen zufälligen Knoten. Der PageRank ist der Anteil
+der Zeit, den er bei jedem Knoten verbringt:
+$$
+\mathrm{PR}_i = \frac{1-d}{N} + d \sum_j A_{ij}\, \frac{\mathrm{PR}_j}{k_j} ,
+$$
+mit $A_{ij} = 1$, wenn $i$ und $j$ verbunden sind. In einem ungerichteten Netz ohne Sprünge
+($d = 1$) löst $\mathrm{PR}_i = k_i / \sum_j k_j$ diese Gleichung: Einsetzen ergibt
+$\sum_j A_{ij}\, \frac{1}{\sum k} = \frac{k_i}{\sum k}$. Mal $N$ genommen ist das
+$k_i / \langle k \rangle$. Ohne Richtung ist PageRank also im Kern der Grad; die Sprünge ziehen
+alle Werte etwas Richtung 1. Im Web, wo Links eine Richtung haben, ist das anders.
+
+**Was das heißt.** PageRank und Grad korrelieren hier mit
+`r fmt(pr_cor[[models[["BA"]]]], 4)` (BA) bzw. `r fmt(pr_cor[[models[["ER"]]]], 4)` (ER). Im
+skalenfreien Netz hat der angesehenste Knoten das
 `r num(round(pr_ratio[[models[["BA"]]]]))`-Fache des unbedeutendsten, im Zufallsnetz das
 `r num(round(pr_ratio[[models[["ER"]]]]))`-Fache. Ansehen folgt hier dem Grad – das ist die
-Brücke zu Barabásis Erfolgsgesetzen: Erfolg ist eine Netzwerkgröße, keine Eigenschaft
-des Einzelnen.
+Brücke zu Barabásis Erfolgsgesetzen [@barabasi2018]: Erfolg hängt am Netz, nicht nur an der Leistung des
+Einzelnen.
 
 ## 7 k-Kern (fester Kern) {#kern}
 
-**Misst:** Den größten Teil des Netzes, in dem jeder Knoten mindestens *k* Nachbarn
-**innerhalb** dieses Teils hat. Die Kernzahl eines Knotens ist das größte solche *k*.
-Hohe Kernzahl = Teil eines dichten, belastbaren Zentrums.
+**Warum das wichtig ist.** Ein Hub kann ein Stern sein – viele Kontakte, die einander nicht
+kennen – oder Teil eines dichten, belastbaren Zentrums. Der *k-Kern* trennt beides: Er ist der
+größte Teil des Netzes, in dem jeder Knoten mindestens $k$ Nachbarn **innerhalb** dieses Teils
+hat. Die *Kernzahl* eines Knotens ist das größte $k$, für das er noch zum $k$-Kern gehört
+[@seidman1983].
 
-**Bild:** Anteil der Knoten je Kernzahl.
+**Beispiel aus der Wirklichkeit.** @kitsak2010 zeigten, dass die Kernzahl besser
+als der Grad vorhersagt, wie weit sich eine Ansteckung von einem Knoten aus ausbreitet: Wer im
+dichten Kern sitzt, steckt mehr an als ein Hub am Rand.
+
+**So liest du das Bild.** Jeder Balken zeigt den Anteil der Knoten mit dieser Kernzahl.
 
 ```{r}
 #| label: fig-coreness
 #| fig-cap: "Verteilung der Kernzahl"
 ```
 
-**Bedeutung:** Eine Überraschung: Im BA-Netz haben **alle** Knoten die Kernzahl 3.
-Das folgt aus der Bauregel. Jeder Knoten hat mindestens 3 Nachbarn, also gehört das ganze
-Netz zum 3-Kern. Für den 4-Kern streicht man alle Knoten mit weniger als 4 Nachbarn: zuerst
-den zuletzt Gekommenen (er hat genau seine 3 eigenen Kanten), dann den davor, dem jetzt
-ebenfalls nur seine 3 eigenen Kanten bleiben – und so weiter, bis nichts übrig ist.
-Hubs sind hier Sterne, keine dichten Klubs. Das Zufallsnetz hat dagegen eine Schale schwach
-verbundener Knoten um einen 4-Kern mit
-`r pct(mean(node_df$coreness[node_df$model == models[["ER"]]] == 4))` der Knoten.
+**Die Rechnung.** Den $k$-Kern findet man durch Schälen: Entferne alle Knoten mit weniger als
+$k$ Nachbarn, dann erneut alle, die dadurch unter $k$ gefallen sind, bis sich nichts mehr ändert.
+Im BA-Netz lässt sich das Ergebnis beweisen. Jeder Knoten kommt mit $m = `r m_ba`$ Kanten an,
+hat also mindestens $m$ Nachbarn: Das ganze Netz ist der $m$-Kern. Für den $(m+1)$-Kern schält
+man rückwärts in der Ankunftsreihenfolge. Der zuletzt Gekommene hat nur seine $m$ eigenen
+Kanten und fällt weg. Der davor hatte seine $m$ eigenen Kanten plus Kanten von Späteren – die
+sind aber schon weg, also fällt auch er. So geht es weiter bis zur Startgruppe, deren
+$m+1$ Knoten untereinander je nur $m$ Nachbarn haben. Nichts bleibt übrig.
+
+**Was das heißt.** Eine Überraschung: Im BA-Netz haben **alle** Knoten die Kernzahl
+`r m_ba`. Hubs sind hier Sterne, keine dichten Klubs. Das Zufallsnetz hat dagegen eine Schale
+schwach verbundener Knoten um einen `r er_core`-Kern mit
+`r pct(mean(by_model("ER", "coreness") == er_core))` der Knoten.
 
 ## 8 Nachbargrad (Wer verbindet sich mit wem?) {#nachbargrad}
 
-**Misst:** den mittleren Grad meiner Nachbarn, aufgetragen gegen meinen eigenen Grad.
-Steigt die Kurve, verbinden sich Große mit Großen (*assortativ*, typisch für soziale Netze);
-fällt sie, hängen Kleine an Großen (*disassortativ*, typisch für Technik- und Biologienetze).
+**Warum das wichtig ist.** Verbinden sich Vielvernetzte bevorzugt miteinander oder mit
+Wenigvernetzten? Das prägt, wie sich etwas ausbreitet und wie verletzlich ein Netz ist.
 
-**Bild:** mittlerer Nachbargrad je Grad.
+**Beispiel aus der Wirklichkeit.** @newman2002 fand: In sozialen Netzen wie Koautorschaften
+verbinden sich Große eher mit Großen (*assortativ*); im Internet, im Web und in Protein-Netzen
+hängen eher Kleine an Großen (*disassortativ*).
+
+**So liest du das Bild.** Die Knoten sind nach ihrem eigenen Grad gruppiert (x-Achse); die
+y-Achse zeigt den mittleren Grad ihrer Nachbarn. Steigt die Kurve, ist das Netz assortativ;
+fällt sie, disassortativ.
 
 ```{r}
 #| label: fig-knn
@@ -195,11 +336,23 @@ fällt sie, hängen Kleine an Großen (*disassortativ*, typisch für Technik- un
 #| label: friend-paradox
 ```
 
-**Bedeutung:** In beiden Netzen gilt das *Freundschaftsparadox*: Deine Freunde haben im
-Mittel mehr Freunde als du, weil Vielvernetzte in vielen Freundeslisten auftauchen. Folgt man
-einer zufälligen Kante, landet man im Zufallsnetz bei Grad
-`r fmt(friend[[models[["ER"]]]], 1)`, im skalenfreien Netz bei `r fmt(friend[[models[["BA"]]]], 1)`
-– bei durchschnittlich 6 Verbindungen in beiden.
+**Die Rechnung.** Folgt man einer zufälligen Kante, landet man bei einem Knoten mit Grad $k$ mit
+Wahrscheinlichkeit $k\,p(k)/\langle k \rangle$ – Vielvernetzte sind an mehr Kanten beteiligt.
+Der mittlere Grad dort ist
+$$
+\sum_k k \cdot \frac{k\, p(k)}{\langle k \rangle}
+= \frac{\langle k^2 \rangle}{\langle k \rangle}
+= \langle k \rangle + \frac{\mathrm{Var}(k)}{\langle k \rangle} ,
+$$
+denn $\langle k^2 \rangle = \langle k \rangle^2 + \mathrm{Var}(k)$. Sobald die Grade überhaupt
+schwanken, ist das größer als $\langle k \rangle$ [@feld1991]. Die *Assortativität* $r$ ist die
+Korrelation der Grade an beiden Enden einer Kante: positiv assortativ, negativ disassortativ.
+
+**Was das heißt.** In beiden Netzen gilt das *Freundschaftsparadox*: Deine Freunde haben im Mittel mehr Freunde als du. @christakis2010 nutzten das als Frühwarnsystem: Freunde zufällig ausgewählter Studierender erkrankten im Mittel früher an Grippe als die zufällig Ausgewählten selbst. Folgt man einer zufälligen Kante, landet man im Zufallsnetz bei Grad
+`r fmt(friend[[models[["ER"]]]], 1)`, im skalenfreien Netz bei
+`r fmt(friend[[models[["BA"]]]], 1)` – bei durchschnittlich `r fmt(mean_k, 1)` Verbindungen in
+beiden. Der Unterschied ist die Varianz: `r fmt(deg_var[[models[["ER"]]]], 1)` gegen
+`r fmt(deg_var[[models[["BA"]]]], 1)`.
 
 Die Kurve zeigt mehr: Im Zufallsnetz ist der Nachbargrad flach – egal, wie vernetzt ich
 selbst bin. Im skalenfreien Netz haben gerade die **wenig** Vernetzten die vernetztesten
@@ -211,16 +364,27 @@ noch ein Fall, in dem die Verteilung mehr sagt als der Mittelwert.
 
 | | Zufall (ER) | Skalenfrei (BA) |
 |---|---|---|
-| Typischer Knoten | existiert (Grad ≈ 6) | existiert nicht – „skalenfrei“ |
+| Typischer Knoten | existiert (Grad ≈ `r fmt(mean_k, 0)`) | existiert nicht – „skalenfrei“ |
 | Hubs | keine | ja, Grad bis `r s("BA", "Max. Grad")` |
 | Vermittlung | gleichmäßig | konzentriert auf wenige |
 | Wege | kurz | noch kürzer (über Hubs) |
-| Dichter Kern | 4-Kern | keiner über 3 |
+| Dichter Kern | `r er_core`-Kern | keiner über `r m_ba` |
 | Clustering | fast null | fast null – fehlt dem Modell |
 
-*Daten:* `make sim` (Rust, Seed 1, N = 10.000, m = 3), Kennzahlen mit igraph
+**Grenzen.** Beide Netze stammen aus je einem Lauf (Seed 1) mit $N = `r tex(num(n))`$; die
+Zahlen streuen von Lauf zu Lauf etwas. Beide Modelle sind Idealisierungen: Echte Netze haben
+Dreiecke, Richtungen und Gewichte, die hier fehlen.
+
+*Daten:* `make sim` (Rust, Seed 1, $N = `r tex(num(n))`$, $m = `r m_ba`$), Kennzahlen mit igraph
 `r packageVersion("igraph")`.
+
+**Mehr von Barabási.** Kapitel 3 („Random Networks“), 4 („The Scale-Free Property“) und 7 („Degree Correlations“) seines Lehrbuchs *Network Science* [@barabasi2016], frei lesbar unter <http://networksciencebook.com>.
 
 *Reproduzieren:* `make sim`, dann `make report`.
 
 [English version](en/network_metrics.html)
+
+## Literatur
+
+::: {#refs}
+:::

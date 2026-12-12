@@ -12,44 +12,55 @@
 # Texts with TeX use literal strings ('''), where a backslash stays a backslash.
 
 [degree.everyday]
-question = "Who has the most contacts?"
-headline = "The top 5% of nodes hold {top5}% of all links."
+question = "Why do a few get almost everything?"
+headline = "The top 5% of dots hold {top5}% of all links."
 bar = "top5"
+compare = "{top5}% of links"
+mark = "top5"
 ba = """
-Whoever arrives early and already has many contacts gets most of the new ones: \
-the rich get richer. That is how stars emerge in followers, citations and links on the web.
+Outlined are the top 5%, the hubs: dots with very many links. \
+The biggest has {kmax}; the average is {mean}. \
+Newcomers prefer dots that already have many. Quality plays no part here.
 
-In this model it has nothing to do with quality, only with timing and chance. \
-A small head start grows on its own."""
+In 2013 "Robert Galbraith" published a crime novel: good reviews, few buyers. \
+Then it emerged that J. K. Rowling wrote it. It shot to the top of the bestseller lists."""
 er = """
-Here the links are handed out blindly. Almost everyone has about the same number, and there are no stars.
+Here the links are handed out by lottery. Even the outlined top 5% have only a few more than the rest. \
+The biggest has {kmax}; the average is {mean}. There are no hubs.
 
-This is what the world would look like if nobody favored those who are already known. \
-Real networks look different, and that shows: attention follows attention."""
+Body height is spread like this: nobody is ten times as tall as the average. \
+Followers, citations and web links are not. There, a few have many times the rest."""
 fitness = """
-Here it is not just about who arrives early, but also about how attractive someone is: their fitness. \
-A good song, a strong paper, a useful product attracts more links.
+Every dot has a quality from 0 to 1. The biggest hub has {hub_eta}; the average is 0.50. \
+It was dot number {hub_rank} to join. Of the ten biggest, {late} came after the first 10%.
 
-The biggest hub has fitness {hub_eta} (average 0.50) and arrived as number {hub_rank}. \
-Of the ten biggest, {late} arrived only after the first tenth. \
-Quality amplifies a head start but does not replace it: fit latecomers grow faster, \
-but they overtake early, less fit hubs only after a very long time."""
+Google came in 1998, years after Yahoo, and overtook them all. \
+That is the exception: in the model, a latecomer needs a big lead in quality and much time."""
+
+[degree.everyday.takeaway]
+ba = "Don't read a small reach as a verdict on your work. And don't read someone else's large reach as proof of their quality."
+er = "Ask, when success is extremely unequal, not only who is better. Ask, too, what is feeding on itself."
+fitness = "Don't count on a little more quality if you come late. You need much more of it, and patience."
 
 [degree.understand]
 label = "Degree"
-summary = "{n} nodes · biggest hub: {kmax} links · mean {mean}"
-measures = "Number of links a node has."
-reading = "Share of nodes with at least $k$ links, log-log."
+summary = "{n} dots · biggest hub: {kmax} links · mean {mean}"
+measures = "Degree: the number of links a dot has (technical term: node). A dot can be a person, a website or a paper; a link a friendship, a hyperlink or a citation. A hub is a dot with far more links than average."
+reading = "Each point of the curve shows: what share has at least $k$ links? Both axes are compressed: each tick is a multiple of the one before (log-log). So 2 and 2,000 contacts fit in one picture."
 axes = ["Degree k", "Share with degree ≥ k"]
 ba = """
-Almost a straight line: a power law – few hubs, very many small nodes. \
-Orange: BA theory $m(m+1)/(k(k+1))$."""
+Almost a straight line. That means: each time $k$ doubles, the share drops to about a quarter, without end. \
+That is why there are a few giants and very many small dots, as with links on the web (technical term: power law). \
+Orange: the theory's prediction."""
 er = """
-Drops off steeply: almost all nodes sit close to the mean, and there are no hubs. \
-Orange: Poisson distribution."""
+The curve drops off steeply: almost all dots sit close to the mean, and a dot with ten times as many does not occur. \
+That is how body heights are distributed, not followers. \
+Orange: the prediction for blindly handed-out links (technical term: Poisson distribution)."""
 fitness = """
-Wider than in the BA network: the tail reaches further, the biggest hubs are bigger. \
-The ten biggest have a mean fitness of {fit_top}. No orange curve: there is only a law for large k with a log correction, no exact formula as in the BA model."""
+Wider than in the BA network: the curve reaches further right, the biggest hubs are bigger. \
+The ten biggest have a mean quality (fitness) of {fit_top}.
+
+No orange curve: there is no exact formula for this model."""
 
 [degree.maths]
 fitness_link = "reports/en/fitness.html"
@@ -89,39 +100,52 @@ Overtaking: a latecomer $j$ with $\eta_j > \eta_i$ overtakes $i$ at time
 $t^* = \left(\dfrac{t_j^{\,\eta_j}}{t_i^{\,\eta_i}}\right)^{1/(\eta_j - \eta_i)}$
 A small fitness gap in the denominator makes $t^*$ astronomically large.'''
 [distance.everyday]
-question = "How far is everyone from everyone else?"
-headline = "On average, {avg} steps lie between any two nodes."
+question = "How many handshakes separate me from anyone?"
+headline = "On average, {avg} steps lie between any two dots."
+compare = "{avg} steps"
 ba = """
-Everyone has only a few direct contacts, and yet everyone reaches everyone else through a handful of links: \
-the "six degrees of separation".
+Every dot has only a few direct links. Still, on average only {avg} steps separate two dots. \
+Hubs, dots with very many links, are shortcuts: the shortest path often runs through them.
 
-Hubs act like airline hubs: almost every trip goes through them. \
-The shortest path to a stranger usually runs through a well-connected person."""
+In 1967 Stanley Milgram had letters passed through acquaintances to a stranger in Boston. \
+Letters that arrived went through a little over five people: about six steps."""
 er = """
-Random links make the world small too, but it takes more detours, because there are no hubs.
+Even without hubs, only {avg} steps lie between two dots on average. \
+Right now {connected}% of all pairs have any path to each other. \
+Add a few more links and the islands suddenly merge.
 
-As long as there are too few links, the network falls apart into islands: \
-right now only {connected}% of all pairs can reach each other at all."""
+Whoever moves to a new city lives on an island at first. \
+A few contacts outside, and the islands become a continent: almost everyone is within reach."""
 fitness = """
-Even shorter than in the BA network: the fit hubs grow bigger and so make better hubs for traffic. \
-Almost every path runs through one of them."""
+On average, {avg} steps lie between two dots. \
+With quality, the biggest hubs grow even bigger, and many paths run through them. That usually shortens the paths further.
+
+That is how many flights connect through Frankfurt or Atlanta. \
+One big hub airport links two small towns with a single change of planes."""
+
+[distance.everyday.takeaway]
+ba = "Ask acquaintances when you look for a job: it is often only a few steps away. Finding the path is hard; most of Milgram's letters never arrived."
+er = "Make a few contacts beyond your own circle when you are new. Even a few connect you to almost everyone."
+fitness = "Look for one good link to a big hub. It brings you close to many others, even if real hubs have little time."
 
 [distance.understand]
 label = "Shortest paths"
 summary = "Mean distance {avg} · diameter {diam} · connected: {connected}% of pairs"
-measures = "Smallest number of steps between two nodes."
-reading = "Share of connected node pairs per distance."
+measures = "Distance: the smallest number of steps from one dot to another; a step is one link. Diameter: the largest distance in the network."
+reading = "For each distance: what share of all connected pairs lies that far apart. The highest bar is the typical distance."
 axes = ["Distance (steps)", "Share of pairs"]
-ba = "Few steps despite many nodes: a small world. Hubs shorten the paths."
+ba = """
+Few steps despite many dots: a small world. \
+Hubs shorten the paths, the way a hub airport connects two small towns with one change of planes."""
 er = """
-A small world too, but without hubs the paths are longer. \
-While the network is fragmented, only reachable pairs count."""
-fitness = "Even fewer steps than in the BA network: bigger hubs shorten the paths more."
+A small world too, but without hubs the peak sits further right: paths are longer. \
+While the network is fragmented, only pairs that can reach each other count."""
+fitness = "Usually even fewer steps than in the BA network: bigger hubs shorten the paths more, and the peak moves left."
 
 [distance.maths]
 link = "reports/en/network_metrics.html#wege"
 ba = '''
-Ultra-small world for $\gamma = 3$ (Cohen & Havlin 2003); in the random network, by contrast, the small world on the right:
+For $\gamma = 3$ (BA) slightly smaller than the random network's small world (Bollobás & Riordan 2004; Cohen & Havlin 2003); ultra-small, $\ln \ln N$, only for $2 < \gamma < 3$:
 $\langle d \rangle \sim \dfrac{\ln N}{\ln \ln N} \quad \text{instead of} \quad \langle d \rangle \sim \dfrac{\ln N}{\ln \langle k \rangle}$
 
 Live: $\langle d \rangle$ = {avg}, diameter {diam}; $\ln N / \ln \ln N$ = {pred_ba}
@@ -144,37 +168,44 @@ Live: $\langle d \rangle$ = {avg}, diameter {diam}
 
 The formula describes how $\langle d \rangle$ grows with $N$, not the exact value.'''
 [clustering.everyday]
-question = "Do my contacts know each other?"
-headline = "On average, {c_pct}% of a node's contacts know each other."
+question = "Do my friends know each other?"
+headline = "On average, {c_pct}% of a dot's contacts know each other."
+compare = "{c_pct}% know each other"
 ba = """
-In real circles of friends, many friends know each other, often one pair in ten or more. \
-Here almost never: the model explains stars, but not cliques.
+A dot's contacts almost never know each other here. \
+The rule makes hubs, but no cliques. That is a limit of the model, not a finding about the world.
 
-So a model built only on "the rich get richer" misses \
-how groups stick together and keep news among themselves."""
+Real friends often know each other. \
+In 1973 Mark Granovetter found that people who got jobs through contacts more often heard of them from acquaintances than from close friends."""
 er = """
-With purely random contacts, your acquaintances almost never know each other.
+If links are handed out by lottery, a dot's contacts almost never know each other. \
+Triangles, three dots all linked to each other, form only by chance.
 
-Real circles of friends are different, and that shows: \
-we meet people through people, not by chance."""
+Real circles of friends are different, because we meet people through people. \
+A friend introduces you to a friend at their party, and there is a triangle."""
 fitness = """
-Here contacts know each other more often than in the plain BA network. \
-Newcomers prefer to attach to the same few fit hubs, and those are often linked themselves: \
-that is how triangles form.
+Newcomers often attach to the same few hubs. \
+If those hubs are linked themselves, a triangle forms. That does not explain circles of friends.
 
-It still does not explain circles of friends. The triangles hang on hubs, not on groups that all know each other."""
+It is like a village where every newcomer knows the baker and the mayor. \
+Those two know each other, but the newcomers still do not know one another."""
+
+[clustering.everyday.takeaway]
+ba = "Ask casual acquaintances too. Your close circle often knows what you already know."
+er = "Seek out other circles on purpose. New contacts mostly form where your network is already dense."
+fitness = "Don't mistake shared acquaintances for a circle of friends. Knowing the same hubs does not mean knowing each other."
 
 [clustering.understand]
 label = "Clustering"
 summary = "Mean clustering {c}"
-measures = "How many of my contacts know each other (0 to 1)."
-reading = "Mean clustering per degree, x on a log scale."
+measures = "Clustering: what share of my contacts know each other? 0 means none, 1 means all. Every linked pair among my contacts forms a triangle with me."
+reading = "Mean clustering for dots with the same degree, x compressed (log scale). On the left the dots with few contacts, on the right the hubs."
 axes = ["Degree k", "Mean clustering"]
-ba = "Small, and falling as the network grows: it lacks the triangles of real social networks."
-er = "Almost zero: triangles form only by chance."
+ba = "Small, and falling as the network grows: the model lacks the triangles of real circles of friends, where often a good part of the friends know each other."
+er = "Almost zero: triangles form only by chance, no matter how many contacts someone has."
 fitness = """
-Higher than in the BA network. A newcomer with two edges has clustering 1 if its two targets are linked. \
-In the fitness network, many aim at the same fit hubs."""
+A newcomer with two links has clustering 1 if its two targets are linked. \
+In the fitness network, many aim at the same hubs; that can yield more triangles than in the BA network."""
 
 [clustering.maths]
 link = "reports/en/network_metrics.html#clustering"
@@ -199,40 +230,48 @@ Local, with $L_i$ = edges between the neighbors of $i$:
 $C_i = \dfrac{2 L_i}{k_i (k_i - 1)}$
 
 A node with $k = 2$ has $C = 1$ if its two targets are linked, otherwise 0.
-Fitness concentrates the targets on a few hubs, so more newcomers close a triangle.
+Fitness concentrates the targets on a few hubs, so more newcomers can close a triangle; the live value shows whether they do.
 
 Live: $\langle C \rangle$ = {c}; for comparison, the BA order of magnitude $(\ln N)^2 / N$ = {pred_ba}'''
 [betweenness.everyday]
-question = "Who connects the others?"
+question = "Who does everything run through?"
 headline = "{top}% of all shortest paths run through the most important broker."
 bar = "top"
+compare = "{top}% of paths"
+mark = "top5"
 ba = """
-A few nodes carry a large share of the traffic, like airline hubs, \
-major internet exchanges or a wholesaler in a supply chain.
+Outlined are the biggest hubs. A large share of all shortest paths runs through them. \
+If a random dot fails, you barely notice. If the hubs fail on purpose, many paths break.
 
-If some random node fails, you barely notice. If a broker is taken out on purpose, \
-many paths get longer or break: robust against chance, vulnerable to attack."""
+When staff at Frankfurt airport go on strike, hundreds of flights are cancelled. \
+Travellers get stranded far from Frankfurt."""
 er = """
-The load is spread over many shoulders, and no single node is irreplaceable. \
-In exchange, the shortcuts are missing: paths are longer.
+Without hubs, the load spreads over many dots, the outlined ones included. \
+If the biggest are taken out on purpose, the network falls apart sooner than by chance. Networks with hubs fall apart much sooner.
 
-A targeted attack hits this network hardly harder than a random failure."""
+Like a web of country roads without motorway junctions: \
+paths are longer, but no single crossing brings everything to a halt."""
 fitness = """
-Even more concentrated than in the BA network: a few fit hubs carry a large share of the traffic.
+With quality, the outlined hubs grow even bigger. \
+In the large runs the network falls apart once the biggest 18% fail on purpose. Without quality it holds until 27%.
 
-That makes the network even more sensitive to targeted attacks. In the report with 10,000 nodes \
-it falls apart once the biggest 18% are taken out on purpose, the BA network only at 27%. \
-Both cope equally well with random failures."""
+The more runs through a few providers, the more depends on them. \
+When a big cloud provider fails, many websites stop at once."""
+
+[betweenness.everyday.takeaway]
+ba = "Watch whether a lot hangs on a single person, client or platform for you. Whoever brokers between groups is needed."
+er = "Spread what matters over several shoulders. It is slower, but then no single failure brings everything to a halt."
+fitness = "Check what you depend on. The more runs through one platform, the harder its failure hits you."
 
 [betweenness.understand]
 label = "Betweenness (brokers)"
 summary = "The biggest broker lies on {top}% of all shortest paths"
-measures = "Share of all shortest paths that run through a node: who brokers?"
-reading = "Share of nodes with at least this value, log-log."
+measures = "Betweenness: the share of all shortest paths between two other dots that run through this dot. A high value marks a broker without whom many paths would get longer."
+reading = "Share of dots with at least this value, both axes compressed (log-log). The further right the curve reaches, the more powerful the biggest broker."
 axes = ["Betweenness", "Share with value ≥ x"]
-ba = "Brokerage clusters at a few hubs – a targeted attack hits them."
-er = "Brokerage is spread widely, no node is irreplaceable."
-fitness = "Even more concentrated at a few hubs than in the BA network: a targeted attack hits hardest here."
+ba = "Brokerage clusters at a few hubs, like air traffic at hub airports. Taking out the hubs on purpose (an attack) hits exactly them."
+er = "Brokerage is spread widely: the curve ends early. A targeted attack hits this network harder than chance, but far less than networks with hubs."
+fitness = "The biggest hubs are bigger than in the BA network. A targeted attack hits hardest here: the network falls apart after 18% instead of 27%."
 
 [betweenness.maths]
 fitness_link = "reports/en/robustness.html#schwelle"
@@ -269,36 +308,44 @@ with 10,000 nodes, BA and fitness both fall apart at 84%. A targeted attack, how
 removes the hubs first, and with them $\kappa$ drops fast.'''
 [core.everyday]
 question = "Is there a hard core?"
-headline = "{core_share}% of nodes belong to the innermost core (level {kcore})."
+headline = "{core_share}% of dots belong to the network's tightest core."
 bar = "core_share"
+compare = "{core_share}% in the core"
 ba = """
-There is no inner circle here whose members support each other: \
-everyone hangs on the network with exactly {m} links, stars included.
+Peel the network like an onion: remove every dot with one link, then with two, and so on. \
+Here all dots drop out at the same layer, at {m} links. The hubs too.
 
-Stars here are stars with many fans, not a club of stars who know each other."""
+A singer with millions of fans has many contacts. \
+But the fans hardly know each other. They hang on her, not on one another."""
 er = """
-Peel off the weakly connected nodes one by one, and a hard core remains \
-in which everyone has several contacts inside the core.
+Peel off the weakly linked dots, and a hard core remains. \
+Everyone in it has at least {kcore} links to others in the core.
 
-A core like that holds a network together when things break away at the edge. \
-A club survives as long as its regulars stay, even when the occasional guests leave."""
+A club survives as long as its regulars stay. \
+The occasional guests may leave; the core holds."""
 fitness = """
-As in the BA network: everyone arrives with exactly {m} links. \
-Fitness decides who gets the edges, not how many each newcomer brings.
+As without quality, every newcomer brings exactly {m} links. \
+Quality decides who gets them, not how many. When peeling, all dots again drop out at the same layer.
 
-Here, too, there is no inner circle, only very large stars."""
+So a singer with millions of fans belongs to no tighter circle than any of her fans. \
+Popularity alone builds no core."""
+
+[core.everyday.takeaway]
+ba = "Don't mistake many contacts for support. A core forms only where the people are also linked to each other."
+er = "Look after a few people who also know and support each other. They carry more than many loose contacts."
+fitness = "Watch who holds you when others leave. Many contacts alone are not yet a core."
 
 [core.understand]
 label = "k-core"
 summary = "Highest core number {kcore}"
-measures = "Largest $k$ for which the node lies in a subnetwork where everyone has ≥ k neighbors inside it."
-reading = "Share of nodes per core number."
-axes = ["Core number", "Share of nodes"]
+measures = "The $k$-core is the largest subnetwork in which everyone has at least $k$ neighbors inside it. A dot's core number is the largest $k$ whose core it belongs to."
+reading = "Share of dots per core number. A tall bar on the right means a large, dense core."
+axes = ["Core number", "Share of dots"]
 ba = """
-All have exactly m: every newcomer brings m edges, no denser cores form. \
-Hubs are stars, not clubs."""
-er = "Core numbers vary: a denser core, plus a fringe of weakly connected nodes."
-fitness = "As in the BA network, all have exactly m: fitness redistributes the edges, no denser cores form."
+All have core number exactly m: every newcomer brings m links, no denser cores form. \
+Not around the hubs either: their neighbors are hardly linked to each other."""
+er = "Core numbers vary: a denser core, plus a fringe of weakly connected dots, like regulars and passing trade."
+fitness = "As in the BA network, all have core number exactly m: fitness redistributes the links, no denser cores form."
 
 [core.maths]
 link = "reports/en/network_metrics.html#kern"
@@ -325,34 +372,42 @@ Peeling in reverse order of arrival, the newest has only $m$.
 So the core number is exactly $m$ for all (here $m$ = {m}). Live: highest core number {kcore}'''
 [neighbour.everyday]
 question = "Do my friends have more friends than I do?"
-headline = "At the end of a random link sits someone with {friend} contacts on average. The overall average is {mean}."
+headline = "Whoever sits at the end of a link has {friend} contacts on average. Overall: {mean}."
+compare = "{friend} contacts"
+mark = "top5"
 ba = """
-The friendship paradox: on average, your friends have more friends than you do. \
-Not because you are unpopular, but because well-connected people show up on many friend lists. \
-In the BA network the effect is strong, because almost everyone hangs on a hub.
+The outlined hubs show up on very many contact lists. \
+So your contact has more contacts than you on average: the friendship paradox. It is not you; it is how the counting works.
 
-In practice: to spot a flu wave early or to distribute scarce vaccine doses well, \
-ask random people for one of their contacts. That contact is better connected on average."""
+Researchers used this at Harvard in 2009. They had random students each name a friend. \
+Among the friends, the flu wave arrived about two weeks earlier."""
 er = """
-Here too your contacts have slightly more contacts than you do, but barely: \
-without hubs the gap is small.
+Here too, contacts have slightly more contacts than average, but barely. \
+The paradox holds whenever some have more contacts than others. Without hubs it is weak.
 
-Who is linked to whom does not depend on how popular someone already is."""
+On Instagram a few accounts have millions of followers. \
+There it is strong: the accounts you follow often have far more followers than you."""
 fitness = """
-The friendship paradox is even stronger here than in the BA network: \
-the fit hubs are bigger and show up on even more contact lists.
+With quality, the outlined hubs grow even bigger. \
+They show up on even more contact lists. The friendship paradox is usually even stronger here than without quality.
 
-Ask someone at random, then one of their contacts, and you often land straight on a hub."""
+Ask random people for one of their contacts, and you often land on a hub. \
+That way scarce vaccine doses can be targeted better without knowing the whole network."""
+
+[neighbour.everyday.takeaway]
+ba = "Don't measure yourself by your contacts' friend and follower counts. That everyone seems to have more is partly the vantage point."
+er = "Expect the paradox wherever some have more contacts than others. How strong it is depends on the hubs."
+fitness = "Ask a random acquaintance about their contacts when you look for someone well connected. You often land on a hub."
 
 [neighbour.understand]
 label = "Neighbor degree"
-summary = "Friendship paradox: a random edge leads to a node of degree {friend} on average; the overall average is {mean}"
-measures = "Mean degree of my neighbors, against my own degree."
-reading = "If the curve falls, small nodes hang on big ones (disassortative)."
+summary = "Friendship paradox: a random link leads to a dot of degree {friend} on average; the overall average is {mean}"
+measures = "Neighbor degree: the mean degree of my neighbors, that is, how many contacts my contacts have, plotted against my own degree."
+reading = "If the curve falls, small dots hang on big ones, like fans on a star. If it rises, the big ones stay among themselves. If it is flat, your own degree plays no role."
 axes = ["Own degree k", "Degree of neighbors"]
 ba = "It falls: those with few contacts are often linked to a hub."
 er = "It is flat: the neighbors' degree does not depend on your own."
-fitness = "It falls more steeply than in the BA network: small nodes hang on a few very big hubs."
+fitness = "It falls too: small dots hang on a few very big hubs."
 
 [neighbour.maths]
 link = "reports/en/network_metrics.html#nachbargrad"
@@ -380,4 +435,4 @@ $\dfrac{\langle k^2 \rangle}{\langle k \rangle} = \langle k \rangle + \dfrac{\si
 Live: $\langle k^2 \rangle / \langle k \rangle$ = {friend}, $\langle k \rangle$ = {mean}. The variance is larger than in the BA network, and so is the gap.
 
 Assortativity $r$ = Pearson correlation of the degrees at both ends of an edge (Newman 2002).
-Live: $r$ = {r}. Few big hubs hardly find their peers: $r$ is more negative than in the BA network.'''
+Live: $r$ = {r}. Few big hubs hardly find their peers, so $r$ is expected to be negative; how it compares with the BA network is not measured here.'''

@@ -3,6 +3,7 @@ title: "Robustness: random failure versus targeted attack"
 subtitle: "Step 2 – Albert, Jeong & Barabási (2000)"
 date: today
 lang: en
+bibliography: ../references.bib
 format:
   html:
     embed-resources: true
@@ -26,65 +27,164 @@ knitr::read_chunk(here::here("analysis/R/robustness.R"))
 #| label: setup
 ```
 
-**Question.** How many nodes can a network lose before it falls apart? And does it matter
-*which* ones go?
+```{r}
+#| label: f05
+```
 
-**Experiment.** Networks with $N = `r tex(num(n))`$ nodes and $m = 3$ (BA, fitness; the random
-network with the same number of edges), `r n_distinct(attack$seed)` seeds each. Nodes are
-removed one after another: in **failure** in random order, in **attack** by initial degree,
-largest first. We measure the share $S$ of nodes in the largest connected component.
-Computed backwards with union–find (Newman & Ziff 2000).
+**The question.** Routers on the Internet fail all the time, yet e-mails still arrive. How many
+nodes can a network lose before it falls apart? And does it matter *which* ones go – random
+ones or the most important?
+
+**The answer.** It matters a lot: the scale-free network survives random failures until about
+`r f05("ba", "random")` of its nodes are gone. An attack on the largest nodes breaks it at
+`r f05("ba", "degree")` – the random network holds out until `r f05("er", "degree")`.
+
+**What you will see.** First the experiment, then the breakdown curves for three network types,
+then a theoretical prediction of when a network breaks under random failure, and how well it
+hits. Each derivation follows the plot.
+
+## The experiment
+
+**Why it matters.** Networks carry something: data packets, passengers, power, signals in the
+cell. As long as all nodes are connected by some path, it gets through. Once the network splits
+into islands, it is over for most of them.
+
+**A real-world example.** @albert2000 showed with data from the Internet
+and the World Wide Web: both survive the removal of random nodes remarkably well, but fall apart
+quickly when the best-connected ones are removed on purpose. @jeong2001 found
+something similar in the yeast cell: proteins with many interaction partners are markedly more
+often essential for survival than weakly connected ones.
+
+**The experiment.** Three network types with $N = `r tex(num(n))`$ nodes each, in
+`r n_distinct(attack$seed)` runs: the Barabási–Albert network (BA) and the fitness network with
+$m = 3$, plus a *random network* [@erdos1959] with the same number of edges, whose ends are drawn at random.
+Nodes are removed one after another:
+
+- **Failure:** in random order – like broken routers.
+- **Attack:** by initial degree, largest first – like an adversary who knows the hubs.
+
+After each step we measure the *giant component*: the largest part of the network in which
+everyone can reach everyone along some path. $S$ is its size, $S/N$ its share of all nodes, $f$
+the share of removed nodes.
+
+The computation runs backwards [@newman2000]: instead of searching all paths anew after
+each removal, the nodes are added back in reverse order. Each new node merges at most a few
+existing islands; a *union–find* structure remembers who belongs to which island. The whole
+curve then costs hardly more than a single pass.
 
 ## Breakdown curves {#zerfall}
 
+**How to read the plot.** Each panel is one network type. Further right, more nodes have been
+removed; the height shows the share still connected. Blue is random failure, orange targeted
+attack. The line is the mean over runs, the band spans the worst to the best run. The dashed
+line marks the prediction for random failure (next section).
+
 ```{r}
 #| label: fig-curves
-#| fig-cap: "Share in the giant component against share removed. Line: mean over seeds; band: minimum to maximum."
+#| fig-cap: "Share in the giant component against share removed. Line: mean over seeds; band: minimum to maximum; dashed: Molloy–Reed threshold f_c."
 #| fig-width: 8
 #| fig-height: 3.6
 ```
 
+**What this means.** Under random failure the blue curve first falls almost linearly in all
+three networks: whoever is removed is missing, but the rest stays connected. Under attack the
+orange curve collapses early in the scale-free networks. The reason lies in the degree
+distribution: the best-connected 5% of nodes hold `r pct(top5[["ba"]])` of all edge ends in the
+BA network, `r pct(top5[["fitness"]])` in the fitness network, and only `r pct(top5[["er"]])`
+in the random network. Removing them cuts a large part of all connections at once.
+
+The random network also suffers more from the attack than from random failure: it breaks once
+`r f05("er", "degree")` instead of `r f05("er", "random")` of its nodes are gone. But its
+largest nodes are only a little larger than average, so the attack hits it far less hard than
+the BA network (`r f05("ba", "degree")`) or the fitness network (`r f05("fitness", "degree")`).
+
 ## Critical threshold {#schwelle}
 
-For random failure the degree distribution gives a prediction (Molloy–Reed criterion,
-Cohen et al. 2000): a giant component exists as long as
-$\kappa = \langle k^2 \rangle / \langle k \rangle > 2$. After removing a share $f$ this holds
-up to $f_c = 1 - \frac{1}{\kappa_0 - 1}$, with $\kappa_0$ of the intact network. In the
-random network $\kappa_0 = \langle k \rangle + 1$, so $f_c = 1 - 1/\langle k \rangle$.
-In a scale-free network $\kappa_0$ grows without bound with $N$, and $f_c$ moves towards 1.
+**Why it matters.** Is there a point at which the network tips over – and can it be predicted
+without running the experiment? For random failure: yes, from the degree distribution alone.
 
-We measure $f$ where $S$ first drops below 5%. At finite $N$ the threshold blurs; the number
-is a guide, not an exact value.
+**The maths, part 1: when is there a giant component?** Follow a random edge to a node. For the
+network to keep branching, that node must on average have at least one *further* edge to go on.
+But a random edge does not lead to a random node: a node with $k$ edges is reached $k$ times as
+often, with probability $k\,p(k)/\langle k \rangle$. The mean number of onward edges is thus
+$$
+\sum_k (k - 1)\, \frac{k\, p(k)}{\langle k \rangle}
+= \frac{\langle k^2 \rangle}{\langle k \rangle} - 1 .
+$$
+If it exceeds 1, the network keeps branching and a giant component exists. That is the *Molloy–Reed criterion* [@molloy1995]:
+$$
+\kappa = \frac{\langle k^2 \rangle}{\langle k \rangle} > 2 .
+$$
+$\langle k \rangle$ is the mean degree, $\langle k^2 \rangle$ the mean of the squared degrees.
+Hubs push $\langle k^2 \rangle$ up strongly.
+
+**Part 2: what random removal does to $\kappa$** [@cohen2000]. If a share $f$ of nodes
+is removed at random, each neighbor of a node survives with probability $q = 1 - f$. On average
+$k$ edges become $qk$, and the moments change to
+$$
+\langle k \rangle' = q \langle k \rangle, \qquad
+\langle k^2 \rangle' = q^2 \langle k^2 \rangle + q(1-q) \langle k \rangle ,
+$$
+so $\kappa' = q\,\kappa_0 + 1 - q$, with $\kappa_0$ of the intact network. The network breaks
+when $\kappa' = 2$, that is at $q\,(\kappa_0 - 1) = 1$:
+$$
+f_c = 1 - \frac{1}{\kappa_0 - 1} .
+$$
+
+**Part 3: two network types.** In the random network degrees are Poisson-distributed, where
+$\langle k^2 \rangle = \langle k \rangle^2 + \langle k \rangle$, so
+$\kappa_0 = \langle k \rangle + 1$ and $f_c = 1 - 1/\langle k \rangle$. At a mean degree of
+`r fmt(predicted$mean_k[predicted$id_model == "er"], 1)` that is `r pct(f_c("er"))`. In the
+scale-free network with $p(k) \sim k^{-3}$,
+$\langle k^2 \rangle \approx \sum_k k^2 \cdot 2m(m+1)/k^3 \sim 2m(m+1) \ln k_\text{max}$, and the
+largest degree grows with $N$. So $\kappa_0$ grows without bound as the network grows, and
+$f_c$ moves towards 1 – slowly, since only logarithmically. With $\gamma < 3$, as in the
+fitness network, $\kappa_0$ grows even faster.
+
+We measure $f$ where $S/N$ first drops below 5%. At finite $N$ the threshold blurs; the number
+is a guide, not an exact determination.
 
 ```{r}
 #| label: tbl-threshold
 #| tbl-cap: "Share removed when S/N first drops below 50% and 5% (mean over seeds)"
 ```
 
-```{r}
-#| label: f05
-```
+**What this means.** For the random network the prediction hits: `r pct(f_c("er"))` predicted,
+`r f05("er", "random")` measured. For the scale-free networks it predicts `r pct(f_c("ba"))`
+(BA) and `r pct(f_c("fitness"))` (fitness); measured, $S$ drops below 5% earlier. The
+prediction holds for infinitely large networks, at $N = `r tex(num(n))`$ the threshold blurs,
+and 5% is an arbitrary cut-off. The direction is still right: the scale-free networks withstand
+random failure longer than the random network.
 
 ## Findings
 
-- **Targeted attack hits scale-free networks hard:** the BA network falls apart (S < 5%) when
-  `r f05("ba", "degree")` of the nodes are gone, the fitness network already at
-  `r f05("fitness", "degree")`, the random network only at
-  `r f05("er", "degree")`. The hubs hold the network together; the more concentrated
-  they are, the faster it falls.
-- **Random failure:** all three hold out for long. The scale-free network breaks a little
-  later (BA `r f05("ba", "random")`, random network
-  `r f05("er", "random")`). Up to about half, the curves run almost alike; the difference
-  lies in the tail.
-- **Theory:** the Molloy–Reed threshold fits the random network well. For the scale-free
-  networks it predicts 94–98%; measured, $S$ drops below 5% earlier. The prediction holds for
-  infinitely large networks, the threshold blurs at $N = 10{,}000$, and 5% is an arbitrary
-  cut-off.
+- **Targeted attack hits scale-free networks hard:** the BA network breaks apart (S < 5%) when
+  `r f05("ba", "degree")` of nodes are gone, the fitness network already at
+  `r f05("fitness", "degree")`, the random network only at `r f05("er", "degree")` (under
+  random failure: `r f05("er", "random")`). So the attack hits the random network harder too,
+  but far less than the scale-free ones. The hubs hold the network together; the more
+  concentrated they are, the faster it falls.
+- **Random failure:** all three hold out for a long time. The scale-free network breaks a little
+  later (BA `r f05("ba", "random")`, random network `r f05("er", "random")`). Up to about half,
+  the curves run almost identically; the difference lies in the tail.
+- **Theory:** the Molloy–Reed threshold matches the random network well. For the scale-free
+  networks it predicts `r pct(f_c("ba"))`–`r pct(f_c("fitness"))`; measured, $S$ drops below
+  5% earlier.
 - **Robust and vulnerable at once:** the same hubs that cushion random failures are the weak
-  spot under attack (Albert, Jeong & Barabási 2000).
-- The attack uses only the initial degree. Hitting the currently largest node after every
-  step would probably destroy the network even faster; that is not measured here.
+  spot under attack [@albert2000].
+
+**Limits.** The attack uses only the initial degree. Re-targeting the largest node after each
+step would probably destroy the network even faster; that is not measured here. Real failures
+also often spread – an overloaded power station burdens the next one. This model knows no such
+cascades.
+
+**Further reading from Barabási.** chapter 8 ("Network Robustness") of his textbook *Network Science* [@barabasi2016], free to read at <http://networksciencebook.com>.
 
 *Reproduce:* `make sim`, then `make report`.
 
 [Deutsche Fassung](../robustness.html)
+
+## References
+
+::: {#refs}
+:::

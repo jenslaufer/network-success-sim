@@ -3,6 +3,7 @@ title: "Barabási–Albert: degree distribution and power law"
 subtitle: "Step 1 – growth + preferential attachment"
 date: today
 lang: en
+bibliography: ../references.bib
 format:
   html:
     embed-resources: true
@@ -26,59 +27,235 @@ knitr::read_chunk(here::here("analysis/R/ba_powerlaw.R"))
 #| label: setup
 ```
 
-**Question.** Do growth and preferential attachment produce a power-law degree distribution
-$p(k) \sim k^{-\gamma}$ with $\gamma = 3$ – that is, hubs?
+**The question.** On the World Wide Web a handful of pages have countless incoming links,
+while most have almost none. Citations of scientific papers look similar. @albert1999 found no typical size for links on the Web, but a *power law*. In the same year @barabasi1999 proposed a simple explanation: networks grow, and whoever already has
+many connections is more likely to get new ones. Is that rule alone enough to create such
+giants?
 
-**Model.** krABMaga simulation, starting from a clique of $m+1$ nodes. Each step one node
-arrives and links to $m = `r m`$ distinct nodes, each chosen with probability proportional
-to its degree. $N = `r tex(num(n))`$ nodes, `r n_distinct(nodes$seed)` seeds.
+**The answer.** Yes: in the simulation the distribution of links follows the exact formula
+over three orders of magnitude, the largest node has up to
+`r round(max(fit$k_max) / mean_k)` times as many links as the average – and in every run it
+arrived among the first `r max(hub_rank)` nodes.
+
+**What you will see.** First the model, then the distribution of links against theory, then
+a statistical estimate of the exponent, and finally why in this model only age decides
+success. Each section first says in words what the plot shows; the derivation follows and can
+be skipped.
+
+## The model: growth and preference
+
+**Why it matters.** A network consists of *nodes* (web pages, people, papers) and *edges*
+between them (links, acquaintances, citations). The *degree* $k$ of a node is its number of
+edges. A *hub* is a node with a degree far above average. The question is which rule
+produces hubs.
+
+**A real-world example.** @price1976 described a "cumulative advantage" in
+citations: a frequently cited paper is read more and is therefore cited even more. The sociologist @merton1968 called this the *Matthew effect*, after the Bible verse "For to
+every one who has will more be given". @barabasi1999 carried the idea over to growing networks.
+
+**The rule.** The network starts with $m+1$ nodes that are all linked to each other. In each
+step a new node arrives and links to $m = `r m`$ distinct existing nodes. Chance decides
+which ones, but not evenly: node $i$ is chosen with probability
+$$
+\Pi_i = \frac{k_i}{\sum_j k_j},
+$$
+that is, in proportion to its degree. A node with 30 edges is chosen ten times as often as one
+with 3. This is called *preferential attachment*.
+
+We simulated $N = `r tex(num(n))`$ nodes with the Rust framework krABMaga, in
+`r n_distinct(nodes$seed)` independent runs. Each run has its own *seed*, the starting value of
+the random number generator; the runs differ only by chance. Every new node brings $m$ edges,
+so $2m$ edge ends; the mean degree is therefore $\langle k \rangle \approx 2m$, measured
+`r fmt(mean_k, 2)`.
 
 ## Distribution: simulation versus theory
 
-The exact BA solution is $p(k) = \frac{2m(m+1)}{k(k+1)(k+2)}$, cumulatively
-$P(K \ge k) = \frac{m(m+1)}{k(k+1)}$. For large $k$ these fall like $k^{-3}$ and $k^{-2}$.
+**Why it matters.** The *degree distribution* $p(k)$ gives the share of nodes with exactly
+$k$ edges. It shows how unequal a network is. Body height has a typical value, and nobody is
+ten times as tall as the average. If $p(k)$ follows a power law $p(k) \sim k^{-\gamma}$
+instead, there is no typical value: the distribution falls so slowly that giants occur
+regularly. Networks with this property are called *scale-free*.
+
+**How to read the plot.** For each degree $k$ on the x-axis, the y-axis shows the share of
+nodes with *at least* $k$ edges (the *complementary cumulative distribution*, CCDF for
+short). Both axes are logarithmic: each tick is a factor of 10. A power law then appears as a
+straight line. Here `r pct(top_share, 0.01)` of nodes have at least ten times the mean
+degree – that sounds small, but it is `r num(round(top_share * n))` nodes per run.
 
 ```{r}
 #| label: fig-ccdf
 #| fig-cap: "Complementary cumulative degree distribution, all seeds pooled (log-log). The theory line has slope −2, so γ = 3."
 ```
 
+**The maths, part 1: how fast does a node grow?** @barabasi1999 first solved the model approximately (mean field, "on average"; in detail in @albert2002). At time $t$ there are about $t$ nodes and $mt$
+edges, so the sum of all degrees is $\sum_j k_j = 2mt$. Each step hands out $m$ edges; node
+$i$ receives on average
+$$
+\frac{dk_i}{dt} = m \cdot \frac{k_i}{2mt} = \frac{k_i}{2t}.
+$$
+Separating variables, $\frac{dk_i}{k_i} = \frac{dt}{2t}$, and integrating gives
+$\ln k_i = \tfrac12 \ln t + \text{const}$. Node $i$ arrives at time $t_i$ with $k_i = m$;
+that fixes the constant:
+$$
+k_i(t) = m \left(\frac{t}{t_i}\right)^{1/2}.
+$$
+
+**Part 2: from the growth rule to the distribution.** A node has fewer than $k$ edges at time
+$t$ if it arrived late enough: $k_i(t) < k \iff t_i > m^2 t / k^2$. Arrival times are spread
+evenly over $1, \dots, t$, so $P(k_i < k) = 1 - m^2/k^2$ and
+$$
+P(K \ge k) = \frac{m^2}{k^2}, \qquad p(k) = -\frac{d}{dk} P(K \ge k) = \frac{2m^2}{k^3}.
+$$
+That is a power law with $\gamma = 3$, independent of $m$.
+
+**Part 3: the exact solution.** The approximation treats degree as a continuous quantity. The
+exact calculation counts $N_k(t)$, the number of nodes with degree $k$ [@dorogovtsev2000; @krapivsky2000]. A node of degree $k$ receives an edge in a
+step with probability $m \cdot k / (2mt) = k/(2t)$. In one step, nodes move from degree $k-1$
+to $k$, others leave $k$ for $k+1$, and at $k = m$ the newcomer is added. In the steady state
+$N_k \approx p(k)\, t$, and the balance per step reads
+$$
+p(k) = \frac{k-1}{2}\, p(k-1) - \frac{k}{2}\, p(k) + \delta_{k,m},
+$$
+where $\delta_{k,m} = 1$ for $k = m$ and 0 otherwise. For $k = m$ there is no inflow from
+below, so $p(m)\,(1 + m/2) = 1$ and $p(m) = \frac{2}{m+2}$. For $k > m$ it follows that
+$p(k) = \frac{k-1}{k+2}\, p(k-1)$. Substituting repeatedly, the product cancels almost
+completely:
+$$
+p(k) = p(m) \prod_{j=m+1}^{k} \frac{j-1}{j+2}
+     = \frac{2}{m+2} \cdot \frac{m(m+1)(m+2)}{k(k+1)(k+2)}
+     = \frac{2m(m+1)}{k(k+1)(k+2)}.
+$$
+For the curve in the plot we sum over all degrees from $k$ on. Because
+$\frac{2}{j(j+1)(j+2)} = \frac{1}{j(j+1)} - \frac{1}{(j+1)(j+2)}$, the terms cancel in pairs
+(a *telescoping sum*):
+$$
+P(K \ge k) = \sum_{j \ge k} p(j) = \frac{m(m+1)}{k(k+1)}.
+$$
+For large $k$ the two formulas fall like $k^{-3}$ and $k^{-2}$ – the same power law as the
+approximation, only with $m(m+1)$ instead of $m^2$.
+
+**What this means.** The points lie on the orange line, with no fitted parameter. The curve
+falls like $k^{-2}$: double $k$ and the share drops to a quarter, wherever you start. So there
+is no degree beyond which giants become "impossible". Two ingredients suffice: growth and
+preference.
+
 ## Power-law fit
 
-Discrete maximum-likelihood fit after Clauset, Shalizi & Newman (2009) with `poweRlaw`;
-$k_\text{min}$ minimizes the Kolmogorov–Smirnov distance.
+**Why it matters.** A straight line on a log-log plot looks convincing, but it is no proof.
+@clauset2009 showed that many claimed power laws do not hold up under
+careful testing or cannot be told apart from other distributions, and @broido2019 found only a few clearly scale-free networks among hundreds of real ones. So we estimate the
+exponent $\gamma$ statistically instead of laying a ruler on the plot.
+
+**How to read the table.** Each row is one run. $k_\text{min}$ is the degree from which the
+power law is fitted; "share in tail" says how many nodes lie above it. "γ (fit)" is the
+estimated exponent. The *KS distance* is the largest gap between data and fitted curve – the
+smaller, the better. The column "γ (exact solution)" needs no simulation; it is explained
+below.
 
 ```{r}
 #| label: tbl-fit
 #| tbl-cap: "Fit per seed"
 ```
 
-γ across seeds: **`r fmt(mean(fit$gamma))` ± `r fmt(sd(fit$gamma))`** (mean ± SD).
+**The maths.** A discrete power law from $k_\text{min}$ on has the probabilities
+$$
+p(k) = \frac{k^{-\gamma}}{\zeta(\gamma, k_\text{min})}, \qquad
+\zeta(\gamma, k_\text{min}) = \sum_{j \ge k_\text{min}} j^{-\gamma},
+$$
+where the *Hurwitz zeta function* $\zeta$ only makes everything sum to 1. For $n$ observed
+degrees $k_1, \dots, k_n \ge k_\text{min}$ the log-likelihood – how plausible the data are for
+a given $\gamma$ – is
+$$
+\ell(\gamma) = -n \ln \zeta(\gamma, k_\text{min}) - \gamma \sum_{i=1}^{n} \ln k_i .
+$$
+The *maximum-likelihood estimator* $\hat\gamma$ is the $\gamma$ at which $\ell$ is largest.
+Setting the derivative to zero gives
+$$
+-\frac{\partial_\gamma \zeta(\gamma, k_\text{min})}{\zeta(\gamma, k_\text{min})}
+= \frac{1}{n} \sum_{i=1}^{n} \ln k_i ,
+$$
+that is: the mean of $\ln k$ under the model must equal the mean in the data. `poweRlaw`
+solves this numerically. $k_\text{min}$ is not set but chosen: for each candidate,
+$\hat\gamma$ is estimated and the KS distance $D = \max_{k \ge k_\text{min}} |S(k) - P(k)|$
+between the empirical CCDF $S$ and the fitted CCDF $P$ is computed; the $k_\text{min}$ with
+the smallest $D$ wins.
 
-A fixed small $k_\text{min}$ underestimates γ: at $k = 10$ the exact distribution has a
-local slope of only $-(1 + \frac{10}{11} + \frac{10}{12}) \approx -2.74$ and approaches $-3$
-only for large $k$. The fit must therefore estimate $k_\text{min}$, not set it.
+**Result.** γ across seeds: **`r fmt(mean(fit$gamma))` ± `r fmt(sd(fit$gamma))`** (mean ±
+standard deviation between runs). `r sum(fit$gamma < 3)` of `r nrow(fit)` runs lie below 3.
+That is no accident but a consequence of the curvature of the exact solution. Its local slope
+on the log-log plot is
+$$
+\frac{d \ln p}{d \ln k} = -\left(1 + \frac{k}{k+1} + \frac{k}{k+2}\right),
+$$
+so only $`r tex(fmt(local_slope(10)))`$ at $k = 10$; it reaches $-3$ only as
+$k \to \infty$. How large the effect is can be computed without simulation: take the exact
+distribution from each $k_\text{min}$ on as an infinitely large data set and solve the
+equation above. That gives the column "γ (exact solution)":
+`r fmt(min(fit$gamma_exact), 3)` to `r fmt(max(fit$gamma_exact), 3)`, on average
+`r fmt(mean(fit$gamma_exact), 3)` against a measured `r fmt(mean(fit$gamma), 3)`. The largest
+difference in a single run is `r fmt(max(abs(fit$gamma - fit$gamma_exact)), 3)`.
+
+**What this means.** The simulation is not "a bit off": it matches the exact solution, and that
+solution simply lies below 3 at finite $k$. Setting a fixed small $k_\text{min}$ would
+underestimate $\gamma$ even more. The same lesson holds for real data: a single $\gamma$ is a
+summary over a range, not a law of nature.
 
 ## Hubs come from an early start
 
-Theory: node $i$, arriving at time $t_i$, ends with degree
-$k_i \approx m\sqrt{N / t_i}$. Arriving early beats everything – in the pure BA model there
-is no other way to become a hub. Step 2 (fitness) breaks exactly this.
+**Why it matters.** Who becomes a hub in the model? All nodes follow the same rule; none is
+"better". That leaves only the time of arrival.
+
+**A real-world example.** @newman2009 found a measurable *first-mover advantage* in
+citations: the first papers in a new research field were cited far more often than later
+ones, to an extent that fits preferential attachment well.
+
+**How to read the plot.** Each point groups nodes that arrived at about the same time: x is
+the arrival step, y their mean degree at the end. Both axes are logarithmic. Pioneers are on
+the left, latecomers on the right.
 
 ```{r}
 #| label: fig-birth
 #| fig-cap: "Mean final degree by arrival time (log-binned, all seeds). Theory: slope −1/2."
 ```
 
+**The maths.** Part 1 above gives, at the end of the simulation ($t = N$):
+$$
+k_i = m \sqrt{N / t_i} \quad\Longrightarrow\quad
+\ln k_i = \ln m + \tfrac12 \ln N - \tfrac12 \ln t_i .
+$$
+On a log-log plot that is a straight line with slope $-\tfrac12$. A regression of $\ln k_i$ on
+$\ln t_i$ over all nodes gives `r fmt(birth_slope)`. In concrete terms: arrive a hundred times
+earlier and you end with $\sqrt{100} = 10$ times as many edges.
+
+**What this means.** In every run the largest hub was one of the first nodes (arrival rank
+`r min(hub_rank)` to `r max(hub_rank)` of `r num(n)`). Arriving early beats everything – in
+the pure BA model there is no other way to become a hub. Chance shuffles the order among the
+pioneers, but no latecomer catches up. [Step 2 (fitness)](fitness.html) breaks exactly this.
+
 ## Findings
 
-- The degree distribution follows the exact BA solution over three orders of magnitude.
-- The estimated exponent is γ ≈ `r fmt(mean(fit$gamma))`, expected 3. The gap fits the
-  curvature of the exact solution and the finite N; this was not tested separately.
+- The degree distribution follows the exact BA solution over three orders of magnitude, with
+  no fitted parameter.
+- The estimated exponent is γ ≈ `r fmt(mean(fit$gamma))`, asymptotically 3. The curvature of
+  the exact solution explains the gap: from the same $k_\text{min}$ it gives
+  γ ≈ `r fmt(mean(fit$gamma_exact))`.
 - The largest hubs reach `r num(min(fit$k_max))`–`r num(max(fit$k_max))` edges at a mean
-  degree of `r fmt(mean(nodes$degree), 1)`.
-- First come, first served: the final degree falls like $t_i^{-1/2}$.
+  degree of `r fmt(mean_k, 1)`.
+- First come, first served: the final degree falls like $t_i^{-1/2}$ (measured
+  $t_i^{`r tex(fmt(birth_slope))`}$).
+
+**Limits.** The model knows no quality, no aging and no deletion of edges; real networks have
+all of these. It also lacks the triangles of social networks (see [network
+metrics](network_metrics.html#clustering)). And not every real network is scale-free [@broido2019]. The model shows that growth and preference *can* create hubs, not that every
+network formed this way.
+
+**Further reading from Barabási.** chapters 4 ("The Scale-Free Property") and 5 ("The Barabási-Albert Model") of his textbook *Network Science* [@barabasi2016], free to read at <http://networksciencebook.com>.
 
 *Reproduce:* `make sim`, then `make report`.
 
 [Deutsche Fassung](../ba_powerlaw.html)
+
+## References
+
+::: {#refs}
+:::

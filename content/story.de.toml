@@ -1,0 +1,64 @@
+# The tour: six chapters, in order. English twin: story.en.toml.
+# model    – ba | er | fitness; the same model as the previous chapter keeps the network
+# metric   – one of METRICS in src/explain.rs; omitted for the closing chapter, which shows the laws
+# mark     – none | top5 | hub: what the network outlines once complete
+# laws     – numbers of the laws this chapter illustrates
+# title, lead, takeaway – lay text, no TeX; `{name}` placeholders follow explain.*.toml
+# source   – plain-text citation of the chapter's claim
+# The chapter frames `[<metric>.everyday]` of explain.<lang>.toml; it repeats none of its text.
+
+[[chapter]]
+model = "ba"
+metric = "degree"
+mark = "top5"
+laws = [1]
+title = "Wenige bekommen fast alles"
+lead = "Jeder Punkt ist eine Person, eine Website oder ein Paper. Jeder Neuling verbindet sich mit zwei anderen. Schau, welche er wählt."
+takeaway = "Rechne damit, dass ein kleiner früher Vorsprung von selbst wächst. Mit Qualität hat das in dieser Regel nichts zu tun."
+source = "Barabási & Albert, Science 286 (1999) · Barabási, Network Science (2016), Kap. 5"
+
+[[chapter]]
+model = "er"
+metric = "degree"
+mark = "top5"
+title = "Ist es nur Zufall?"
+lead = "Jetzt werden die Verbindungen verlost. Schau, ob wieder Hubs entstehen."
+takeaway = "Merk dir den Unterschied: Reiner Zufall macht keine Hubs. Wo wenige ein Vielfaches haben, verstärkt sich etwas selbst."
+source = "Erdős & Rényi, Publ. Math. Inst. Hung. Acad. Sci. 5 (1960) · Barabási, Network Science (2016), Kap. 3"
+
+[[chapter]]
+model = "fitness"
+metric = "degree"
+mark = "hub"
+laws = [2, 3]
+title = "Zählt Qualität?"
+lead = "Jetzt hat jeder Punkt eine Qualität von 0 bis 1. Schau auf den markierten größten Hub: Wann kam er, und wie gut ist er?"
+takeaway = "Rechne damit, dass Qualität hilft, einen frühen Start aber selten ersetzt. Wer spät kommt, braucht deutlich mehr davon."
+source = "Bianconi & Barabási, Europhys. Lett. 54 (2001) · Barabási, Network Science (2016), Kap. 6"
+
+[[chapter]]
+model = "fitness"
+metric = "betweenness"
+mark = "top5"
+title = "Wer hält alles zusammen?"
+lead = "Dasselbe Netz. Markiert sind die größten Hubs. Über sie laufen viele der kürzesten Wege zwischen zwei Punkten."
+takeaway = "Prüf, an welchem einzelnen Menschen, Kunden oder Dienst bei dir viel hängt. Hubs machen Netze schnell, aber verwundbar."
+source = "Albert, Jeong & Barabási, Nature 406 (2000) · Barabási, Network Science (2016), Kap. 8"
+
+[[chapter]]
+model = "fitness"
+metric = "neighbour"
+mark = "top5"
+title = "Deine Freunde haben mehr Freunde"
+lead = "Dasselbe Netz. Folg einer zufälligen Verbindung: Am anderen Ende sitzt oft einer der markierten Hubs."
+takeaway = "Miss dich nicht an den Zahlen deiner Kontakte. Dass alle mehr zu haben scheinen, liegt zum Teil am Blickwinkel."
+source = "Feld, American Journal of Sociology 96 (1991) · Christakis & Fowler, PLoS ONE 5 (2010)"
+
+[[chapter]]
+model = "fitness"
+mark = "none"
+laws = [1, 2, 3, 4, 5]
+title = "Was du daraus mitnehmen kannst"
+lead = "Barabási fasst Erfolg in fünf Gesetze. Drei davon hast du wachsen sehen. Eine Grenze: Das Modell erklärt Hubs, aber keine Freundeskreise."
+takeaway = "Trenn Erfolg von Leistung. Barabási argumentiert: Erfolg ist, wie andere auf eine Leistung reagieren. Und mit Ausdauer kann er jederzeit kommen."
+source = "Barabási, The Formula (2018)"

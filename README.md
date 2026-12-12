@@ -33,8 +33,10 @@ watched in a browser app in German and English.
 | `src/series.rs` | chart data per metric (points, theory, log axes) |
 | `webcore/` | wasm module for the web app: `Sim` (grow, nodes, edges, facts, series), texts and laws as JSON |
 | `ui/` | web app (Vue, Vite, Tailwind, d3-force, Observable Plot, KaTeX) → `web/`; `npm test` typesets every formula |
-| `src/explain.rs`, `content/explain.{de,en}.toml` | panel texts per metric × depth (everyday / understand / maths) × model, with live numbers and TeX |
+| `src/explain.rs`, `content/explain.{de,en}.toml` | card texts per metric × depth (everyday / chart / maths) × model, with live numbers and TeX |
 | `content/laws.{de,en}.toml` | Barabási's five laws of success, and what each model shows of them live |
+| `content/story.{de,en}.toml` | the six tour chapters: rule, question, network mark, laws, title, lead, takeaway, source |
+| `analysis/references.bib` | bibliography shared by all reports |
 | `tests/` | model, metric and text tests |
 | `analysis/ba_powerlaw.qmd` | step 1 report: power-law fit |
 | `analysis/network_metrics.qmd` | eight metric distributions, BA vs. ER, with explanations |
@@ -60,14 +62,12 @@ make down
 CLI: `docker compose run --rm rust cargo run --release -- --model ba|er|fitness --n 100000 --m 3 --seed 1 --out nodes.csv --edges edges.csv --attack attack.csv`
 (ER gets the same edge count as BA(n, m). `--attack` writes the giant component per removed node, for random and degree order.)
 
-The header picks the **model** (Barabási–Albert, random network, fitness; switching restarts growth), the speed and the language (DE/EN). In the fitness model, node shade shows fitness (dark = fit); size shows degree. Hover or tap a node for its arrival step, contacts and fitness.
+The app has two modes (design and flow: `docs/redesign/ux.md`, look: `docs/redesign/design-variant-2.html`):
 
-The panel has two views. **Five laws** lists Barabási's laws of success (*The Formula*, 2018); for laws 1–3 it shows what the chosen model does, with live numbers. Laws 4 (team credit) and 5 (Q-factor) are not simulated yet.
-**Measures** explains one metric at three depths:
+- **Tour** (default): six chapters with Back/Next — rich get richer (BA), pure chance (ER), quality + timing (fitness), who holds it together (betweenness), your friends have more friends, and Barabási's five laws of success (*The Formula*, 2018), each with a takeaway and its source. Laws 4 (team credit) and 5 (Q-factor) are not simulated.
+- **Explore**: pick one of three rules and one of six questions.
 
-- *Alltag* (everyday): one live number, a plain question as the menu entry, and what it means in real life.
-- *Verstehen* (understand): the distribution chart and how to read it.
-- *Mathematik* (maths): the chart, formulas, live estimates against theory, and a link to the report section.
+Every card starts in everyday words (live number, what you see, where in life, "for you", source). "Show the chart" opens the distribution and how to read it; "The maths" below it opens formulas, live estimates and a link to the report section. The network grows on its own (slow, then faster); "Watch again" starts a new run. It marks what the text names: the newest dot, the top 5 % and the biggest hub. A compare strip keeps the result of each rule. States are linkable (`#tour/3`, `#explore/ba/distance`). Size shows contacts; in the fitness rule, shade shows quality.
 
 To edit the wording, change `content/*.de.toml` and `content/*.en.toml` together and run `make test web`. Formulas are TeX between `$…$`.
 

@@ -1,4 +1,4 @@
-use webcore::{Sim, laws, metric_ids, texts};
+use webcore::{Sim, laws, metric_ids, story, texts};
 
 #[test]
 fn grows_to_the_ba_edge_count() {
@@ -76,4 +76,25 @@ fn facts_follow_the_language() {
 #[should_panic(expected = "unknown model")]
 fn rejects_unknown_models() {
     Sim::new("ws", 10, 2, 1);
+}
+
+#[test]
+fn story_as_json() {
+    let story: serde_json::Value = serde_json::from_str(&story("en")).unwrap();
+    let chapters = story.as_array().unwrap();
+    assert_eq!(chapters.len(), 6);
+    assert_eq!(chapters[0]["model"], "ba");
+    assert_eq!(chapters[0]["metric"], "degree");
+    assert!(chapters[5]["metric"].is_null());
+    assert!(chapters.iter().all(|c| c["source"].is_string()));
+}
+
+#[test]
+fn everyday_and_laws_carry_takeaways() {
+    let texts: serde_json::Value = serde_json::from_str(&texts("de")).unwrap();
+    assert!(texts["degree"]["everyday"]["takeaway"]["fitness"].is_string());
+    assert!(texts["degree"]["everyday"]["compare"].is_string());
+    let laws: serde_json::Value = serde_json::from_str(&laws("de")).unwrap();
+    assert!(laws[0]["short"].is_string() && laws[0]["takeaway"].is_string());
+    assert!(laws[4]["source"].is_string());
 }

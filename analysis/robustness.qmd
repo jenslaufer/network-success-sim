@@ -3,6 +3,7 @@ title: "Robustheit: zufälliger Ausfall gegen gezielten Angriff"
 subtitle: "Schritt 2 – Albert, Jeong & Barabási (2000)"
 date: today
 lang: de
+bibliography: references.bib
 format:
   html:
     embed-resources: true
@@ -26,34 +27,127 @@ knitr::read_chunk(here::here("analysis/R/robustness.R"))
 #| label: setup
 ```
 
-**Frage.** Wie viele Knoten kann ein Netz verlieren, bevor es zerfällt? Und spielt es eine
-Rolle, *welche* wegfallen?
+```{r}
+#| label: f05
+```
 
-**Versuch.** Netze mit $N = `r tex(num(n))`$ Knoten und $m = 3$ (BA, Fitness;
-das Zufallsnetz mit gleich vielen Kanten), je `r n_distinct(attack$seed)` Seeds. Knoten werden
-nacheinander entfernt: beim **Ausfall** in zufälliger Reihenfolge, beim **Angriff** nach dem
-Anfangsgrad, die größten zuerst. Gemessen wird der Anteil $S$ der Knoten in der größten
-zusammenhängenden Komponente. Berechnung rückwärts mit Union-Find (Newman & Ziff 2000).
+**Die Frage.** Im Internet fallen ständig Router aus, und trotzdem kommen E-Mails an. Wie viele
+Knoten kann ein Netz verlieren, bevor es zerfällt? Und spielt es eine Rolle, *welche* wegfallen
+– zufällige oder die wichtigsten?
+
+**Die Antwort.** Es spielt eine große Rolle: Zufällige Ausfälle übersteht das skalenfreie Netz,
+bis rund `r f05("ba", "random")` der Knoten fehlen. Ein Angriff auf die größten Knoten
+zerlegt es schon bei `r f05("ba", "degree")` – das Zufallsnetz hält dagegen bis
+`r f05("er", "degree")`.
+
+**Was du siehst.** Erst den Versuch, dann die Zerfallskurven für drei Netztypen, dann eine
+Vorhersage aus der Theorie, wann ein Netz bei zufälligen Ausfällen zerfällt, und wie gut sie
+trifft. Die Herleitung folgt jeweils nach dem Bild.
+
+## Der Versuch
+
+**Warum das wichtig ist.** Netze tragen etwas: Datenpakete, Passagiere, Strom, Signale in der
+Zelle. Solange alle Knoten über irgendeinen Weg zusammenhängen, kommt es an. Zerfällt das Netz
+in Inseln, ist es für die meisten vorbei.
+
+**Beispiel aus der Wirklichkeit.** @albert2000 zeigten an Daten des
+Internets und des World Wide Web: Beide überstehen das Entfernen zufälliger Knoten erstaunlich
+gut, zerfallen aber schnell, wenn man gezielt die bestvernetzten entfernt. @jeong2001 fanden etwas Ähnliches in der Hefezelle: Proteine mit vielen Interaktionspartnern sind
+deutlich häufiger lebensnotwendig als schwach vernetzte.
+
+**Der Versuch.** Drei Netztypen mit je $N = `r tex(num(n))`$ Knoten, in
+`r n_distinct(attack$seed)` Läufen: das Barabási–Albert-Netz (BA) und das Fitness-Netz mit
+$m = 3$, dazu ein *Zufallsnetz* [@erdos1959] mit gleich vielen Kanten, deren Enden zufällig gezogen werden.
+Nacheinander werden Knoten entfernt:
+
+- **Ausfall:** in zufälliger Reihenfolge – wie defekte Router.
+- **Angriff:** nach dem Anfangsgrad, die größten zuerst – wie ein Gegner, der die Hubs kennt.
+
+Gemessen wird nach jedem Schritt die *Riesenkomponente*: der größte Teil des Netzes, in dem
+jeder jeden über irgendeinen Weg erreicht. $S$ ist ihre Größe, $S/N$ ihr Anteil an allen
+Knoten, $f$ der Anteil der entfernten Knoten.
+
+Gerechnet wird rückwärts [@newman2000]: Statt nach jedem Entfernen alle Wege neu zu
+suchen, fügt man die Knoten in umgekehrter Reihenfolge wieder ein. Jeder neue Knoten verschmilzt
+höchstens ein paar vorhandene Inseln; eine *Union-Find*-Struktur merkt sich, wer zu welcher
+Insel gehört. So kostet der ganze Verlauf kaum mehr als ein einziger Durchgang.
 
 ## Zerfallskurven {#zerfall}
 
+**So liest du das Bild.** Jedes Feld ist ein Netztyp. Nach rechts werden immer mehr Knoten
+entfernt; nach oben steht, welcher Anteil noch zusammenhängt. Blau ist zufälliger Ausfall,
+orange gezielter Angriff. Die Linie ist das Mittel über die Läufe, das Band reicht vom
+schlechtesten bis zum besten Lauf. Die gestrichelte Linie markiert die Vorhersage für den
+zufälligen Ausfall (nächster Abschnitt).
+
 ```{r}
 #| label: fig-curves
-#| fig-cap: "Anteil in der Riesenkomponente gegen entfernten Anteil. Linie: Mittel über Seeds; Band: Minimum bis Maximum."
+#| fig-cap: "Anteil in der Riesenkomponente gegen entfernten Anteil. Linie: Mittel über Seeds; Band: Minimum bis Maximum; gestrichelt: Molloy-Reed-Schwelle f_c."
 #| fig-width: 8
 #| fig-height: 3.6
 ```
 
+**Was das heißt.** Bei zufälligem Ausfall sinkt die blaue Kurve in allen drei Netzen zuerst
+fast linear: Wer entfernt wird, fehlt, aber der Rest hängt weiter zusammen. Beim Angriff stürzt
+die orange Kurve in den skalenfreien Netzen früh ab. Der Grund steckt in der Gradverteilung:
+Die 5 % bestvernetzten Knoten halten im BA-Netz `r pct(top5[["ba"]])` aller Kantenenden, im
+Fitness-Netz `r pct(top5[["fitness"]])`, im Zufallsnetz nur `r pct(top5[["er"]])`. Wer sie
+entfernt, kappt auf einen Schlag einen großen Teil aller Verbindungen.
+
+Auch das Zufallsnetz leidet unter dem Angriff mehr als unter zufälligem Ausfall: Es zerfällt
+schon, wenn `r f05("er", "degree")` statt `r f05("er", "random")` der Knoten fehlen. Seine
+größten Knoten sind aber nur wenig größer als der Durchschnitt, deshalb trifft es der Angriff
+weit schwächer als das BA-Netz (`r f05("ba", "degree")`) oder das Fitness-Netz
+(`r f05("fitness", "degree")`).
+
 ## Kritische Schwelle {#schwelle}
 
-Für zufälligen Ausfall gibt es eine Vorhersage aus der Gradverteilung (Molloy-Reed-Kriterium,
-Cohen et al. 2000): Eine Riesenkomponente existiert, solange
-$\kappa = \langle k^2 \rangle / \langle k \rangle > 2$. Nach dem Entfernen eines Anteils $f$ gilt
-das bis $f_c = 1 - \frac{1}{\kappa_0 - 1}$, mit $\kappa_0$ des unbeschädigten Netzes. Im
-Zufallsnetz ist $\kappa_0 = \langle k \rangle + 1$, also $f_c = 1 - 1/\langle k \rangle$.
-Im skalenfreien Netz wächst $\kappa_0$ mit $N$ über alle Grenzen, und $f_c$ rückt gegen 1.
+**Warum das wichtig ist.** Gibt es einen Punkt, ab dem das Netz kippt – und lässt er sich
+vorhersagen, ohne den Versuch zu machen? Für zufälligen Ausfall: ja, aus der Gradverteilung
+allein.
 
-Gemessen wird $f$ dort, wo $S$ zuerst unter 5 % fällt. Bei endlichem $N$ verwischt die
+**Die Rechnung, Teil 1: Wann gibt es eine Riesenkomponente?** Folge einer zufälligen Kante zu
+einem Knoten. Damit sich ein Netz weit verzweigt, muss dieser Knoten im Mittel mindestens eine
+*weitere* Kante haben, über die es weitergeht. Eine zufällige Kante führt aber nicht zu einem
+zufälligen Knoten: Ein Knoten mit $k$ Kanten wird $k$-mal so oft erreicht, die
+Wahrscheinlichkeit ist $k\,p(k)/\langle k \rangle$. Die mittlere Zahl weiterführender Kanten ist
+damit
+$$
+\sum_k (k - 1)\, \frac{k\, p(k)}{\langle k \rangle}
+= \frac{\langle k^2 \rangle}{\langle k \rangle} - 1 .
+$$
+Ist sie größer als 1, verzweigt sich das Netz immer weiter, und es gibt eine Riesenkomponente.
+Das ist das *Molloy-Reed-Kriterium* [@molloy1995]:
+$$
+\kappa = \frac{\langle k^2 \rangle}{\langle k \rangle} > 2 .
+$$
+$\langle k \rangle$ ist der mittlere Grad, $\langle k^2 \rangle$ der Mittelwert der quadrierten
+Grade. Hubs treiben $\langle k^2 \rangle$ stark nach oben.
+
+**Teil 2: Was zufälliges Entfernen mit $\kappa$ macht** [@cohen2000]. Wird ein Anteil
+$f$ der Knoten zufällig entfernt, überlebt jeder Nachbar eines Knotens mit Wahrscheinlichkeit
+$q = 1 - f$. Aus $k$ Kanten werden im Mittel $qk$, und die Momente ändern sich zu
+$$
+\langle k \rangle' = q \langle k \rangle, \qquad
+\langle k^2 \rangle' = q^2 \langle k^2 \rangle + q(1-q) \langle k \rangle ,
+$$
+also $\kappa' = q\,\kappa_0 + 1 - q$, mit $\kappa_0$ des unbeschädigten Netzes. Das Netz zerfällt,
+wenn $\kappa' = 2$, also bei $q\,(\kappa_0 - 1) = 1$:
+$$
+f_c = 1 - \frac{1}{\kappa_0 - 1} .
+$$
+
+**Teil 3: zwei Netztypen.** Im Zufallsnetz sind die Grade Poisson-verteilt, dort gilt
+$\langle k^2 \rangle = \langle k \rangle^2 + \langle k \rangle$, also
+$\kappa_0 = \langle k \rangle + 1$ und $f_c = 1 - 1/\langle k \rangle$. Bei mittlerem Grad
+`r fmt(predicted$mean_k[predicted$id_model == "er"], 1)` sind das `r pct(f_c("er"))`. Im
+skalenfreien Netz mit $p(k) \sim k^{-3}$ ist
+$\langle k^2 \rangle \approx \sum_k k^2 \cdot 2m(m+1)/k^3 \sim 2m(m+1) \ln k_\text{max}$, und der
+größte Grad wächst mit $N$. Also wächst $\kappa_0$ mit der Netzgröße über alle Grenzen, und
+$f_c$ rückt gegen 1 – langsam, weil nur logarithmisch. Mit $\gamma < 3$, wie im Fitness-Netz,
+wächst $\kappa_0$ noch schneller.
+
+Gemessen wird $f$ dort, wo $S/N$ zuerst unter 5 % fällt. Bei endlichem $N$ verwischt die
 Schwelle; die Zahl ist ein Anhaltspunkt, keine exakte Bestimmung.
 
 ```{r}
@@ -61,30 +155,43 @@ Schwelle; die Zahl ist ein Anhaltspunkt, keine exakte Bestimmung.
 #| tbl-cap: "Entfernter Anteil, bei dem S/N zuerst unter 50 % bzw. 5 % fällt (Mittel über Seeds)"
 ```
 
-```{r}
-#| label: f05
-```
+**Was das heißt.** Für das Zufallsnetz trifft die Vorhersage: `r pct(f_c("er"))` vorhergesagt,
+`r f05("er", "random")` gemessen. Für die skalenfreien Netze sagt sie `r pct(f_c("ba"))` (BA)
+und `r pct(f_c("fitness"))` (Fitness) voraus; gemessen fällt $S$ früher unter 5 %. Die
+Vorhersage gilt für unendlich große Netze, bei $N = `r tex(num(n))`$ verwischt die Schwelle,
+und 5 % ist eine willkürliche Grenze. Die Richtung stimmt trotzdem: Die skalenfreien Netze halten
+zufälligem Ausfall länger stand als das Zufallsnetz.
 
 ## Befund
 
 - **Gezielter Angriff trifft skalenfreie Netze hart:** Das BA-Netz zerfällt (S < 5 %), wenn
   `r f05("ba", "degree")` der Knoten fehlen, das Fitness-Netz schon bei
   `r f05("fitness", "degree")`, das Zufallsnetz erst bei
-  `r f05("er", "degree")`. Die Hubs halten das Netz zusammen;
-  je stärker sie konzentriert sind, desto schneller fällt es.
+  `r f05("er", "degree")` (bei zufälligem Ausfall: `r f05("er", "random")`). Auch das
+  Zufallsnetz trifft der Angriff also härter, aber weit schwächer als die skalenfreien Netze.
+  Die Hubs halten das Netz zusammen; je stärker sie konzentriert sind, desto schneller fällt es.
 - **Zufälliger Ausfall:** Alle drei halten lange durch. Das skalenfreie Netz zerfällt etwas
   später (BA `r f05("ba", "random")`, Zufallsnetz
   `r f05("er", "random")`). Bis etwa zur Hälfte verlaufen die Kurven
   fast gleich; der Unterschied liegt im Ausläufer.
 - **Theorie:** Die Molloy-Reed-Schwelle trifft das Zufallsnetz gut. Für die skalenfreien Netze
-  sagt sie 94–98 % voraus; gemessen fällt $S$ früher unter 5 %. Die Vorhersage gilt für
-  unendlich große Netze, die Schwelle verwischt bei $N = 10.000$, und 5 % ist eine
-  willkürliche Grenze.
+  sagt sie `r pct(f_c("ba"))`–`r pct(f_c("fitness"))` voraus; gemessen fällt $S$ früher unter
+  5 %.
 - **Robust und verwundbar zugleich:** Dieselben Hubs, die zufällige Ausfälle abfedern, sind
-  die Schwachstelle beim Angriff (Albert, Jeong & Barabási 2000).
-- Der Angriff nutzt nur den Anfangsgrad. Wer nach jedem Schritt neu den größten Knoten trifft,
-  zerstört das Netz vermutlich noch schneller; das ist hier nicht gemessen.
+  die Schwachstelle beim Angriff [@albert2000].
+
+**Grenzen.** Der Angriff nutzt nur den Anfangsgrad. Wer nach jedem Schritt neu den größten
+Knoten trifft, zerstört das Netz vermutlich noch schneller; das ist hier nicht gemessen. Echte
+Ausfälle breiten sich zudem oft aus – ein überlastetes Kraftwerk belastet das nächste. Solche
+Kaskaden kennt dieses Modell nicht.
+
+**Mehr von Barabási.** Kapitel 8 („Network Robustness“) seines Lehrbuchs *Network Science* [@barabasi2016], frei lesbar unter <http://networksciencebook.com>.
 
 *Reproduzieren:* `make sim`, dann `make report`.
 
 [English version](en/robustness.html)
+
+## Literatur
+
+::: {#refs}
+:::

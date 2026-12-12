@@ -1,165 +1,193 @@
 <script setup>
-// Grows one network (Rust core, krABMaga schedule) and keeps network view and panel in step.
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchEffect } from 'vue'
-import { Sim } from './wasm/webcore.js'
-import { LANGS, M, MODEL_IDS, N, UI, loadMetrics, loadTexts } from './content.js'
+// Tour or Explore over one growing network. The URL hash names the state (#tour/3,
+// #explore/ba/distance); completed runs are kept per rule for the compare strip.
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchEffect } from 'vue'
+import { LANGS, MODEL_IDS, UI, fill, loadMetrics, loadTexts } from './content.js'
+import { parseHash, toHash } from './lib/route.js'
+import { compareEntry, compareRows } from './lib/compare.js'
+import { lawChapters } from './lib/story.js'
+import { useGrowth } from './composables/useGrowth.js'
+import { usePersisted } from './composables/usePersisted.js'
+import AppHeader from './components/AppHeader.vue'
 import NetworkView from './components/NetworkView.vue'
-import ExplainPanel from './components/ExplainPanel.vue'
-import LawsPanel from './components/LawsPanel.vue'
+import NetworkBar from './components/NetworkBar.vue'
+import TourCard from './components/TourCard.vue'
+import ExploreCard from './components/ExploreCard.vue'
+import TourNav from './components/TourNav.vue'
 
 const TEXTS = loadTexts()
-const metrics = loadMetrics()
+const METRICS = loadMetrics()
+const TOTAL = TEXTS.en.story.length
+const SEEN = lawChapters(TEXTS.en.story)
+const OPTS = { chapters: TOTAL, models: MODEL_IDS, metrics: METRICS }
 
-const saved = localStorage.getItem('lang')
-const lang = ref(LANGS.includes(saved) ? saved : navigator.language.startsWith('de') ? 'de' : 'en')
+const lang = usePersisted('lang', navigator.language.startsWith('de') ? 'de' : 'en', (l) => LANGS.includes(l))
+const mode = usePersisted('mode', 'tour', (m) => m === 'tour' || m === 'explore')
+const chart = usePersisted('chart', false, (b) => typeof b === 'boolean')
+const maths = usePersisted('maths', false, (b) => typeof b === 'boolean')
 const ui = computed(() => UI[lang.value])
-const model = ref('ba')
-const seed = ref(1)
-const speed = ref(20) // steps per second
-const running = ref(true)
-const complete = ref(false)
-const view = ref('metrics') // or 'laws'
-const level = ref('everyday')
-const metric = ref('degree')
-const graph = shallowRef(null)
-const facts = shallowRef({})
-const series = shallowRef(null)
+const texts = computed(() => TEXTS[lang.value])
 
-let sim = null
+// --- route ---
+const fallback = () => (mode.value === 'explore' ? { mode: 'explore', model: 'ba', metric: 'degree' } : { mode: 'tour', chapter: 1 })
+const route = ref(null)
+function readHash() {
+  route.value = parseHash(location.hash, OPTS) ?? fallback()
+  if (location.hash !== toHash(route.value)) history.replaceState(null, '', toHash(route.value))
+}
+readHash()
+const go = (r) => (location.hash = toHash(r))
+const last = { tour: { mode: 'tour', chapter: 1 }, explore: null }
+watch(route, (r) => {
+  mode.value = r.mode
+  last[r.mode] = r
+}, { immediate: true })
 
-function readGraph() {
-  graph.value = {
-    model: model.value,
-    n: sim.n_nodes(),
-    edges: sim.edges(),
-    degrees: sim.degrees(),
-    fitness: sim.fitness(),
-    birth: sim.birth(),
-  }
+const tour = computed(() => route.value.mode === 'tour')
+const chapter = computed(() => (tour.value ? texts.value.story[route.value.chapter - 1] : null))
+const model = computed(() => (tour.value ? chapter.value.model : route.value.model))
+const metric = computed(() => (tour.value ? chapter.value.metric : route.value.metric)) // null: laws chapter
+const t = computed(() => metric.value && texts.value.metrics[metric.value])
+const mark = computed(() => (tour.value ? chapter.value.mark : (t.value.everyday.mark ?? 'none')))
+
+function switchMode(m) {
+  if (m === route.value.mode) return
+  go(m === 'tour' ? last.tour : (last.explore ?? { mode: 'explore', model: model.value, metric: metric.value ?? 'degree' }))
+}
+const toChapter = (c) => go({ mode: 'tour', chapter: Math.min(Math.max(c, 1), TOTAL) })
+function next() {
+  if (route.value.chapter === TOTAL) switchMode('explore')
+  else toChapter(route.value.chapter + 1)
 }
 
-// the laws use the degree numbers
-function readPanel() {
-  const id = view.value === 'laws' ? 'degree' : metric.value
-  facts.value = JSON.parse(sim.facts(id, lang.value))
-  series.value = JSON.parse(sim.series(id))
+// --- growth, live numbers, stored results ---
+const results = shallowRef({}) // rule -> lang -> metric -> facts of its last completed run
+const growth = useGrowth({ onComplete: keep })
+const { graph, running, complete } = growth
+function keep(m) {
+  const r = Object.fromEntries(LANGS.map((l) => [l, Object.fromEntries(METRICS.map((id) => [id, growth.facts(id, l)]))]))
+  results.value = { ...results.value, [m]: r }
 }
+watch(model, (m) => growth.start(m), { immediate: true })
 
-function restart() {
-  sim?.free()
-  sim = new Sim(model.value, N, M, seed.value)
-  complete.value = false
-  running.value = true
-  readGraph()
-  readPanel()
+// the core is not reactive; `tick` says when its numbers moved
+const facts = computed(() => (growth.tick.value, growth.facts(metric.value ?? 'degree', lang.value)))
+const series = computed(() => (growth.tick.value, chart.value && metric.value ? growth.series(metric.value) : null))
+const rows = computed(() => {
+  if (!t.value) return []
+  const e = t.value.everyday
+  const stored = Object.fromEntries(Object.entries(results.value).map(([m, r]) => [m, compareEntry(e, r[lang.value][metric.value])]))
+  return compareRows(stored, model.value, compareEntry(e, facts.value), MODEL_IDS)
+})
+const headline = computed(() => (t.value ? fill(t.value.everyday.headline, facts.value) : chapter.value.title))
+const netLabel = computed(() => `${ui.value.network.replace('{n}', graph.value?.n ?? 0)} ${headline.value}`)
+const announce = ref('')
+watch(complete, (c) => (announce.value = c ? headline.value : ''))
+
+// --- scrolling and keys ---
+const scroller = ref(null)
+const cardScroll = ref(null)
+const card = ref(null)
+let pendingLaw = null
+const toLaw = (n) => {
+  pendingLaw = n
+  toChapter(TOTAL)
 }
-
-function newSeed() {
-  seed.value = 1 + Math.floor(Math.random() * 1e6)
-  restart()
+watch(route, async () => {
+  await nextTick()
+  const law = pendingLaw && document.getElementById(`law-${pendingLaw}`)
+  pendingLaw = null
+  if (law) return law.scrollIntoView({ block: 'start' })
+  // phone: card top just under the sticky network; desktop: the card column's own scroll
+  const top = card.value?.offsetTop - (scroller.value?.firstElementChild?.offsetHeight ?? 0)
+  if (scroller.value && scroller.value.scrollTop > top) scroller.value.scrollTop = Math.max(top, 0)
+  if (cardScroll.value) cardScroll.value.scrollTop = 0
+})
+function onKey(e) {
+  if (!tour.value || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return
+  if (e.key === 'ArrowRight' && route.value.chapter < TOTAL) toChapter(route.value.chapter + 1)
+  if (e.key === 'ArrowLeft') toChapter(route.value.chapter - 1)
 }
-
-// growth loop: `speed` steps per second, panel numbers at most twice a second
-let frame, last, acc = 0, lastPanel = 0
-function tick(now) {
-  const dt = last ? (now - last) / 1000 : 0
-  last = now
-  if (running.value && !complete.value) {
-    acc += dt * speed.value
-    const k = Math.floor(acc)
-    if (k > 0) {
-      acc -= k
-      complete.value = sim.step(k)
-      readGraph()
-      if (complete.value || now - lastPanel > 500) {
-        readPanel()
-        lastPanel = now
-      }
-    }
-  }
-  frame = requestAnimationFrame(tick)
-}
-
-watch(model, restart)
-watch([metric, view, lang], readPanel)
+onMounted(() => {
+  addEventListener('hashchange', readHash)
+  addEventListener('keydown', onKey)
+})
+onBeforeUnmount(() => {
+  removeEventListener('hashchange', readHash)
+  removeEventListener('keydown', onKey)
+})
 watchEffect(() => {
-  localStorage.setItem('lang', lang.value)
   document.documentElement.lang = lang.value
   document.title = ui.value.title
 })
-onMounted(() => {
-  restart()
-  frame = requestAnimationFrame(tick)
-})
-onBeforeUnmount(() => cancelAnimationFrame(frame))
-
-const tab = (on) => (on ? 'bg-node-dark font-semibold text-white shadow-sm' : 'text-stone-600 hover:text-stone-900')
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col lg:h-dvh">
-    <header class="border-b border-stone-200 bg-white px-4 py-3 lg:px-6">
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <h1 class="text-lg font-semibold tracking-tight">{{ ui.title }}</h1>
-        <div class="flex rounded-lg bg-stone-100 p-1 text-sm">
-          <button v-for="m in MODEL_IDS" :key="m" class="rounded-md px-3 py-1.5 transition" :class="tab(model === m)" @click="model = m">
-            {{ ui.models[m].label }}
-          </button>
-        </div>
-        <div class="flex items-center gap-2 text-sm">
-          <button
-            class="w-24 rounded-lg bg-stone-900 px-3 py-1.5 font-medium text-white hover:bg-stone-700 disabled:opacity-40"
-            :disabled="complete"
-            @click="running = !running"
-          >
-            {{ complete ? ui.done : running ? ui.pause : ui.resume }}
-          </button>
-          <button class="whitespace-nowrap rounded-lg px-3 py-1.5 ring-1 ring-stone-300 hover:bg-stone-100" @click="newSeed">{{ ui.fresh }}</button>
-          <label class="ml-2 flex items-center gap-2 text-stone-600">
-            {{ ui.speed }}
-            <input v-model.number="speed" type="range" min="2" max="200" class="w-24 accent-stone-900" />
-          </label>
-        </div>
-        <div class="flex rounded-lg bg-stone-100 p-1 text-xs lg:ml-auto">
-          <button v-for="l in LANGS" :key="l" class="rounded-md px-2 py-1 uppercase transition" :class="tab(lang === l)" @click="lang = l">
-            {{ l }}
-          </button>
-        </div>
-      </div>
-      <p class="mt-2 text-sm text-stone-600">{{ ui.models[model].rule }}</p>
-    </header>
+  <div class="flex h-dvh flex-col overflow-x-clip">
+    <button class="ix sr-only z-50 bg-ink px-4 py-2 text-paper focus:not-sr-only focus:absolute focus:left-2 focus:top-2" @click="card.focus()">
+      {{ ui.skip }}
+    </button>
+    <AppHeader :ui="ui" :mode="route.mode" @mode="switchMode" @lang="lang = lang === 'de' ? 'en' : 'de'" />
 
-    <main class="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
-      <section class="relative h-[60vh] shrink-0 lg:h-auto lg:flex-1">
-        <NetworkView :graph="graph" :ui="ui" />
-        <div class="pointer-events-none absolute bottom-3 left-4 right-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md lg:right-auto bg-white/85 px-3 py-1.5 text-xs text-stone-600">
-          <span>{{ graph?.n ?? 0 }} {{ ui.nodes }} · {{ (graph?.edges.length ?? 0) / 2 }} {{ ui.edges }}</span>
-          <span class="flex items-center gap-1.5">
-            <span class="inline-block h-2 w-10 rounded-full bg-gradient-to-r from-node-light to-node-dark" />
-            {{ model === 'fitness' ? ui.shadeFitness : ui.shadeDegree }}
-          </span>
-          <span>{{ ui.size }}</span>
+    <main ref="scroller" class="scroll-quiet relative min-h-0 flex-1 overflow-y-auto overflow-x-clip wide:flex wide:overflow-hidden">
+      <section class="sticky top-0 z-10 flex h-[42svh] flex-col border-b border-hair bg-paper md:h-[45svh] wide:static wide:h-auto wide:min-w-0 wide:flex-1 wide:border-b-0">
+        <div class="min-h-0 flex-1">
+          <NetworkView :graph="graph" :mark="mark" :complete="complete" :ui="ui" :label="netLabel" />
         </div>
-      </section>
-      <aside class="flex flex-col gap-4 border-t border-stone-200 bg-stone-50 p-4 lg:w-[460px] lg:overflow-y-auto lg:border-t-0 lg:border-l lg:p-6">
-        <div class="flex rounded-lg bg-stone-100 p-1 text-sm ring-1 ring-stone-200">
-          <button v-for="v in ['metrics', 'laws']" :key="v" class="flex-1 rounded-md px-3 py-1.5 transition" :class="tab(view === v)" @click="view = v">
-            {{ ui.views[v] }}
-          </button>
-        </div>
-        <ExplainPanel
-          v-if="view === 'metrics'"
-          v-model:level="level"
-          v-model:metric="metric"
-          :texts="TEXTS[lang].metrics"
-          :metrics="metrics"
-          :model="model"
-          :facts="facts"
-          :series="series"
+        <NetworkBar
           :ui="ui"
+          :model="model"
+          :mark="mark"
+          :running="running"
+          :complete="complete"
+          :graph="graph"
+          @toggle="running = !running"
+          @again="growth.start(model)"
         />
-        <LawsPanel v-else :laws="TEXTS[lang].laws" :model="model" :facts="facts" :ui="ui" />
+      </section>
+
+      <aside class="wide:flex wide:w-(--card-w) wide:shrink-0 wide:flex-col wide:border-l wide:border-hair">
+        <div ref="cardScroll" class="scroll-quiet wide:min-h-0 wide:flex-1 wide:overflow-y-auto">
+          <article ref="card" tabindex="-1" class="mx-auto box-content max-w-prose px-6 pb-12 pt-8 outline-none wide:max-w-none lg:px-10 lg:pt-10">
+            <TourCard
+              v-if="tour"
+              v-model:chart="chart"
+              v-model:maths="maths"
+              :ui="ui"
+              :texts="texts"
+              :chapter="chapter"
+              :n="route.chapter"
+              :total="TOTAL"
+              :model="model"
+              :facts="facts"
+              :series="series"
+              :rows="rows"
+              :seen="SEEN"
+              @law="toLaw"
+              @chapter="toChapter"
+              @explore="switchMode('explore')"
+            />
+            <ExploreCard
+              v-else
+              v-model:chart="chart"
+              v-model:maths="maths"
+              :ui="ui"
+              :texts="texts"
+              :metrics="METRICS"
+              :model="model"
+              :metric="metric"
+              :facts="facts"
+              :series="series"
+              :rows="rows"
+              @model="(m) => go({ ...route, model: m })"
+              @metric="(m) => go({ ...route, metric: m })"
+              @laws="toChapter(TOTAL)"
+            />
+          </article>
+        </div>
+        <TourNav v-if="tour" :ui="ui" :chapter="route.chapter" :total="TOTAL" :nudge="complete" @back="toChapter(route.chapter - 1)" @next="next" />
       </aside>
     </main>
+    <p class="sr-only" aria-live="polite">{{ announce }}</p>
   </div>
 </template>

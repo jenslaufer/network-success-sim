@@ -22,6 +22,7 @@ nets <- list(BA = load_net("ba"), ER = load_net("er"))
 
 node_df <- imap(nets, \(g, m) tibble(
   model = models[[m]],
+  in_giant = with(components(g), membership == which.max(csize)),
   degree = degree(g),
   clustering = transitivity(g, "local", isolates = "zero"),
   betweenness = betweenness(g, normalized = TRUE),
@@ -57,6 +58,25 @@ ccdf <- \(df, var) df |>
   arrange(model, desc(value)) |>
   mutate(p = cumsum(n) / sum(n), .by = model)
 s <- \(m, col) summary_tbl[[col]][summary_tbl$Modell == models[[m]]]
+by_model <- \(m, col) node_df[[col]][node_df$model == models[[m]]]
+
+# numbers and theory values quoted in the text
+mean_k <- mean(by_model("BA", "degree"))
+m_ba <- min(by_model("BA", "degree"))  # every BA node arrives with m edges
+er_range <- quantile(by_model("ER", "degree"), c(0.01, 0.99))
+er_in_range <- mean(between(by_model("ER", "degree"), er_range[[1]], er_range[[2]]))
+er_core <- max(by_model("ER", "coreness"))
+# mean distance: ER ln N / ln<k> and the refinement (ln N − γ_E)/ln<k> + 1/2 (Fronczak et al. 2004);
+# BA grows like ln N / ln ln N (scaling only, no prefactor)
+euler <- -digamma(1)
+l_er_simple <- log(n) / log(mean_k)
+l_er_refined <- (log(n) - euler) / log(mean_k) + 1 / 2
+l_ba_scale <- log(n) / log(log(n))
+# clustering of a random network: two neighbors are linked with probability p = <k>/(N − 1)
+c_er_theory <- mean_k / (n - 1)
+# betweenness: shares sum to about ℓ − 1; an even split gives each node (ℓ − 1)/N
+b_even <- \(m) (s(m, "Mittlere Distanz") - 1) / n
+b_max <- \(m) max(by_model(m, "betweenness"))
 
 ## ---- tbl-summary
 metric_names <- c(
@@ -77,7 +97,14 @@ summary_tbl |>
   knitr::kable(align = "lrr", col.names = c(tr("Kennzahl", "Metric"), models[c("BA", "ER")]))
 
 ## ---- fig-degree
+# theory: BA exact solution m(m+1)/(k(k+1)) from k = m; ER Poisson with the same mean degree
+degree_theory <- bind_rows(
+  tibble(model = models[["BA"]], value = m_ba:max(by_model("BA", "degree"))) |>
+    mutate(p = m_ba * (m_ba + 1) / (value * (value + 1))),
+  tibble(model = models[["ER"]], value = 1:max(by_model("ER", "degree"))) |>
+    mutate(p = ppois(value - 1, mean_k, lower.tail = FALSE)))
 ggplot(ccdf(node_df, degree), aes(value, p, colour = model)) +
+  geom_line(data = degree_theory, linetype = "dashed", linewidth = 0.6) +
   geom_point(size = 1.3) +
   scale_x_log10() + scale_y_log10(labels = scales::label_log()) + scale_model +
   labs(x = tr("Grad k", "Degree k"), y = tr("Anteil mit Grad ≥ k", "Share with degree ≥ k"))
@@ -107,8 +134,10 @@ ggplot(ccdf(node_df, betweenness), aes(value, p, colour = model)) +
   labs(x = "Betweenness", y = tr("Anteil mit Betweenness ≥ x", "Share with betweenness ≥ x"))
 
 ## ---- fig-closeness
+# max/min closeness within the largest component
+close_ratio <- node_df |> filter(in_giant) |> summarise(r = max(closeness) / min(closeness), .by = model) |> deframe()
 node_df |>
-  filter(degree > 0) |>
+  filter(in_giant) |>
   ggplot(aes(closeness, colour = model)) +
   geom_density(linewidth = 0.8) +
   scale_x_continuous(labels = scales::label_number(decimal.mark = dec)) + scale_model +
@@ -123,6 +152,7 @@ ggplot(ccdf(node_df, pagerank), aes(value, p, colour = model)) +
        y = tr("Anteil mit PageRank ≥ x", "Share with PageRank ≥ x"))
 
 pr_ratio <- node_df |> summarise(r = max(pagerank) / min(pagerank), .by = model) |> deframe()
+pr_cor <- node_df |> summarise(r = cor(pagerank, degree), .by = model) |> deframe()
 
 ## ---- fig-coreness
 node_df |>
@@ -147,3 +177,4 @@ node_df |>
 ## ---- friend-paradox
 # mean degree of the node at the end of a random edge = <k²>/<k>
 friend <- node_df |> summarise(f = mean(degree^2) / mean(degree), .by = model) |> deframe()
+deg_var <- node_df |> summarise(v = mean(degree^2) - mean(degree)^2, .by = model) |> deframe()
