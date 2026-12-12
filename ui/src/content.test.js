@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import katex from 'katex'
 import { beforeAll, expect, test } from 'vitest'
 import { initSync } from './wasm/webcore.js'
-import { LANGS, MODEL_IDS, UI, fill, loadMetrics, loadTexts, paragraphs, rich, richLine } from './content.js'
+import { LANGS, MODEL_IDS, UI, fill, loadMetrics, loadTexts, paragraphs, rich, richLine, siteHref } from './content.js'
 
 let TEXTS
 beforeAll(() => {
@@ -88,4 +88,11 @@ test('every question has a compare line and a takeaway per rule', () => {
 test('law cards have a short title, a takeaway and a source', () => {
   for (const lang of LANGS)
     for (const law of TEXTS[lang].laws) for (const k of ['short', 'takeaway', 'source']) expect(law[k]).toBeTruthy()
+})
+
+test('report links work from nested pages: relative text links resolve from the site root', () => {
+  expect(siteHref('reports/en/fitness.html#x')).toBe('/reports/en/fitness.html#x')
+  expect(siteHref('/reports/fitness.html')).toBe('/reports/fitness.html')
+  expect(siteHref('https://example.org/')).toBe('https://example.org/')
+  for (const lang of LANGS) expect(UI[lang].reportsHref).toMatch(/^\/reports\//)
 })

@@ -1,8 +1,10 @@
 # All Rust runs in Docker (compose service `rust`); R/Quarto run on the host.
 RUN  := docker compose run --rm rust
 SEEDS := 1 2 3 4 5
+# Public site repo: receives only web/, served by GitHub Pages at https://network.solytics.de
+SITE_REPO ?= git@github.com:solytics/network-success-sim-site.git
 
-.PHONY: image test sim report web up url down
+.PHONY: image test sim report web publish up url down
 
 image:
 	docker compose --profile dev build
@@ -23,12 +25,33 @@ report:
 	  quarto render analysis/$$r.qmd && quarto render analysis/en/$$r.qmd || exit 1; done
 	mkdir -p web/reports/en && cp analysis/*.html web/reports/ && cp analysis/en/*.html web/reports/en/
 
-# Web app → web/: Rust core as wasm (webcore/), UI in ui/ (Vue, Vite, Tailwind, KaTeX); Node on the host
+# Web app → web/: Rust core as wasm (webcore/), UI in ui/ (Vue, Vite, Tailwind, KaTeX); Node on the host.
+# Then one prerendered index.html per URL + sitemap.xml, self-hosted MathJax for the reports, and the post-build check.
 web:
 	$(RUN) sh -c 'cd webcore && cargo build --release --target wasm32-unknown-unknown \
 	  && wasm-bindgen --target web --no-typescript --out-dir ../ui/src/wasm /target/wasm32-unknown-unknown/release/webcore.wasm \
 	  && wasm-opt -Oz --strip-debug --strip-producers -o ../ui/src/wasm/webcore_bg.wasm ../ui/src/wasm/webcore_bg.wasm'
-	cd ui && npm ci && npm test && rm -rf ../web/assets && npm run build
+	cd ui && npm ci && npm test && rm -rf ../web/assets ../web/mathjax && npm run build && node scripts/prerender.mjs \
+	  && cp -r node_modules/mathjax/es5 ../web/mathjax && node scripts/check-site.mjs
+
+# Clean main at origin/main only; builds reports and app from an empty web/, then replaces the site
+# repo's content with web/. Commits as Jens (GitHub noreply address), never the machine identity.
+SITE_AUTHOR := -c user.name="Jens Laufer" -c user.email="2699798+jenslaufer@users.noreply.github.com"
+publish:
+	@test "$$(git rev-parse --abbrev-ref HEAD)" = main || { echo "publish: not on main" >&2; exit 1; }
+	@test -z "$$(git status --porcelain)" || { echo "publish: working tree not clean" >&2; exit 1; }
+	git fetch -q origin main
+	@test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || { echo "publish: HEAD is not origin/main" >&2; exit 1; }
+	find web -mindepth 1 ! -name .gitkeep -delete
+	$(MAKE) report web
+	cd ui && node scripts/check-site.mjs --strict
+	set -e; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+	  git clone --depth 1 $(SITE_REPO) "$$tmp"; \
+	  rsync -a --delete --exclude .git --exclude .gitkeep web/ "$$tmp"/; \
+	  git -C "$$tmp" add -A; \
+	  if git -C "$$tmp" diff --cached --quiet; then echo "publish: nothing changed"; exit 0; fi; \
+	  git -C "$$tmp" $(SITE_AUTHOR) commit -q -m "Publish $$(git rev-parse --short HEAD)"; \
+	  git -C "$$tmp" push origin HEAD:main
 
 up:
 	docker compose up -d

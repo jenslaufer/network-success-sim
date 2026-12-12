@@ -54,6 +54,7 @@ make sim      # BA and fitness, N=100,000, m=3, seeds 1–5 → data/ba/, data/f
               # BA + ER edge lists, N=10,000 → data/metrics/; attack runs, 3 models × 5 seeds → data/robust/
 make report   # analysis/*.html and analysis/en/*.html → web/reports/ and web/reports/en/
 make web      # web app → web/ (wasm core in Docker, UI tests + build with Node on the host)
+make publish  # clean main only: report + web → the public site repo (see Deploy)
 make up       # web app: http://127.0.0.1:8788 + HTTPS tunnel
 make url      # tunnel address for the phone (new on every restart)
 make down
@@ -67,9 +68,35 @@ The app has two modes (design and flow: `docs/redesign/ux.md`, look: `docs/redes
 - **Tour** (default): six chapters with Back/Next — rich get richer (BA), pure chance (ER), quality + timing (fitness), who holds it together (betweenness), your friends have more friends, and Barabási's five laws of success (*The Formula*, 2018), each with a takeaway and its source. Laws 4 (team credit) and 5 (Q-factor) are not simulated.
 - **Explore**: pick one of three rules and one of six questions.
 
-Every card starts in everyday words (live number, what you see, where in life, "for you", source). "Show the chart" opens the distribution and how to read it; "The maths" below it opens formulas, live estimates and a link to the report section. The network grows on its own (slow, then faster); "Watch again" starts a new run. It marks what the text names: the newest dot, the top 5 % and the biggest hub. A compare strip keeps the result of each rule. States are linkable (`#tour/3`, `#explore/ba/distance`). Size shows contacts; in the fitness rule, shade shows quality.
+Every card starts in everyday words (live number, what you see, where in life, "for you", source). "Show the chart" opens the distribution and how to read it; "The maths" below it opens formulas, live estimates and a link to the report section. The network grows on its own (slow, then faster); "Watch again" starts a new run. It marks what the text names: the newest dot, the top 5 % and the biggest hub. A compare strip keeps the result of each rule. States are linkable (`/en/tour/3/`, `/de/explore/#ba/distance`; old `#tour/3` links redirect). Size shows contacts; in the fitness rule, shade shows quality.
 
 To edit the wording, change `content/*.de.toml` and `content/*.en.toml` together and run `make test web`. Formulas are TeX between `$…$`.
+
+## Deploy
+
+`make publish` builds reports and app, then replaces the content of the public repo
+`solytics/network-success-sim-site` (`SITE_REPO`) with `web/` and pushes; GitHub Pages serves it at
+https://network.solytics.de. It refuses to run unless the tree is clean and `HEAD` equals `origin/main`, empties
+`web/` first, and commits as Jens (GitHub noreply address). Only `web/` is ever public.
+
+| URL | Content |
+|---|---|
+| `/` | English chapter 1, canonical `/en/tour/1/` |
+| `/en/tour/1/` … `/en/tour/6/`, `/de/tour/1/` … `/de/tour/6/` | tour chapters |
+| `/en/explore/`, `/de/explore/` | Explore; rule and question in the hash (`#ba/distance`) |
+| `/reports/<r>.html`, `/reports/en/<r>.html` | the four reports in German and English |
+
+Every page URL is a prerendered `index.html` (status 200): `ui/scripts/prerender.mjs` runs one fixed-seed
+simulation per model and writes the chapter's text, title, description, canonical, hreflang and
+Open Graph tags (logic: `ui/src/lib/prerender.js`, `site.js`). The Vue app mounts over it; the
+language comes from the path. `ui/scripts/check-site.mjs` fails the build if a page lacks text
+(≥ 300 characters), a unique title, canonical, hreflang or its sitemap entry. `robots.txt`, `CNAME`,
+`404.html`, `.nojekyll` and `og.png` (an app screenshot, 1200 × 630) live in `ui/public/`.
+
+No page loads anything from another host: the reports use MathJax from `/mathjax/` (copied from
+`ui/node_modules/mathjax` by `make web`), fonts are self-hosted, and the site check fails on any
+third-party script, stylesheet, font, image or fetch in `web/`. Every page links the operator's
+Impressum and Datenschutz (solytics.de) in its footer.
 
 ## Results
 

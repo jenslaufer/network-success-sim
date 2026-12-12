@@ -7,6 +7,9 @@ bibliography: references.bib
 format:
   html:
     embed-resources: true
+    html-math-method:
+      method: mathjax
+      url: /mathjax/tex-chtml-full.js  # self-hosted (make web), no CDN
     toc: true
     fig-width: 4.6
     fig-height: 3.6
