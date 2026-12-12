@@ -1,0 +1,84 @@
+---
+title: "Barabási–Albert: degree distribution and power law"
+subtitle: "Step 1 – growth + preferential attachment"
+date: today
+lang: en
+format:
+  html:
+    embed-resources: true
+    toc: true
+    fig-width: 4.6
+    fig-height: 3.6
+    fig-dpi: 200
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+#| include: false
+lang <- "en"
+source(here::here("analysis/R/common.R"))
+knitr::read_chunk(here::here("analysis/R/ba_powerlaw.R"))
+```
+
+```{r}
+#| label: setup
+```
+
+**Question.** Do growth and preferential attachment produce a power-law degree distribution
+$p(k) \sim k^{-\gamma}$ with $\gamma = 3$ – that is, hubs?
+
+**Model.** krABMaga simulation, starting from a clique of $m+1$ nodes. Each step one node
+arrives and links to $m = `r m`$ distinct nodes, each chosen with probability proportional
+to its degree. $N = `r tex(num(n))`$ nodes, `r n_distinct(nodes$seed)` seeds.
+
+## Distribution: simulation versus theory
+
+The exact BA solution is $p(k) = \frac{2m(m+1)}{k(k+1)(k+2)}$, cumulatively
+$P(K \ge k) = \frac{m(m+1)}{k(k+1)}$. For large $k$ these fall like $k^{-3}$ and $k^{-2}$.
+
+```{r}
+#| label: fig-ccdf
+#| fig-cap: "Complementary cumulative degree distribution, all seeds pooled (log-log). The theory line has slope −2, so γ = 3."
+```
+
+## Power-law fit
+
+Discrete maximum-likelihood fit after Clauset, Shalizi & Newman (2009) with `poweRlaw`;
+$k_\text{min}$ minimizes the Kolmogorov–Smirnov distance.
+
+```{r}
+#| label: tbl-fit
+#| tbl-cap: "Fit per seed"
+```
+
+γ across seeds: **`r fmt(mean(fit$gamma))` ± `r fmt(sd(fit$gamma))`** (mean ± SD).
+
+A fixed small $k_\text{min}$ underestimates γ: at $k = 10$ the exact distribution has a
+local slope of only $-(1 + \frac{10}{11} + \frac{10}{12}) \approx -2.74$ and approaches $-3$
+only for large $k$. The fit must therefore estimate $k_\text{min}$, not set it.
+
+## Hubs come from an early start
+
+Theory: node $i$, arriving at time $t_i$, ends with degree
+$k_i \approx m\sqrt{N / t_i}$. Arriving early beats everything – in the pure BA model there
+is no other way to become a hub. Step 2 (fitness) breaks exactly this.
+
+```{r}
+#| label: fig-birth
+#| fig-cap: "Mean final degree by arrival time (log-binned, all seeds). Theory: slope −1/2."
+```
+
+## Findings
+
+- The degree distribution follows the exact BA solution over three orders of magnitude.
+- The estimated exponent is γ ≈ `r fmt(mean(fit$gamma))`, expected 3. The gap fits the
+  curvature of the exact solution and the finite N; this was not tested separately.
+- The largest hubs reach `r num(min(fit$k_max))`–`r num(max(fit$k_max))` edges at a mean
+  degree of `r fmt(mean(nodes$degree), 1)`.
+- First come, first served: the final degree falls like $t_i^{-1/2}$.
+
+*Reproduce:* `make sim`, then `make report`.
+
+[Deutsche Fassung](../ba_powerlaw.html)

@@ -17,7 +17,7 @@ watched in a browser app in German and English.
 ## Architecture
 
 - **Model** (`src/`): pure Rust plus krABMaga's `State`/`Schedule`/`Agent`. Each step an `Arrival` agent adds one node.
-- **Measuring**: headless runs write CSV to `data/`; R/Quarto reports in `analysis/` do the fitting.
+- **Measuring**: headless runs write CSV to `data/`; R/Quarto reports in `analysis/` do the fitting, in German (`analysis/*.qmd`) and English (`analysis/en/*.qmd`); both run the same code from `analysis/R/`.
 - **Watching**: `webcore/` compiles the same `NetState` and krABMaga schedule to a wasm module; `ui/` draws it with Vue, d3-force, Observable Plot and KaTeX into `web/`, served by nginx and reachable from the phone through a Cloudflare quick tunnel. Never used for findings.
 - **Toolchain**: Rust only in Docker (`Dockerfile`, `compose.yaml`). R, Quarto and `poweRlaw` on the host.
 
@@ -40,6 +40,8 @@ watched in a browser app in German and English.
 | `analysis/network_metrics.qmd` | eight metric distributions, BA vs. ER, with explanations |
 | `analysis/fitness.qmd` | step 2 report: growth exponent per fitness, who becomes a hub, overtaking |
 | `analysis/robustness.qmd` | step 2 report: failure vs. attack for BA, ER and fitness |
+| `analysis/en/` | the same four reports in English |
+| `analysis/R/` | report code, one `## ---- label` section per chunk; `common.R` holds the language helpers (`tr`, `fmt`, `num`, `pct`) |
 
 ## Usage
 
@@ -48,7 +50,7 @@ make image    # build the Rust image once
 make test     # tests
 make sim      # BA and fitness, N=100,000, m=3, seeds 1–5 → data/ba/, data/fitness/;
               # BA + ER edge lists, N=10,000 → data/metrics/; attack runs, 3 models × 5 seeds → data/robust/
-make report   # analysis/*.html
+make report   # analysis/*.html and analysis/en/*.html → web/reports/ and web/reports/en/
 make web      # web app → web/ (wasm core in Docker, UI tests + build with Node on the host)
 make up       # web app: http://127.0.0.1:8788 + HTTPS tunnel
 make url      # tunnel address for the phone (new on every restart)

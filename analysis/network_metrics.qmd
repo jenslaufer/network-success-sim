@@ -17,68 +17,21 @@ execute:
 ---
 
 ```{r}
-#| label: setup
-library(tidyverse)
-library(igraph)
+#| include: false
+lang <- "de"
+source(here::here("analysis/R/common.R"))
+knitr::read_chunk(here::here("analysis/R/network_metrics.R"))
+```
 
-blue <- "#257de0"    # BA
-orange <- "#f47230"  # ER
-models <- c(BA = "Skalenfrei (BA)", ER = "Zufall (ER)")
-cols <- set_names(c(blue, orange), models)
-theme_set(theme_minimal(base_size = 13) +
-  theme(panel.grid.minor = element_blank(), legend.position = "top"))
-scale_model <- scale_colour_manual(NULL, values = cols)
-n <- 10000
+```{r}
+#| label: setup
 ```
 
 ```{r}
 #| label: load
-# Isolated node_df have no edge: create all n vertices explicitly.
-load_net <- \(m) graph_from_data_frame(
-  read_csv(here::here(sprintf("data/metrics/%s_edges.csv", m)), show_col_types = FALSE),
-  directed = FALSE, vertices = tibble(id = 0:(n - 1)))
-nets <- list(BA = load_net("ba"), ER = load_net("er"))
-
-node_df <- imap(nets, \(g, m) tibble(
-  model = models[[m]],
-  degree = degree(g),
-  clustering = transitivity(g, "local", isolates = "zero"),
-  betweenness = betweenness(g, normalized = TRUE),
-  closeness = closeness(g, normalized = TRUE),
-  pagerank = page_rank(g)$vector * n,
-  coreness = coreness(g),
-  knn = knn(g)$knn
-)) |> list_rbind()
-
-summary_tbl <- imap(nets, \(g, m) {
-  comp <- components(g)
-  tibble(
-    Modell = models[[m]],
-    Knoten = vcount(g), Kanten = ecount(g),
-    `Mittlerer Grad` = mean(degree(g)), `Max. Grad` = max(degree(g)),
-    `Größte Komponente` = max(comp$csize) / vcount(g),
-    `Mittlere Distanz` = mean_distance(g), Durchmesser = diameter(g),
-    Clustering = transitivity(g, "global"),
-    Assortativität = assortativity_degree(g)
-  )
-}) |> list_rbind()
-
-dist <- imap(nets, \(g, m) {
-  d <- distance_table(g)$res
-  tibble(model = models[[m]], distance = seq_along(d), share = d / sum(d))
-}) |> list_rbind()
-
-# complementary cumulative distribution P(X >= x)
-ccdf <- \(df, var) df |>
-  filter({{ var }} > 0) |>
-  count(model, value = {{ var }}) |>
-  arrange(model, desc(value)) |>
-  mutate(p = cumsum(n) / sum(n), .by = model)
-fmt <- \(x, d = 2) format(round(x, d), decimal.mark = ",", big.mark = ".")
-s <- \(m, col) summary_tbl[[col]][summary_tbl$Modell == models[[m]]]
 ```
 
-Zwei Netze gleicher Größe – `r fmt(n, 0)` Knoten, `r fmt(ecount(nets$BA), 0)` Kanten,
+Zwei Netze gleicher Größe – `r num(n)` Knoten, `r num(ecount(nets$BA))` Kanten,
 mittlerer Grad 6 – entstanden auf zwei Arten:
 
 - **Skalenfrei (Barabási–Albert):** Das Netz wächst; jeder Neue verbindet sich bevorzugt
@@ -94,16 +47,6 @@ es auf dieser Seite: **Ein Mittelwert verrät fast nichts über ein Netzwerk; di
 ```{r}
 #| label: tbl-summary
 #| tbl-cap: "Globale Kennzahlen"
-summary_tbl |>
-  pivot_longer(-Modell, names_to = "Kennzahl", values_transform = as.numeric) |>
-  pivot_wider(names_from = Modell) |>
-  mutate(across(-Kennzahl, \(x) case_when(
-    Kennzahl == "Größte Komponente" ~ scales::percent(x, 0.1, decimal.mark = ","),
-    Kennzahl == "Clustering" ~ format(signif(x, 2), decimal.mark = ",", scientific = FALSE),
-    Kennzahl %in% c("Mittlere Distanz", "Assortativität") ~ fmt(x, 3),
-    TRUE ~ fmt(x, 0)
-  ))) |>
-  knitr::kable(align = "lrr")
 ```
 
 ## 1 Grad {#grad}
@@ -116,10 +59,6 @@ Eine Gerade bedeutet Potenzgesetz, ein Abknicken bedeutet: Es gibt eine typische
 ```{r}
 #| label: fig-degree
 #| fig-cap: "Gradverteilung (komplementär kumulativ, log-log)"
-ggplot(ccdf(node_df, degree), aes(value, p, colour = model)) +
-  geom_point(size = 1.3) +
-  scale_x_log10() + scale_y_log10(labels = scales::label_log()) + scale_model +
-  labs(x = "Grad k", y = "Anteil mit Grad ≥ k")
 ```
 
 **Bedeutung:** Im Zufallsnetz haben fast alle Knoten 2 bis 12 Verbindungen, der größte
@@ -137,14 +76,9 @@ skalenfreier Netze.
 ```{r}
 #| label: fig-distance
 #| fig-cap: "Verteilung der kürzesten Wege über alle Knotenpaare"
-ggplot(dist, aes(distance, share, colour = model)) +
-  geom_line(linewidth = 0.8) + geom_point(size = 2.5) +
-  scale_x_continuous(breaks = 1:12) +
-  scale_y_continuous(labels = scales::label_percent(decimal.mark = ",")) + scale_model +
-  labs(x = "Distanz (Schritte)", y = "Anteil der Paare")
 ```
 
-**Bedeutung:** Beide Netze sind **kleine Welten**: Bei `r fmt(n, 0)` Knoten trennen zwei
+**Bedeutung:** Beide Netze sind **kleine Welten**: Bei `r num(n)` Knoten trennen zwei
 beliebige Knoten im Mittel nur `r fmt(s("ER", "Mittlere Distanz"))` (Zufall) bzw.
 `r fmt(s("BA", "Mittlere Distanz"))` Schritte (skalenfrei). Im skalenfreien Netz ist die
 Welt noch kleiner, weil viele Wege über die Hubs abkürzen: Durchmesser
@@ -159,19 +93,11 @@ Welt noch kleiner, weil viele Wege über die Hubs abkürzen: Durchmesser
 ```{r}
 #| label: fig-clustering
 #| fig-cap: "Lokales Clustering nach Grad (Mittelwert je Grad, Knoten mit Grad ≥ 2)"
-node_df |>
-  filter(degree >= 2) |>
-  summarise(c = mean(clustering), n = n(), .by = c(model, degree)) |>
-  filter(n >= 5) |>
-  ggplot(aes(degree, c, colour = model)) +
-  geom_point(size = 1.8) +
-  scale_x_log10() + scale_y_continuous(labels = scales::label_number(decimal.mark = ",")) + scale_model +
-  labs(x = "Grad k (Gruppen mit ≥ 5 Knoten)", y = "Mittleres Clustering C(k)")
 ```
 
 **Bedeutung:** In beiden Modellen kennen sich die Kontakte kaum (global
-`r format(signif(s("BA", "Clustering"), 2), decimal.mark = ",")` bzw.
-`r format(signif(s("ER", "Clustering"), 2), decimal.mark = ",")`). Echte soziale Netze
+`r format(signif(s("BA", "Clustering"), 2), decimal.mark = dec)` bzw.
+`r format(signif(s("ER", "Clustering"), 2), decimal.mark = dec)`). Echte soziale Netze
 liegen oft um Größenordnungen höher: Freunde meiner Freunde sind häufig auch meine Freunde. **Diese
 Eigenschaft fehlt dem BA-Modell** – ein bekannter Mangel, den erweiterte Modelle
 (z. B. mit Triadenschluss) beheben.
@@ -186,16 +112,12 @@ hat, kontrolliert den Fluss – Information, Geld, Ansteckung.
 ```{r}
 #| label: fig-betweenness
 #| fig-cap: "Betweenness-Zentralität (normiert, komplementär kumulativ)"
-ggplot(ccdf(node_df, betweenness), aes(value, p, colour = model)) +
-  geom_point(size = 1, alpha = 0.6) +
-  scale_x_log10(labels = scales::label_log()) + scale_y_log10(labels = scales::label_log()) + scale_model +
-  labs(x = "Betweenness", y = "Anteil mit Betweenness ≥ x")
 ```
 
 **Bedeutung:** Im skalenfreien Netz liegt der größte Hub auf
-`r scales::percent(max(node_df$betweenness[node_df$model == models[["BA"]]]), 0.1, decimal.mark = ",")`
+`r pct(max(node_df$betweenness[node_df$model == models[["BA"]]]), 0.1)`
 aller kürzesten Wege, im Zufallsnetz der stärkste Vermittler auf
-`r scales::percent(max(node_df$betweenness[node_df$model == models[["ER"]]]), 0.01, decimal.mark = ",")`.
+`r pct(max(node_df$betweenness[node_df$model == models[["ER"]]]), 0.01)`.
 Vermittlungsmacht ist im skalenfreien Netz extrem ungleich verteilt – und genau diese
 Knoten trifft ein gezielter Angriff (Schritt 2).
 
@@ -209,12 +131,6 @@ Schritten überall.
 ```{r}
 #| label: fig-closeness
 #| fig-cap: "Closeness-Zentralität (normiert), Dichte"
-node_df |>
-  filter(degree > 0) |>
-  ggplot(aes(closeness, colour = model)) +
-  geom_density(linewidth = 0.8) +
-  scale_x_continuous(labels = scales::label_number(decimal.mark = ",")) + scale_model +
-  labs(x = "Closeness", y = "Dichte")
 ```
 
 **Bedeutung:** Anders als Grad und Betweenness ist Closeness auch im skalenfreien Netz
@@ -232,18 +148,11 @@ Hier skaliert, sodass der Durchschnitt 1 ist.
 ```{r}
 #| label: fig-pagerank
 #| fig-cap: "PageRank × N (Mittel = 1), komplementär kumulativ"
-ggplot(ccdf(node_df, pagerank), aes(value, p, colour = model)) +
-  geom_point(size = 1, alpha = 0.6) +
-  scale_x_log10(labels = scales::label_number(decimal.mark = ",", drop0trailing = TRUE)) +
-  scale_y_log10(labels = scales::label_log()) + scale_model +
-  labs(x = "PageRank (Mittel = 1)", y = "Anteil mit PageRank ≥ x")
-
-pr_ratio <- node_df |> summarise(r = max(pagerank) / min(pagerank), .by = model) |> deframe()
 ```
 
 **Bedeutung:** Im skalenfreien Netz hat der angesehenste Knoten das
-`r fmt(pr_ratio[[models[["BA"]]]], 0)`-Fache des unbedeutendsten, im Zufallsnetz das
-`r fmt(pr_ratio[[models[["ER"]]]], 0)`-Fache. Ansehen folgt hier dem Grad – das ist die
+`r num(round(pr_ratio[[models[["BA"]]]]))`-Fache des unbedeutendsten, im Zufallsnetz das
+`r num(round(pr_ratio[[models[["ER"]]]]))`-Fache. Ansehen folgt hier dem Grad – das ist die
 Brücke zu Barabásis Erfolgsgesetzen: Erfolg ist eine Netzwerkgröße, keine Eigenschaft
 des Einzelnen.
 
@@ -258,14 +167,6 @@ Hohe Kernzahl = Teil eines dichten, belastbaren Zentrums.
 ```{r}
 #| label: fig-coreness
 #| fig-cap: "Verteilung der Kernzahl"
-node_df |>
-  count(model, coreness) |>
-  mutate(share = n / sum(n), .by = model) |>
-  ggplot(aes(factor(coreness), share, fill = model)) +
-  geom_col(position = position_dodge2(preserve = "single", padding = 0.1), width = 0.7) +
-  scale_fill_manual(NULL, values = cols) +
-  scale_y_continuous(labels = scales::label_percent(decimal.mark = ",")) +
-  labs(x = "Kernzahl", y = "Anteil der Knoten")
 ```
 
 **Bedeutung:** Eine Überraschung: Im BA-Netz haben **alle** Knoten die Kernzahl 3.
@@ -275,7 +176,7 @@ den zuletzt Gekommenen (er hat genau seine 3 eigenen Kanten), dann den davor, de
 ebenfalls nur seine 3 eigenen Kanten bleiben – und so weiter, bis nichts übrig ist.
 Hubs sind hier Sterne, keine dichten Klubs. Das Zufallsnetz hat dagegen eine Schale schwach
 verbundener Knoten um einen 4-Kern mit
-`r scales::percent(mean(node_df$coreness[node_df$model == models[["ER"]]] == 4), 1)` der Knoten.
+`r pct(mean(node_df$coreness[node_df$model == models[["ER"]]] == 4))` der Knoten.
 
 ## 8 Nachbargrad (Wer verbindet sich mit wem?) {#nachbargrad}
 
@@ -288,20 +189,10 @@ fällt sie, hängen Kleine an Großen (*disassortativ*, typisch für Technik- un
 ```{r}
 #| label: fig-knn
 #| fig-cap: "Mittlerer Nachbargrad nach eigenem Grad (Gruppen mit ≥ 5 Knoten)"
-node_df |>
-  filter(degree > 0) |>
-  summarise(knn = mean(knn), n = n(), .by = c(model, degree)) |>
-  filter(n >= 5) |>
-  ggplot(aes(degree, knn, colour = model)) +
-  geom_point(size = 1.8) +
-  scale_x_log10() + scale_model +
-  labs(x = "Eigener Grad k", y = "Mittlerer Grad der Nachbarn")
 ```
 
 ```{r}
 #| label: friend-paradox
-# mean degree of the node at the end of a random edge = <k²>/<k>
-friend <- node_df |> summarise(f = mean(degree^2) / mean(degree), .by = model) |> deframe()
 ```
 
 **Bedeutung:** In beiden Netzen gilt das *Freundschaftsparadox*: Deine Freunde haben im
@@ -329,3 +220,7 @@ noch ein Fall, in dem die Verteilung mehr sagt als der Mittelwert.
 
 *Daten:* `make sim` (Rust, Seed 1, N = 10.000, m = 3), Kennzahlen mit igraph
 `r packageVersion("igraph")`.
+
+*Reproduzieren:* `make sim`, dann `make report`.
+
+[English version](en/network_metrics.html)

@@ -71,7 +71,7 @@ export const UI = {
     levels: { everyday: 'Everyday', understand: 'Understand', maths: 'Maths' },
     measures: 'Measures',
     picture: 'Chart',
-    report: 'Derivation and large runs in the report (German) →',
+    report: 'Derivation and large runs in the report →',
     simulation: 'Simulation',
     theory: 'Theory',
     lawsIntro:
