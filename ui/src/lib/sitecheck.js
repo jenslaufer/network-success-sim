@@ -1,4 +1,5 @@
 // Post-build check: every page can be indexed on its own. Pure; scripts/check-site.mjs reads web/.
+import { LEGAL } from '../content.js'
 import { ORIGIN } from './site.js'
 
 export const MIN_TEXT = 300
@@ -96,3 +97,6 @@ export function checkSite(pages, sitemapXml, origin = ORIGIN) {
   }
   return errors
 }
+
+/** Legal links (imprint, privacy) a public page lacks; German law wants both one click away. */
+export const missingLegal = (html) => Object.keys(LEGAL).filter((k) => !html.includes(`href="${LEGAL[k]}"`))

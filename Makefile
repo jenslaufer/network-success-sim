@@ -20,10 +20,13 @@ sim:
 	       --out data/robust/$${m}_nodes_seed$$s.csv --attack data/robust/$${m}_attack_seed$$s.csv; done; done'
 
 # Reports in German (analysis/*.qmd) and English (analysis/en/*.qmd); code in analysis/R/
+# Only these reports are published; a stale or renamed one in analysis/ never reaches web/.
+REPORTS := ba_powerlaw network_metrics fitness robustness
+
 report:
-	for r in ba_powerlaw network_metrics fitness robustness; do \
+	for r in $(REPORTS); do \
 	  quarto render analysis/$$r.qmd && quarto render analysis/en/$$r.qmd || exit 1; done
-	mkdir -p web/reports/en && cp analysis/*.html web/reports/ && cp analysis/en/*.html web/reports/en/
+	mkdir -p web/reports/en && for r in $(REPORTS); do cp analysis/$$r.html web/reports/ && cp analysis/en/$$r.html web/reports/en/ || exit 1; done
 
 # Web app → web/: Rust core as wasm (webcore/), UI in ui/ (Vue, Vite, Tailwind, KaTeX); Node on the host.
 # Then one prerendered index.html per URL + sitemap.xml, self-hosted MathJax for the reports, and the post-build check.

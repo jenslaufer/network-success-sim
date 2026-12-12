@@ -10,6 +10,8 @@ format:
     html-math-method:
       method: mathjax
       url: /mathjax/tex-chtml-full.js  # self-hosted (make web), no CDN
+    include-in-header: partials/mathjax.html
+    include-after-body: partials/legal.de.html
     toc: true
     fig-width: 4.6
     fig-height: 3.6
