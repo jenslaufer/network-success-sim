@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { checkSite, thirdParty, visibleText } from './sitecheck.js'
+import { checkSite, missingLegal, thirdParty, visibleText } from './sitecheck.js'
 
 const O = 'https://network.solytics.de'
 const words = 'Every newcomer links to two dots and prefers the popular ones. '.repeat(6)
@@ -95,4 +95,11 @@ test("Quarto's axe-core import counts only when the page switches the axe checke
   expect(thirdParty(page('<script id="quarto-axe-checker-options" type="text/plain">e30=</script>'))).toEqual([
     'https://cdn.skypack.dev/pin/axe-core@v4.10.3-x/axe-core.js',
   ])
+})
+
+test('legal links: every public page links imprint and privacy', () => {
+  const both = '<a href="https://solytics.de/impressum/">Impressum</a> <a href="https://solytics.de/datenschutz/">Datenschutz</a>'
+  expect(missingLegal(`<footer>${both}</footer>`)).toEqual([])
+  expect(missingLegal('<footer><a href="https://solytics.de/impressum/">Impressum</a></footer>')).toEqual(['privacy'])
+  expect(missingLegal('<p>https://solytics.de/impressum/ https://solytics.de/datenschutz/</p>')).toEqual(['imprint', 'privacy'])
 })
