@@ -1,4 +1,4 @@
-// Canvas helpers for the network: colours from the CSS tokens, the pinned hub label.
+// Canvas drawing for the network: colours from the CSS tokens, links, dots, marks, the pinned hub label.
 
 const TOKENS = ['paper', 'ink', 'node', 'link', 'accent', 'quality-low', 'quality-high']
 
@@ -36,4 +36,82 @@ export function pinLabel(ctx, { x, y, r, text, w, h, color }) {
   ctx.strokeText(text, tx, ty)
   ctx.fillStyle = color.accent
   ctx.fillText(text, tx, ty)
+}
+
+/** Dot radius for k contacts at scale f. */
+export const radius = (k, f) => f * (1.1 + 1.05 * Math.sqrt(k))
+
+function line(ctx, P, l) {
+  ctx.moveTo(...P(l.source))
+  ctx.lineTo(...P(l.target))
+}
+
+/**
+ * One frame: links, newcomers fading from accent to normal, dots (hubs on top), outlines of the
+ * marked dots, the newest and the hovered dot, the hub label. `P` maps a node to screen coordinates.
+ */
+export function paintNetwork(ctx, { g, nodes, links, seen, newest, mk, hub, tip, now, f, w, h, reduced, fresh, color, quality, P }) {
+  const newestEdges = new Set(newest.edges)
+  ctx.lineCap = 'round'
+  ctx.lineWidth = 0.75 * f
+  ctx.strokeStyle = color.link
+  ctx.beginPath()
+  for (const l of links) line(ctx, P, l)
+  ctx.stroke()
+  // newcomers fade from accent to normal; the newest stays marked
+  ctx.strokeStyle = color.accent
+  if (!reduced) {
+    for (const l of links) {
+      const age = now - seen.get(l.key)
+      if (age >= fresh || newestEdges.has(l.key)) continue
+      ctx.globalAlpha = 1 - age / fresh
+      ctx.lineWidth = 1.4 * f
+      ctx.beginPath()
+      line(ctx, P, l)
+      ctx.stroke()
+    }
+    ctx.globalAlpha = 1
+  }
+  ctx.lineWidth = 1.8 * f
+  ctx.beginPath()
+  for (const l of links) if (newestEdges.has(l.key) || (tip != null && (l.source.id === tip || l.target.id === tip))) line(ctx, P, l)
+  ctx.stroke()
+
+  const order = nodes.map((n) => n.id).sort((a, b) => g.degrees[a] - g.degrees[b]) // hubs on top
+  ctx.lineWidth = 0.75 * f
+  ctx.strokeStyle = color.paper
+  for (const id of order) {
+    const [x, y] = P(nodes[id])
+    ctx.beginPath()
+    ctx.arc(x, y, radius(g.degrees[id], f), 0, 2 * Math.PI)
+    ctx.fillStyle = g.model === 'fitness' ? quality(g.fitness[id]) : color.node
+    ctx.fill()
+    ctx.stroke()
+  }
+  ctx.lineWidth = 1.25 * f
+  ctx.strokeStyle = color.ink
+  for (const id of mk.outline) {
+    const [x, y] = P(nodes[id])
+    ctx.beginPath()
+    ctx.arc(x, y, radius(g.degrees[id], f) + 2.5 * f, 0, 2 * Math.PI)
+    ctx.stroke()
+  }
+  for (const id of [newest.node, tip]) {
+    if (id == null || !nodes[id]) continue
+    const [x, y] = P(nodes[id])
+    const r = radius(g.degrees[id], f)
+    ctx.fillStyle = color.accent
+    ctx.globalAlpha = 0.14
+    ctx.beginPath()
+    ctx.arc(x, y, r + 5 * f, 0, 2 * Math.PI)
+    ctx.fill()
+    ctx.globalAlpha = 1
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, 2 * Math.PI)
+    ctx.fill()
+  }
+  if (hub != null) {
+    const [x, y] = P(nodes[mk.hub])
+    pinLabel(ctx, { x, y, r: radius(g.degrees[mk.hub], f) + 2.5 * f, text: hub, w, h, color })
+  }
 }

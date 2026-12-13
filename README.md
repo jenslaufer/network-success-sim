@@ -18,7 +18,7 @@ watched in a browser app in German and English.
 
 - **Model** (`src/`): pure Rust plus krABMaga's `State`/`Schedule`/`Agent`. Each step an `Arrival` agent adds one node.
 - **Measuring**: headless runs write CSV to `data/`; R/Quarto reports in `analysis/` do the fitting, in German (`analysis/*.qmd`) and English (`analysis/en/*.qmd`); both run the same code from `analysis/R/`.
-- **Watching**: `webcore/` compiles the same `NetState` and krABMaga schedule to a wasm module; `ui/` draws it with Vue, d3-force, Observable Plot and KaTeX into `web/`, served by nginx and reachable from the phone through a Cloudflare quick tunnel. Never used for findings.
+- **Watching**: `webcore/` compiles the same `NetState` and krABMaga schedule to a wasm module; `ui/` draws it with Vue, d3-force, Observable Plot and KaTeX into `web/`, served locally by nginx (phone preview through a Cloudflare quick tunnel) and published at https://network.solytics.de. Never used for findings.
 - **Toolchain**: Rust only in Docker (`Dockerfile`, `compose.yaml`). R, Quarto and `poweRlaw` on the host.
 
 | Path | Content |
@@ -78,6 +78,8 @@ To edit the wording, change `content/*.de.toml` and `content/*.en.toml` together
 `solytics/network-success-sim-site` (`SITE_REPO`) with `web/` and pushes; GitHub Pages serves it at
 https://network.solytics.de. It refuses to run unless the tree is clean and `HEAD` equals `origin/main`, empties
 `web/` first, and commits as Jens (GitHub noreply address). Only `web/` is ever public.
+It does not re-run the simulations: reports render from the CSV files in `data/`. After a change to the
+model in `src/`, run `make sim` before publishing, or the site shows numbers from the old model.
 
 | URL | Content |
 |---|---|
@@ -146,3 +148,4 @@ The more concentrated the hubs, the faster an attack breaks the network. Molloyâ
 
 - Attack mode for watching: remove nodes live, at random or hubs first.
 - Step 3: laws of success as scenarios with parameter sweeps (krABMaga `explore`).
+- Art market (research question 5): starting at the centre vs. the periphery of an institution network.
