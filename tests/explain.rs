@@ -354,6 +354,11 @@ fn everyday_texts_follow_the_card_layout() {
                 assert_words(lang, &at, p[1], 30);
                 assert_words(lang, &at, takeaway, 30);
                 assert!(!takeaway.contains('$'), "{lang} {at}");
+                // the card shows the takeaway as written; a placeholder would stay visible
+                assert!(
+                    !takeaway.contains('{'),
+                    "{lang} {at}: placeholder in {takeaway}"
+                );
                 assert!(
                     !takeaway.chars().any(|c| c.is_ascii_digit()),
                     "{lang} {at}: no number"
@@ -374,6 +379,10 @@ fn laws_have_short_titles_and_takeaways() {
                 !law.short.contains('$') && !law.takeaway.contains('$'),
                 "{lang} {at}"
             );
+            // the law cards show title, short and takeaway unfilled; a placeholder would stay visible
+            for s in [&law.title, &law.short, &law.takeaway] {
+                assert!(!s.contains('{'), "{lang} {at}: placeholder in {s}");
+            }
         }
     }
 }

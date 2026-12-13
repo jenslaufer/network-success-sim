@@ -7,7 +7,7 @@ import { forceSimulation, forceLink, forceManyBody, forceX, forceY } from 'd3-fo
 import { format } from '../content.js'
 import { hubLabel, marks } from '../lib/marks.js'
 import { centring, fitView } from '../lib/fit.js'
-import { palette, pinLabel, qualityScale } from '../lib/draw.js'
+import { paintNetwork, palette, qualityScale } from '../lib/draw.js'
 
 const props = defineProps({ graph: Object, mark: String, complete: Boolean, ui: Object, label: String })
 const canvas = ref(null)
@@ -78,7 +78,6 @@ function sync(g) {
 }
 
 const scale = () => Math.min(1.6, Math.max(1, Math.min(box.value.clientWidth, box.value.clientHeight) / 320))
-const radius = (k, f) => f * (1.1 + 1.05 * Math.sqrt(k))
 
 /** Fill the box: shape the cloud like it, then fit; ease so growth and resizes do not jump. */
 function fit(w, h, f) {
@@ -99,11 +98,6 @@ function fit(w, h, f) {
   for (const k of ['sx', 'sy', 'x', 'y']) view[k] = reduced ? target[k] : view[k] + (target[k] - view[k]) * 0.15
 }
 
-function line(ctx, P, l) {
-  ctx.moveTo(...P(l.source))
-  ctx.lineTo(...P(l.target))
-}
-
 function draw(now) {
   const c = canvas.value
   const g = props.graph
@@ -116,75 +110,8 @@ function draw(now) {
   const ctx = c.getContext('2d')
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, w, h)
-  const P = (n) => [view.sx * n.x + view.x, view.sy * n.y + view.y]
-  const tid = tip.value?.id
-  const newestEdges = new Set(newest.edges)
-  ctx.lineCap = 'round'
-  ctx.lineWidth = 0.75 * f
-  ctx.strokeStyle = color.link
-  ctx.beginPath()
-  for (const l of links) line(ctx, P, l)
-  ctx.stroke()
-  // newcomers fade from accent to normal; the newest stays marked
-  ctx.strokeStyle = color.accent
-  if (!reduced) {
-    for (const l of links) {
-      const age = now - seen.get(l.key)
-      if (age >= FRESH_MS || newestEdges.has(l.key)) continue
-      ctx.globalAlpha = 1 - age / FRESH_MS
-      ctx.lineWidth = 1.4 * f
-      ctx.beginPath()
-      line(ctx, P, l)
-      ctx.stroke()
-    }
-    ctx.globalAlpha = 1
-  }
-  ctx.lineWidth = 1.8 * f
-  ctx.beginPath()
-  for (const l of links) if (newestEdges.has(l.key) || (tid != null && (l.source.id === tid || l.target.id === tid))) line(ctx, P, l)
-  ctx.stroke()
-
-  const order = nodes.map((n) => n.id).sort((a, b) => g.degrees[a] - g.degrees[b]) // hubs on top
-  ctx.lineWidth = 0.75 * f
-  ctx.strokeStyle = color.paper
-  for (const id of order) {
-    const [x, y] = P(nodes[id])
-    ctx.beginPath()
-    ctx.arc(x, y, radius(g.degrees[id], f), 0, 2 * Math.PI)
-    ctx.fillStyle = g.model === 'fitness' ? quality(g.fitness[id]) : color.node
-    ctx.fill()
-    ctx.stroke()
-  }
-  ctx.lineWidth = 1.25 * f
-  ctx.strokeStyle = color.ink
-  for (const id of mk.outline) {
-    const [x, y] = P(nodes[id])
-    ctx.beginPath()
-    ctx.arc(x, y, radius(g.degrees[id], f) + 2.5 * f, 0, 2 * Math.PI)
-    ctx.stroke()
-  }
-  for (const id of [newest.node, tid]) {
-    if (id == null || !nodes[id]) continue
-    const [x, y] = P(nodes[id])
-    const r = radius(g.degrees[id], f)
-    ctx.fillStyle = color.accent
-    ctx.globalAlpha = 0.14
-    ctx.beginPath()
-    ctx.arc(x, y, r + 5 * f, 0, 2 * Math.PI)
-    ctx.fill()
-    ctx.globalAlpha = 1
-    ctx.beginPath()
-    ctx.arc(x, y, r, 0, 2 * Math.PI)
-    ctx.fill()
-  }
-  if (mk.hub != null) drawHubLabel(ctx, P, g, w, f)
-}
-
-function drawHubLabel(ctx, P, g, w, f) {
-  const id = mk.hub
-  const [x, y] = P(nodes[id])
-  const text = hubLabel(props.ui, g.model, { id, degree: g.degrees[id], fitness: g.fitness[id] })
-  pinLabel(ctx, { x, y, r: radius(g.degrees[id], f) + 2.5 * f, text, w, h: box.value.clientHeight, color })
+  const hub = mk.hub == null ? null : hubLabel(props.ui, g.model, { id: mk.hub, degree: g.degrees[mk.hub], fitness: g.fitness[mk.hub] })
+  paintNetwork(ctx, { g, nodes, links, seen, newest, mk, hub, tip: tip.value?.id, now, f, w, h, reduced, fresh: FRESH_MS, color, quality, P: (n) => [view.sx * n.x + view.x, view.sy * n.y + view.y] })
 }
 
 function pick(ev) {
