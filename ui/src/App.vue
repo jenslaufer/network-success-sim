@@ -1,37 +1,45 @@
 <script setup>
-// Tour or Explore over one growing network. The URL path names language and state
-// (/en/tour/3/, /de/explore/#ba/distance); completed runs are kept per rule for the compare strip.
+// Tour or Explore over one growing network, or Structures over four finished ones. The URL path names
+// language and state (/en/tour/3/, /de/explore/#ba/distance, /de/structures/small-world/); completed
+// runs are kept per rule for the compare strip.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchEffect } from 'vue'
-import { LANGS, MODEL_IDS, UI, fill, loadMetrics, loadTexts } from './content.js'
+import { LANGS, MODEL_IDS, UI, fill, loadKinds, loadMetrics, loadTexts } from './content.js'
+import { structure } from './wasm/webcore.js'
+import { structureFacts } from './lib/structures.js'
 import { parseUrl, toPath } from './lib/route.js'
 import { pageTitle } from './lib/site.js'
 import { compareEntry, compareRows } from './lib/compare.js'
 import { lawChapters } from './lib/story.js'
 import { useGrowth } from './composables/useGrowth.js'
 import { usePersisted } from './composables/usePersisted.js'
+import { useStructure } from './composables/useStructure.js'
 import AppHeader from './components/AppHeader.vue'
 import NetworkView from './components/NetworkView.vue'
 import NetworkBar from './components/NetworkBar.vue'
 import TourCard from './components/TourCard.vue'
 import ExploreCard from './components/ExploreCard.vue'
+import StructureCard from './components/StructureCard.vue'
 import TourNav from './components/TourNav.vue'
 import LegalLinks from './components/LegalLinks.vue'
 
 const TEXTS = loadTexts()
 const METRICS = loadMetrics()
+const KINDS = loadKinds()
+const MODES = ['tour', 'explore', 'structures']
 const TOTAL = TEXTS.en.story.length
 const SEEN = lawChapters(TEXTS.en.story)
-const OPTS = { chapters: TOTAL, laws: TEXTS.en.laws.length, models: MODEL_IDS, metrics: METRICS, langs: LANGS }
+const OPTS = { chapters: TOTAL, laws: TEXTS.en.laws.length, models: MODEL_IDS, metrics: METRICS, langs: LANGS, kinds: KINDS }
 
 const lang = usePersisted('lang', navigator.language.startsWith('de') ? 'de' : 'en', (l) => LANGS.includes(l))
-const mode = usePersisted('mode', 'tour', (m) => m === 'tour' || m === 'explore')
+const mode = usePersisted('mode', 'tour', (m) => MODES.includes(m))
 const chart = usePersisted('chart', false, (b) => typeof b === 'boolean')
 const maths = usePersisted('maths', false, (b) => typeof b === 'boolean')
 const ui = computed(() => UI[lang.value])
 const texts = computed(() => TEXTS[lang.value])
 
 // --- route ---
-const fallback = () => (mode.value === 'explore' ? { mode: 'explore', model: 'ba', metric: 'degree' } : { mode: 'tour', chapter: 1 })
+const FALLBACK = { tour: { mode: 'tour', chapter: 1 }, explore: { mode: 'explore', model: 'ba', metric: 'degree' }, structures: { mode: 'structures', kind: KINDS[0] } }
+const fallback = () => FALLBACK[mode.value]
 // the path's language wins over the stored one; `/` and old hash links get the full path
 const route = ref(null)
 function writeUrl(push) {
@@ -53,22 +61,25 @@ const switchLang = () => {
   lang.value = lang.value === 'de' ? 'en' : 'de'
   writeUrl(true)
 }
-const last = { tour: { mode: 'tour', chapter: 1 }, explore: null }
+const last = { tour: FALLBACK.tour, explore: null, structures: FALLBACK.structures }
 watch(route, (r) => {
   mode.value = r.mode
   last[r.mode] = r
 }, { immediate: true })
 
 const tour = computed(() => route.value.mode === 'tour')
+const shapes = computed(() => route.value.mode === 'structures')
 const chapter = computed(() => (tour.value ? texts.value.story[route.value.chapter - 1] : null))
-const model = computed(() => (tour.value ? chapter.value.model : route.value.model))
-const metric = computed(() => (tour.value ? chapter.value.metric : route.value.metric)) // null: laws chapter
+const kind = computed(() => (shapes.value ? texts.value.structures.find((k) => k.id === route.value.kind) : null))
+const model = computed(() => (tour.value ? chapter.value.model : (route.value.model ?? null))) // null: structures
+const metric = computed(() => (tour.value ? chapter.value.metric : (route.value.metric ?? null))) // null: laws chapter, structures
 const t = computed(() => metric.value && texts.value.metrics[metric.value])
-const mark = computed(() => (tour.value ? chapter.value.mark : (t.value.everyday.mark ?? 'none')))
+const mark = computed(() => (tour.value ? chapter.value.mark : shapes.value ? kind.value.mark : (t.value.everyday.mark ?? 'none')))
 
 function switchMode(m) {
   if (m === route.value.mode) return
-  go(m === 'tour' ? last.tour : (last.explore ?? { mode: 'explore', model: model.value, metric: metric.value ?? 'degree' }))
+  if (m === 'explore') go(last.explore ?? { mode: 'explore', model: model.value ?? 'ba', metric: metric.value ?? 'degree' })
+  else go(last[m])
 }
 const toChapter = (c) => go({ mode: 'tour', chapter: Math.min(Math.max(c, 1), TOTAL) })
 function next() {
@@ -84,7 +95,38 @@ function keep(m) {
   const r = Object.fromEntries(LANGS.map((l) => [l, Object.fromEntries(METRICS.map((id) => [id, growth.facts(id, l)]))]))
   results.value = { ...results.value, [m]: r }
 }
-watch(model, (m) => growth.start(m), { immediate: true })
+// a visit to Structures keeps the run: only a different rule starts a new one
+let grown = null
+watch(model, (m) => m && m !== grown && growth.start((grown = m)), { immediate: true })
+
+// --- structures: the one on screen is drawn link by link; the table holds all four ---
+const shape = useStructure()
+// leaving the tour pauses its growth; coming back restores play or pause as it was
+let paused = false
+watch(shapes, (on) => {
+  if (on) {
+    paused = !growth.running.value
+    growth.running.value = false
+  } else {
+    growth.running.value = !paused
+    shape.running.value = false // nothing to draw off screen
+  }
+})
+// the table's numbers: built once, on the first visit (four networks, all-pairs distances)
+let fixed = null
+watch(() => shapes.value && route.value.kind, (k) => k && shape.start(k), { immediate: true })
+const shapeFacts = computed(() => {
+  if (!shapes.value) return null
+  fixed ??= structureFacts(structure, KINDS)
+  return shape.data.value ? { ...fixed, [route.value.kind]: shape.data.value.facts } : fixed
+})
+
+// what the network panel shows
+const net = computed(() =>
+  shapes.value
+    ? { graph: shape.graph.value, running: shape.running.value, complete: shape.complete.value, toggle: () => (shape.running.value = !shape.running.value), again: shape.again }
+    : { graph: graph.value, running: running.value, complete: complete.value, toggle: () => (running.value = !running.value), again: () => growth.start(model.value) },
+)
 
 // the core is not reactive; `tick` says when its numbers moved
 const facts = computed(() => (growth.tick.value, growth.facts(metric.value ?? 'degree', lang.value)))
@@ -95,10 +137,10 @@ const rows = computed(() => {
   const stored = Object.fromEntries(Object.entries(results.value).map(([m, r]) => [m, compareEntry(e, r[lang.value][metric.value])]))
   return compareRows(stored, model.value, compareEntry(e, facts.value), MODEL_IDS)
 })
-const headline = computed(() => (t.value ? fill(t.value.everyday.headline, facts.value) : chapter.value.title))
-const netLabel = computed(() => `${ui.value.network.replace('{n}', graph.value?.n ?? 0)} ${headline.value}`)
+const headline = computed(() => (shapes.value ? kind.value.lead : t.value ? fill(t.value.everyday.headline, facts.value) : chapter.value.title))
+const netLabel = computed(() => `${ui.value.network.replace('{n}', net.value.graph?.n ?? 0)} ${headline.value}`)
 const announce = ref('')
-watch(complete, (c) => (announce.value = c ? headline.value : ''))
+watch(() => net.value.complete, (c) => (announce.value = c ? headline.value : ''))
 
 // --- scrolling and keys ---
 const scroller = ref(null)
@@ -146,17 +188,17 @@ watchEffect(() => {
     <main ref="scroller" class="scroll-quiet relative min-h-0 flex-1 overflow-y-auto overflow-x-clip wide:flex wide:overflow-hidden">
       <section class="sticky top-0 z-10 flex h-[42svh] flex-col border-b border-hair bg-paper md:h-[45svh] wide:static wide:h-auto wide:min-w-0 wide:flex-1 wide:border-b-0">
         <div class="min-h-0 flex-1">
-          <NetworkView :graph="graph" :mark="mark" :complete="complete" :ui="ui" :label="netLabel" />
+          <NetworkView :graph="net.graph" :mark="mark" :complete="net.complete" :ui="ui" :label="netLabel" />
         </div>
         <NetworkBar
           :ui="ui"
-          :model="model"
+          :model="net.graph?.model"
           :mark="mark"
-          :running="running"
-          :complete="complete"
-          :graph="graph"
-          @toggle="running = !running"
-          @again="growth.start(model)"
+          :running="net.running"
+          :complete="net.complete"
+          :graph="net.graph"
+          @toggle="net.toggle()"
+          @again="net.again()"
         />
       </section>
 
@@ -179,6 +221,17 @@ watchEffect(() => {
               :seen="SEEN"
               @law="toLaw"
               @chapter="toChapter"
+              @explore="switchMode('explore')"
+            />
+            <StructureCard
+              v-else-if="shapes"
+              :ui="ui"
+              :kinds="texts.structures"
+              :kind="route.kind"
+              :facts="shapeFacts"
+              :charts="shape.complete.value ? shape.data.value?.charts : null"
+              @kind="(k) => go({ mode: 'structures', kind: k })"
+              @tour="switchMode('tour')"
               @explore="switchMode('explore')"
             />
             <ExploreCard

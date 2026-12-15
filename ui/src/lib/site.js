@@ -10,8 +10,11 @@ export const reportPaths = () => REPORTS.flatMap((r) => [`/reports/${r}.html`, `
 
 const routeOf = (path) => {
   const [, , mode, n] = path.split('/')
-  return mode === 'tour' ? { mode, chapter: Number(n) } : { mode: 'explore', model: null, metric: null }
+  if (mode === 'tour') return { mode, chapter: Number(n) }
+  if (mode === 'structures') return { mode, kind: n }
+  return { mode: 'explore', model: null, metric: null }
 }
+const kindOf = (texts, route) => texts.structures.find((k) => k.id === route.kind)
 const page = (path) => ({ path, canonical: path, lang: path.split('/')[1], route: routeOf(path) })
 
 /** Every page to write. The root shows English chapter 1 and points to it as canonical. */
@@ -20,8 +23,10 @@ export function pages(opts) {
   return [{ ...page('/en/tour/1/'), path: '/' }, ...own]
 }
 
-export const pageTitle = (ui, texts, route) =>
-  `${route.mode === 'tour' ? texts.story[route.chapter - 1].title : ui.exploreTitle} · ${ui.title}`
+export function pageTitle(ui, texts, route) {
+  if (route.mode === 'structures') return `${kindOf(texts, route).name} – ${ui.structures} · ${ui.title}`
+  return `${route.mode === 'tour' ? texts.story[route.chapter - 1].title : ui.exploreTitle} · ${ui.title}`
+}
 
 /** At most `max` characters, cut after a whole word. */
 export function clip(s, max) {
@@ -33,7 +38,7 @@ const swapLang = (path, lang) => path.replace(/^\/\w+\//, `/${lang}/`)
 
 /** `ctx`: {ui, texts} of the page's language. */
 export function pageMeta(p, { ui, texts }) {
-  const c = p.route.mode === 'tour' && texts.story[p.route.chapter - 1]
+  const c = p.route.mode === 'tour' ? texts.story[p.route.chapter - 1] : p.route.mode === 'structures' && kindOf(texts, p.route)
   return {
     lang: p.lang,
     title: pageTitle(ui, texts, p.route),

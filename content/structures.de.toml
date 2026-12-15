@@ -1,0 +1,52 @@
+# Die Strukturen-Seite: vier Arten von Netz, in dieser Reihenfolge. Englischer Zwilling: structures.en.toml.
+# id       – random | small-world | scale-free | hierarchical (KINDS in src/structures.rs)
+# mark     – none | hub: was das Netz hervorhebt, sobald es gezeichnet ist
+# Alle Felder sind reiner Text: kein TeX, keine `{name}`-Platzhalter. Die Zahlen stehen in der Tabelle.
+
+[[kind]]
+id = "random"
+mark = "none"
+name = "Zufall"
+science = "Erdős–Rényi-Zufallsnetz"
+lead = "Jedes Paar von Punkten hat dieselbe Chance auf eine Verbindung. Nichts lenkt, wer sich mit wem verbindet."
+how = "Nimm 625 Punkte und ziehe 1.875 Verbindungen zwischen Paaren, die das Los bestimmt. Jeder Punkt hat am Ende etwa sechs Kontakte, ein paar mehr oder weniger."
+numbers = "Die Kontakte liegen eng um den Schnitt: Kein Punkt hat ein Vielfaches der anderen. Die Abstände sind kurz, weil zufällige Verbindungen quer durchs ganze Netz reichen. Dreiecke sind selten: Zwei deiner Kontakte kennen sich fast nie."
+where = "In reiner Form kaum irgendwo. Es ist der Maßstab: Was ein echtes Netz anders macht als der Zufall, braucht eine Erklärung."
+takeaway = "Nimm den Zufall als Vergleich. Gibt es in deinem Feld Stars, geschlossene Kreise oder Hubs, hat sie etwas anderes als Glück hervorgebracht."
+source = "Erdős & Rényi, Publ. Math. Inst. Hung. Acad. Sci. 5 (1960) · Barabási, Network Science (2016), Kap. 3"
+
+[[kind]]
+id = "small-world"
+mark = "none"
+name = "Kleine Welt"
+science = "Watts–Strogatz-Modell"
+lead = "Nachbarn im Kreis, dazu ein paar Verbindungen, die quer springen. Eng verwoben, und doch ist jeder nur wenige Schritte von jedem entfernt."
+how = "Setze 625 Punkte auf einen Ring und verbinde jeden mit seinen drei nächsten Nachbarn auf jeder Seite. Dann hänge jede zwanzigste Verbindung an einen zufälligen Punkt um. Erst entsteht der Ring, zuletzt die Abkürzungen."
+numbers = "Das Clustering bleibt hoch wie im Ring: Deine Kontakte kennen sich. Trotzdem sinkt der mittlere Abstand von rund 52 Schritten im reinen Ring auf eine Handvoll. Ein paar Abkürzungen genügen, um das ganze Netz schrumpfen zu lassen."
+where = "Freundschaften, das Nervennetz des Fadenwurms C. elegans, das Stromnetz im Westen der USA. Deshalb ist ein Fremder oft nur wenige Handschläge entfernt."
+takeaway = "Ein Kontakt außerhalb deines Kreises verkürzt deinen Weg zu allen. Enge Gruppen bleiben eng; ein paar Brücken reichen."
+source = "Watts & Strogatz, Nature 393 (1998) · Barabási, Network Science (2016), Kap. 3"
+
+[[kind]]
+id = "scale-free"
+mark = "hub"
+name = "Skalenfrei"
+science = "Barabási–Albert-Modell"
+lead = "Neue Punkte verbinden sich mit denen, die schon viele Verbindungen haben. Wenige Hubs bekommen einen großen Teil aller Kontakte."
+how = "Beginne mit vier verbundenen Punkten. Jeder neue Punkt bringt drei Verbindungen mit und wählt seine Partner im Verhältnis zu ihren Kontakten, bis es 625 sind."
+numbers = "Die Kontakte streuen weit: Die meisten Punkte haben drei oder vier, wenige Hubs ein Vielfaches davon. Auf doppelt logarithmischen Achsen fällt der Anteil der Punkte mit mindestens k Kontakten auf einer Geraden. Die Hubs halten die Abstände kurz."
+where = "Das Web, Zitate zwischen Fachartikeln, Flugrouten. Es ist die Regel, der die Tour folgt: Wer hat, dem wird gegeben."
+takeaway = "Wo Neue die Beliebten wählen, wächst ein Vorsprung von selbst. Früh dabei sein und mit Hubs verbunden sein zählt."
+source = "Barabási & Albert, Science 286 (1999) · Barabási, Network Science (2016), Kap. 4–5"
+
+[[kind]]
+id = "hierarchical"
+mark = "hub"
+name = "Hierarchisch"
+science = "Ravasz–Barabási-Modell"
+lead = "Kleine, enge Gruppen, zu größeren Gruppen zusammengefasst, und die wieder. Ein Zentrum hält die Ebenen zusammen."
+how = "Beginne mit einer Gruppe aus fünf, alle verbunden. Mache vier Kopien und verbinde ihre äußeren Punkte mit dem Zentrum der ersten. Wiederhole das dreimal: 5, 25, 125, 625 Punkte."
+numbers = "Das Clustering fällt mit den Kontakten: Punkte mit wenigen Kontakten sitzen in geschlossenen Gruppen, Hubs verbinden Gruppen, die sich nicht kennen. Auf doppelt logarithmischen Achsen fällt das Clustering wie eins durch k. Auch die Kontakte sind ungleich: wenige Hubs, viele Punkte mit wenigen."
+where = "Der Stoffwechsel einer Zelle und das Web. So sehen auch viele Organisationen aus: Teams in Abteilungen in Bereichen."
+takeaway = "Kleine, enge Gruppen erledigen die Arbeit; wenige Menschen verbinden die Gruppen. Wer die Ebenen überbrückt, sieht, was keine einzelne Gruppe sieht."
+source = "Ravasz & Barabási, Phys. Rev. E 67 (2003) · Ravasz et al., Science 297 (2002)"

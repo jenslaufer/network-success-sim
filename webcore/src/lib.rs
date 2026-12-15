@@ -6,6 +6,7 @@ use krabmaga::engine::{schedule::Schedule, state::State};
 use network_success_sim::explain::{self, METRICS};
 use network_success_sim::net::{Model, NetParams, NetState};
 use network_success_sim::series;
+use network_success_sim::structures;
 use std::collections::BTreeMap;
 use wasm_bindgen::prelude::*;
 
@@ -122,4 +123,30 @@ pub fn story(lang: &str) -> String {
 #[wasm_bindgen]
 pub fn metric_ids() -> String {
     serde_json::to_string(&METRICS).expect("metric json")
+}
+
+/// One network structure, built whole: {n, edges: flat pairs in drawing order, facts, charts}.
+#[wasm_bindgen]
+pub fn structure(kind: &str, seed: u32) -> String {
+    let b = structures::build(kind, seed.into());
+    let edges: Vec<u32> = b.order.iter().flat_map(|&(u, v)| [u, v]).collect();
+    serde_json::json!({
+        "n": b.graph.n_nodes(),
+        "edges": edges,
+        "facts": structures::facts(&b.graph),
+        "charts": structures::series(&b.graph),
+    })
+    .to_string()
+}
+
+/// Structure ids in page order.
+#[wasm_bindgen]
+pub fn structure_kinds() -> String {
+    serde_json::to_string(&structures::KINDS).expect("kinds json")
+}
+
+/// The structures page texts (content/structures.<lang>.toml) as JSON.
+#[wasm_bindgen]
+pub fn structure_texts(lang: &str) -> String {
+    serde_json::to_string(&structures::texts(lang)).expect("structure texts json")
 }

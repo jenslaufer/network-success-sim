@@ -1,19 +1,19 @@
 import { expect, test } from 'vitest'
 import { ORIGIN, clip, headTags, pageMeta, pageTitle, pages, sitemap } from './site.js'
 
-const opts = { chapters: 2, models: ['ba'], metrics: ['degree'], langs: ['de', 'en'] }
+const opts = { chapters: 2, models: ['ba'], metrics: ['degree'], langs: ['de', 'en'], kinds: ['random'] }
 const story = (lang) => [
   { title: `${lang} one`, lead: `${lang} lead one`, takeaway: 'Do this.' },
   { title: `${lang} laws`, lead: `${lang} lead two`, takeaway: 'Do that.' },
 ]
 const ctx = (lang) => ({
-  ui: { title: `${lang} site`, exploreTitle: `${lang} explore`, exploreLead: `${lang} explore lead`, locale: lang === 'de' ? 'de-DE' : 'en-US' },
-  texts: { story: story(lang) },
+  ui: { title: `${lang} site`, structures: `${lang} structures`, exploreTitle: `${lang} explore`, exploreLead: `${lang} explore lead`, locale: lang === 'de' ? 'de-DE' : 'en-US' },
+  texts: { story: story(lang), structures: [{ id: 'random', name: `${lang} chance`, lead: `${lang} kind lead`, takeaway: 'Compare.' }] },
 })
 
 test('pages: the root shows English chapter 1, every other page is its own canonical', () => {
   const ps = pages(opts)
-  expect(ps.map((p) => p.path)).toEqual(['/', '/de/tour/1/', '/de/tour/2/', '/de/explore/', '/en/tour/1/', '/en/tour/2/', '/en/explore/'])
+  expect(ps.map((p) => p.path)).toEqual(['/', '/de/tour/1/', '/de/tour/2/', '/de/explore/', '/de/structures/random/', '/en/tour/1/', '/en/tour/2/', '/en/explore/', '/en/structures/random/'])
   expect(ps[0]).toEqual({ path: '/', canonical: '/en/tour/1/', lang: 'en', route: { mode: 'tour', chapter: 1 } })
   for (const p of ps.slice(1)) expect(p.canonical).toBe(p.path)
 })
@@ -21,6 +21,13 @@ test('pages: the root shows English chapter 1, every other page is its own canon
 test('titles name the page, then the site', () => {
   expect(pageTitle(ctx('en').ui, ctx('en').texts, { mode: 'tour', chapter: 2 })).toBe('en laws · en site')
   expect(pageTitle(ctx('de').ui, ctx('de').texts, { mode: 'explore', model: 'ba', metric: 'degree' })).toBe('de explore · de site')
+  expect(pageTitle(ctx('en').ui, ctx('en').texts, { mode: 'structures', kind: 'random' })).toBe('en chance – en structures · en site')
+})
+
+test('a structure page describes its kind', () => {
+  const p = pages(opts).find((x) => x.path === '/de/structures/random/')
+  expect(p.route).toEqual({ mode: 'structures', kind: 'random' })
+  expect(pageMeta(p, ctx('de')).description).toBe('de kind lead Compare.')
 })
 
 test('meta: absolute canonical, alternates in both languages plus x-default', () => {
@@ -46,7 +53,7 @@ test('descriptions stay under 160 characters and end on a whole word', () => {
 })
 
 test('head: canonical, hreflang, Open Graph and Twitter card, all escaped', () => {
-  const m = { ...pageMeta(pages(opts)[4], ctx('en')), title: 'A "quoted" <title>' }
+  const m = { ...pageMeta(pages(opts)[5], ctx('en')), title: 'A "quoted" <title>' }
   const h = headTags(m, ctx('en').ui)
   expect(h).toContain('<title>A &quot;quoted&quot; &lt;title&gt;</title>')
   expect(h).toContain(`<link rel="canonical" href="${ORIGIN}/en/tour/1/">`)

@@ -1,5 +1,6 @@
 // The URL names the state, so it can be linked, indexed and the browser's Back button works:
-// /<lang>/tour/<n>/ (chapters 1-based; the last one may add #law-<k>) or /<lang>/explore/#<rule>/<question>.
+// /<lang>/tour/<n>/ (chapters 1-based; the last one may add #law-<k>), /<lang>/explore/#<rule>/<question>
+// or /<lang>/structures/<kind>/.
 // `/` names no language; old hash links (#tour/3, #explore/ba/distance) still name their state there.
 
 /** {lang, route}: lang null if the path names none, route null if it names no valid state. */
@@ -14,15 +15,26 @@ export function parseUrl(pathname, hash, opts) {
     const r = exploreRoute(hash.replace(/^#/, '').split('/').filter(Boolean), opts)
     return { lang, route: r ?? exploreRoute([], opts) }
   }
+  if (mode === 'structures') {
+    const kind = rest[0] ?? opts.kinds[0]
+    return { lang, route: rest.length <= 1 && opts.kinds.includes(kind) ? { mode, kind } : null }
+  }
   return { lang: null, route: null }
 }
 
-export const toPath = (lang, r) =>
-  r.mode === 'tour' ? `/${lang}/tour/${r.chapter}/${r.law ? `#law-${r.law}` : ''}` : `/${lang}/explore/#${r.model}/${r.metric}`
+export function toPath(lang, r) {
+  if (r.mode === 'tour') return `/${lang}/tour/${r.chapter}/${r.law ? `#law-${r.law}` : ''}`
+  if (r.mode === 'structures') return `/${lang}/structures/${r.kind}/`
+  return `/${lang}/explore/#${r.model}/${r.metric}`
+}
 
-/** Every indexable page: each chapter and Explore, in each language. */
+/** Every indexable page: each chapter, Explore and each structure, in each language. */
 export const pagePaths = (opts) =>
-  opts.langs.flatMap((l) => [...Array.from({ length: opts.chapters }, (_, i) => `/${l}/tour/${i + 1}/`), `/${l}/explore/`])
+  opts.langs.flatMap((l) => [
+    ...Array.from({ length: opts.chapters }, (_, i) => `/${l}/tour/${i + 1}/`),
+    `/${l}/explore/`,
+    ...opts.kinds.map((k) => `/${l}/structures/${k}/`),
+  ])
 
 /** Old links: #tour/3 or #explore/<rule>/<question>. */
 export function parseHash(hash, opts) {

@@ -1,24 +1,27 @@
 // The prerendered pages carry the chapter's real text, so crawlers and readers without JS see it.
 import { readFileSync } from 'node:fs'
 import { beforeAll, expect, test } from 'vitest'
-import { Sim, initSync } from '../wasm/webcore.js'
-import { LANGS, LEGAL, MODEL_IDS, UI, escape, fill, loadMetrics, loadTexts, paragraphs, rich } from '../content.js'
-import { buildSite, pageBody, renderPage, siteFacts } from './prerender.js'
+import { Sim, initSync, structure } from '../wasm/webcore.js'
+import { LANGS, LEGAL, MODEL_IDS, UI, escape, fill, loadKinds, loadMetrics, loadTexts, paragraphs, rich } from '../content.js'
+import { buildSite, pageBody, renderPage, siteFacts, structureFacts } from './prerender.js'
+import { tableRows } from './structures.js'
 import { ORIGIN, pages, reportPaths } from './site.js'
 import { checkSite } from './sitecheck.js'
 
 const TEMPLATE = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
-let TEXTS, METRICS, FACTS, OPTS
+let TEXTS, METRICS, FACTS, OPTS, KINDS, STRUCT
 beforeAll(() => {
   initSync({ module: readFileSync(new URL('../wasm/webcore_bg.wasm', import.meta.url)) })
   TEXTS = loadTexts()
   METRICS = loadMetrics()
   FACTS = siteFacts(Sim, METRICS)
-  OPTS = { chapters: TEXTS.en.story.length, models: MODEL_IDS, metrics: METRICS, langs: LANGS }
+  KINDS = loadKinds()
+  STRUCT = structureFacts(structure, KINDS)
+  OPTS = { chapters: TEXTS.en.story.length, models: MODEL_IDS, metrics: METRICS, langs: LANGS, kinds: KINDS }
 })
 const body = (path) => {
   const p = pages(OPTS).find((x) => x.path === path)
-  return pageBody(p, { texts: TEXTS, facts: FACTS, metrics: METRICS })
+  return pageBody(p, { texts: TEXTS, facts: FACTS, metrics: METRICS, structures: STRUCT })
 }
 
 test('one fixed-seed run per model: the same numbers every build', () => {
@@ -74,6 +77,28 @@ test('the explore page names the three rules and the six questions', () => {
   }
 })
 
+test('a structure page: its texts, the table of all four kinds, links to the other kinds', () => {
+  for (const lang of LANGS) {
+    const k = TEXTS[lang].structures[1]
+    const html = body(`/${lang}/structures/${k.id}/`)
+    for (const f of ['name', 'science', 'lead', 'how', 'numbers', 'where', 'takeaway', 'source']) expect(html, f).toContain(escape(k[f]))
+    for (const other of TEXTS[lang].structures) {
+      expect(html).toContain(escape(other.name))
+      expect(html).toContain(`href="/${lang}/structures/${other.id}/"`)
+    }
+    for (const r of tableRows(UI[lang], STRUCT, KINDS)) {
+      expect(html).toContain(escape(r.label))
+      for (const v of r.values) expect(html).toContain(v)
+    }
+    expect(html).toContain(`aria-current="page"`)
+  }
+  expect(STRUCT.hierarchical.max_degree).toBe(340)
+})
+
+test('every page links the structures from its header', () => {
+  expect(body('/en/tour/1/')).toContain('href="/en/structures/random/"')
+})
+
 test('every page links imprint and privacy policy in its footer', () => {
   for (const p of pages(OPTS)) {
     const html = body(p.path)
@@ -96,13 +121,14 @@ test('renderPage fills language, head and the mount element of the built templat
 })
 
 test('the built site: one page per URL plus sitemap, and it passes the post-build check', () => {
-  const files = buildSite({ template: TEMPLATE, texts: TEXTS, facts: FACTS, metrics: METRICS })
+  const files = buildSite({ template: TEMPLATE, texts: TEXTS, facts: FACTS, metrics: METRICS, structures: STRUCT, kinds: KINDS })
   const names = files.map((f) => f.file)
   expect(names).toContain('index.html')
   expect(names).toContain('en/tour/6/index.html')
   expect(names).toContain('de/explore/index.html')
   expect(names).toContain('sitemap.xml')
-  expect(names).toHaveLength(1 + 2 * 7 + 1)
+  expect(names).toContain('de/structures/hierarchical/index.html')
+  expect(names).toHaveLength(1 + 2 * (7 + 4) + 1)
   const xml = files.find((f) => f.file === 'sitemap.xml').content
   for (const r of reportPaths()) expect(xml).toContain(`<loc>${ORIGIN}${r}</loc>`)
   const site = files.filter((f) => f.file.endsWith('.html')).map((f) => ({ path: `/${f.file.replace(/index\.html$/, '')}`, html: f.content }))

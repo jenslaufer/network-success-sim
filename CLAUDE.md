@@ -24,6 +24,6 @@ Barabási's network findings as agent-based simulation (krABMaga), watched in a 
 - `wasm-bindgen-cli` version in `Dockerfile` must equal the `=` pin in `webcore/Cargo.toml`.
 - krABMaga compiles for wasm32 only with its `visualization_wasm` feature (pulls Bevy 0.18; never add another Bevy). `webcore/` enables it for that target alone (natively it needs Wayland).
 - Debian's binaryen 108 corrupts the wasm; the image pins binaryen 133.
-- Texts live in `content/{explain,laws,story}.{de,en}.toml`; change both languages together. A `{name}` must be computed in `facts` (`src/explain.rs`) and appear in both languages; `tests/explain.rs` fails otherwise.
+- Texts live in `content/{explain,laws,story,structures}.{de,en}.toml`; change both languages together. A `{name}` must be computed in `facts` (`src/explain.rs`) and appear in both languages; `tests/explain.rs` fails otherwise.
 - TeX goes between `$…$` in literal strings (`'''`); placeholders inside TeX stay unfilled. `ui/src/content.test.js` typesets every formula.
 - Report code lives in `analysis/R/<report>.R`, read with `knitr::read_chunk`; the `.qmd` files hold prose and empty labelled chunks only. Change German and English prose together; `tests/reports.rs` checks anchors, chunks and app links. Cite with `[@key]` from `analysis/references.bib`; add only references you can verify.

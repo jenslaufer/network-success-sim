@@ -3,6 +3,8 @@
 import { LANGS, LEGAL, M, MODEL_IDS, N, UI, escape as e, fill, paragraphs, rich, siteHref } from '../content.js'
 import { lawChapters } from './story.js'
 import { headTags, pageMeta, pages, reportPaths, sitemap } from './site.js'
+import { tableRows } from './structures.js'
+export { structureFacts } from './structures.js'
 
 export const SEED = 1
 const MOUNT = '<div id="app"></div>'
@@ -33,6 +35,7 @@ function header(p, ui) {
   <nav aria-label="${e(ui.mode)}" class="flex gap-4 text-ui font-medium">
     ${a(tour(p.lang, 1), e(ui.tour))}
     ${a(`/${p.lang}/explore/`, e(ui.explore))}
+    ${a(`/${p.lang}/structures/random/`, e(ui.structures))}
     ${a(swap, e(ui.otherLang), LINK, ` hreflang="${other}" lang="${other}"`)}
   </nav>
 </header>`
@@ -108,10 +111,49 @@ function exploreBody(p, { ui, t, metrics }) {
 </article>`
 }
 
+/** The comparison table: kinds as columns, the page's own kind highlighted. */
+function structureTable(p, { ui, t, structures }) {
+  const kinds = t.structures.map((k) => k.id)
+  const own = kinds.indexOf(p.route.kind)
+  const cell = (v, i) => `<td class="tnum px-1 py-2 text-right${i === own ? ' bg-surface font-semibold' : ''}">${e(v)}</td>`
+  const rows = tableRows(ui, structures, kinds).map(
+    (r) => `<tr class="border-t border-hair"><th scope="row" class="py-2 pr-2 text-left font-medium" title="${e(r.help)}">${e(r.label)}</th>${r.values.map(cell).join('')}</tr>`,
+  )
+  const head = t.structures.map((k, i) => `<th scope="col" class="min-w-14 hyphens-auto px-1 pb-2 text-right font-semibold${i === own ? ' bg-surface' : ''}">${e(k.name)}</th>`)
+  return `<div class="mt-8 overflow-x-auto"><table class="w-full border-b border-hair text-note">
+<caption class="caption-bottom pt-2 text-left text-muted">${e(ui.tableCaption)}</caption>
+<thead><tr><td></td>${head.join('')}</tr></thead>
+<tbody>${rows.join('')}</tbody>
+</table></div>`
+}
+
+function structureBody(p, ctx) {
+  const { ui, t } = ctx
+  const k = t.structures.find((x) => x.id === p.route.kind)
+  const nav = t.structures.map((x) => a(`/${p.lang}/structures/${x.id}/`, e(x.name), LINK, x.id === k.id ? ' aria-current="page"' : ''))
+  const section = (title, text) => `<h2 class="caps mt-8 border-t border-ink pt-4 text-note font-semibold">${e(title)}</h2>\n<p class="mt-3 text-body">${e(text)}</p>`
+  return `<article class="pt-8">
+<nav aria-label="${e(ui.kind)}" class="flex flex-wrap gap-x-4 gap-y-2 text-ui font-medium">${nav.join('')}</nav>
+<p class="mt-6 text-note font-medium tracking-label text-muted">${e(k.science)}</p>
+<h1 class="mt-2 text-h3 font-semibold tracking-head lg:text-h2">${e(k.name)}</h1>
+<p class="mt-4 text-lead text-ink2">${e(k.lead)}</p>
+${structureTable(p, ctx)}
+${section(ui.how, k.how)}
+${section(ui.numbers, k.numbers)}
+${section(ui.where, k.where)}
+${takeaway(ui, k.takeaway)}
+<nav class="mt-8 flex flex-col border-b border-hair">
+  ${row(tour(p.lang, 1), ui.tour)}
+  ${row(`/${p.lang}/explore/`, ui.exploreOwn)}
+</nav>
+${source(ui, k.source)}
+</article>`
+}
+
 /** The mount element's content for one page. `texts`, `facts`: per language. */
-export function pageBody(p, { texts, facts, metrics }) {
-  const ctx = { ui: UI[p.lang], t: texts[p.lang], facts: facts[p.lang], metrics, total: texts[p.lang].story.length, seen: lawChapters(texts[p.lang].story) }
-  const inner = p.route.mode === 'tour' ? chapterBody(p, ctx) : exploreBody(p, ctx)
+export function pageBody(p, { texts, facts, metrics, structures }) {
+  const ctx = { ui: UI[p.lang], t: texts[p.lang], facts: facts[p.lang], metrics, structures, total: texts[p.lang].story.length, seen: lawChapters(texts[p.lang].story) }
+  const inner = { tour: chapterBody, explore: exploreBody, structures: structureBody }[p.route.mode](p, ctx)
   const footer = `<footer class="mt-12 text-note text-muted">${a(LEGAL.imprint, e(ctx.ui.imprint))} <span aria-hidden="true">·</span> ${a(LEGAL.privacy, e(ctx.ui.privacy))}</footer>`
   return `<div class="mx-auto box-content max-w-prose px-6 pb-16 lg:px-10">\n${header(p, ctx.ui)}\n<main>\n${inner}\n</main>\n${footer}\n</div>`
 }
@@ -126,13 +168,13 @@ export function renderPage(template, { lang, head, body }) {
 }
 
 /** Every file to write into web/: [{file, content}], paths relative to web/. */
-export function buildSite({ template, texts, facts, metrics }) {
-  const opts = { chapters: texts.en.story.length, models: MODEL_IDS, metrics, langs: LANGS }
+export function buildSite({ template, texts, facts, metrics, structures, kinds }) {
+  const opts = { chapters: texts.en.story.length, models: MODEL_IDS, metrics, langs: LANGS, kinds }
   const ps = pages(opts)
   const files = ps.map((p) => {
     const ui = UI[p.lang]
     const head = headTags(pageMeta(p, { ui, texts: texts[p.lang] }), ui)
-    return { file: `${p.path.slice(1)}index.html`, content: renderPage(template, { lang: p.lang, head, body: pageBody(p, { texts, facts, metrics }) }) }
+    return { file: `${p.path.slice(1)}index.html`, content: renderPage(template, { lang: p.lang, head, body: pageBody(p, { texts, facts, metrics, structures }) }) }
   })
   const own = ps.filter((p) => p.path === p.canonical).map((p) => p.path)
   files.push({ file: 'sitemap.xml', content: sitemap([...own, ...reportPaths()]) })

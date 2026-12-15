@@ -1,0 +1,52 @@
+# The structures page: four kinds of network, in this order. German twin: structures.de.toml.
+# id       – random | small-world | scale-free | hierarchical (KINDS in src/structures.rs)
+# mark     – none | hub: what the network outlines once drawn
+# All fields are plain text: no TeX, no `{name}` placeholders. The numbers are in the table.
+
+[[kind]]
+id = "random"
+mark = "none"
+name = "Random"
+science = "Erdős–Rényi random network"
+lead = "Every pair of dots has the same chance of a link. Nothing steers who links to whom."
+how = "Take 625 dots and draw 1,875 links between pairs picked by lottery. Each dot ends up with about six contacts, give or take a few."
+numbers = "Contacts bunch around the average: no dot has many times more than the rest. Distances are short, because random links reach across the whole network. Triangles are rare: two of your contacts almost never know each other."
+where = "Hardly anywhere in its pure form. It is the yardstick: whatever a real network does differently from chance needs an explanation."
+takeaway = "Use chance as your baseline. If your field has stars, closed circles or hubs, something other than luck put them there."
+source = "Erdős & Rényi, Publ. Math. Inst. Hung. Acad. Sci. 5 (1960) · Barabási, Network Science (2016), ch. 3"
+
+[[kind]]
+id = "small-world"
+mark = "none"
+name = "Small world"
+science = "Watts–Strogatz model"
+lead = "Neighbours in a circle, plus a few links that jump across. Close-knit, yet everyone is a few steps from everyone."
+how = "Put 625 dots on a ring and link each to its three nearest neighbours on either side. Then move one link in twenty to a random dot. The ring is drawn first, the shortcuts last."
+numbers = "Clustering stays high, as in the ring: your contacts know each other. Yet the average distance falls from about 52 steps in the bare ring to a handful. A few shortcuts are enough to shrink the whole network."
+where = "Friendships, the neural network of the worm C. elegans, the power grid of the western United States. It is why a stranger is often only a few handshakes away."
+takeaway = "One contact outside your own circle shortens your path to everyone. Close-knit groups stay close-knit; a few bridges are enough."
+source = "Watts & Strogatz, Nature 393 (1998) · Barabási, Network Science (2016), ch. 3"
+
+[[kind]]
+id = "scale-free"
+mark = "hub"
+name = "Scale-free"
+science = "Barabási–Albert model"
+lead = "New dots link to those that already have many links. A few hubs end up with a large share of all contacts."
+how = "Start with four linked dots. Each new dot brings three links and picks its partners in proportion to the contacts they already have, until there are 625."
+numbers = "The contacts span a wide range: most dots have three or four, a few hubs many times that. On log-log axes the share of dots with at least k contacts falls along a straight line. Hubs keep the distances short."
+where = "The web, citations between papers, airline routes. It is the rule the tour follows: rich get richer."
+takeaway = "Where newcomers pick the popular, a head start grows on its own. Being early and being linked to hubs counts."
+source = "Barabási & Albert, Science 286 (1999) · Barabási, Network Science (2016), ch. 4–5"
+
+[[kind]]
+id = "hierarchical"
+mark = "hub"
+name = "Hierarchical"
+science = "Ravasz–Barabási model"
+lead = "Small tight groups, grouped into larger groups, grouped again. One centre holds the levels together."
+how = "Start with a group of five, all linked. Make four copies and link their outer dots to the centre of the first. Repeat this three times: 5, 25, 125, 625 dots."
+numbers = "Clustering falls with contacts: dots with few contacts sit in closed groups, hubs connect groups that do not know each other. On log-log axes clustering falls as one over k. Contacts are uneven too: a few hubs, many dots with few."
+where = "The metabolism of a cell and the web. It also looks like many organisations: teams inside departments inside divisions."
+takeaway = "Small, close groups do the work; a few people link the groups. Whoever bridges the levels sees what no single group sees."
+source = "Ravasz & Barabási, Phys. Rev. E 67 (2003) · Ravasz et al., Science 297 (2002)"
