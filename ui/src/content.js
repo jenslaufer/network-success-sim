@@ -1,6 +1,6 @@
 // Interface strings in both languages; the long texts come from content/*.toml via the Rust core.
 import katex from 'katex'
-import { laws, metric_ids, story, texts } from './wasm/webcore.js'
+import { laws, metric_ids, story, structure_kinds, structure_texts, texts } from './wasm/webcore.js'
 
 export const N = 400
 export const M = 2
@@ -75,6 +75,26 @@ export const UI = {
     theory: 'Theorie',
     here: 'In diesem Netz',
     network: 'Netz mit {n} Punkten.',
+    structures: 'Strukturen',
+    kind: 'Struktur',
+    structuresLead: 'Vier Arten, 625 Punkte zu verbinden. Jede hinterlässt ihr eigenes Muster in denselben sechs Zahlen.',
+    tableCaption: 'Je ein Netz mit 625 Punkten. Hervorgehoben: das Netz, das du gerade siehst.',
+    how: 'So entsteht es',
+    numbers: 'Was die Zahlen zeigen',
+    where: 'Wo du es findest',
+    degreeChart: 'Wie ungleich die Kontakte verteilt sind',
+    degreeAxes: ['Kontakte k', 'Anteil mit ≥ k'],
+    clusteringChart: 'Wie eng die Kontakte untereinander verbunden sind',
+    clusteringAxes: ['Kontakte k', 'Clustering'],
+    chartNote: 'Beide Achsen logarithmisch.',
+    params: {
+      links: { label: 'Verbindungen', help: 'Alle Verbindungen im Netz.' },
+      mean_degree: { label: 'Kontakte im Schnitt', help: 'Verbindungen pro Punkt, gemittelt.' },
+      max_degree: { label: 'Meiste Kontakte', help: 'Der Punkt mit den meisten Verbindungen.' },
+      clustering: { label: 'Clustering', help: 'Wie oft sich zwei Kontakte eines Punkts auch kennen: 0 nie, 1 immer.' },
+      distance: { label: 'Mittlerer Abstand', help: 'Schritte auf dem kürzesten Weg zwischen zwei Punkten, gemittelt.' },
+      diameter: { label: 'Größter Abstand', help: 'So viele Schritte trennen die zwei am weitesten entfernten Punkte.' },
+    },
   },
   en: {
     locale: 'en-US',
@@ -141,13 +161,36 @@ export const UI = {
     theory: 'theory',
     here: 'In this network',
     network: 'Network with {n} dots.',
+    structures: 'Structures',
+    kind: 'Structure',
+    structuresLead: 'Four ways to link 625 dots. Each leaves its own pattern in the same six numbers.',
+    tableCaption: 'One network of 625 dots each. Highlighted: the network you are looking at.',
+    how: 'How it is built',
+    numbers: 'What the numbers show',
+    where: 'Where you find it',
+    degreeChart: 'How unevenly the contacts are spread',
+    degreeAxes: ['contacts k', 'share with ≥ k'],
+    clusteringChart: 'How tightly the contacts are linked to each other',
+    clusteringAxes: ['contacts k', 'clustering'],
+    chartNote: 'Both axes logarithmic.',
+    params: {
+      links: { label: 'Links', help: 'All links in the network.' },
+      mean_degree: { label: 'Average contacts', help: 'Links per dot, averaged.' },
+      max_degree: { label: 'Most contacts', help: 'The dot with the most links.' },
+      clustering: { label: 'Clustering', help: 'How often two contacts of a dot also know each other: 0 never, 1 always.' },
+      distance: { label: 'Average distance', help: 'Steps on the shortest path between two dots, averaged.' },
+      diameter: { label: 'Largest distance', help: 'This many steps separate the two dots furthest apart.' },
+    },
   },
 }
 
 /** Texts per language; call after the wasm module is initialised. */
 export const loadTexts = () =>
-  Object.fromEntries(LANGS.map((l) => [l, { metrics: JSON.parse(texts(l)), laws: JSON.parse(laws(l)), story: JSON.parse(story(l)) }]))
+  Object.fromEntries(
+    LANGS.map((l) => [l, { metrics: JSON.parse(texts(l)), laws: JSON.parse(laws(l)), story: JSON.parse(story(l)), structures: JSON.parse(structure_texts(l)) }]),
+  )
 export const loadMetrics = () => JSON.parse(metric_ids())
+export const loadKinds = () => JSON.parse(structure_kinds())
 
 /** Replace each {name} by its live value; TeX between dollars keeps its braces. "27 %" stays on one line. */
 export const fill = (template, facts) =>

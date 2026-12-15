@@ -1,15 +1,16 @@
 // After `vite build`: one index.html per URL plus sitemap.xml in web/ (logic: src/lib/prerender.js).
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { Sim, initSync } from '../src/wasm/webcore.js'
-import { LANGS, loadMetrics, loadTexts } from '../src/content.js'
-import { buildSite, siteFacts } from '../src/lib/prerender.js'
+import { Sim, initSync, structure } from '../src/wasm/webcore.js'
+import { LANGS, loadKinds, loadMetrics, loadTexts } from '../src/content.js'
+import { buildSite, siteFacts, structureFacts } from '../src/lib/prerender.js'
 
 const web = new URL('../../web/', import.meta.url)
 initSync({ module: readFileSync(new URL('../src/wasm/webcore_bg.wasm', import.meta.url)) })
 const metrics = loadMetrics()
 const template = readFileSync(new URL('index.html', web), 'utf8')
-const files = buildSite({ template, texts: loadTexts(), facts: siteFacts(Sim, metrics), metrics })
+const kinds = loadKinds()
+const files = buildSite({ template, texts: loadTexts(), facts: siteFacts(Sim, metrics), metrics, structures: structureFacts(structure, kinds), kinds })
 
 for (const l of LANGS) rmSync(new URL(`${l}/`, web), { recursive: true, force: true })
 for (const { file, content } of files) {

@@ -1,6 +1,8 @@
 <script setup>
-// Title, Tour/Explore, the other language. One row, never wraps.
+// Title, Tour/Explore/Structures, the other language. One row, never wraps.
 import { ref } from 'vue'
+
+const MODES = ['tour', 'explore', 'structures']
 
 defineProps({ ui: Object, mode: String })
 const emit = defineEmits(['mode', 'lang'])
@@ -23,7 +25,7 @@ const seg = (on) => (on ? 'bg-ink text-paper' : 'hover:bg-surface')
           <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
         </button>
         <ul v-if="open" class="absolute right-0 top-full z-30 min-w-40 border border-ink bg-paper">
-          <li v-for="m in ['tour', 'explore']" :key="m">
+          <li v-for="m in MODES" :key="m">
             <button class="ix flex h-11 w-full items-center px-4 text-left text-ui font-medium" :class="seg(mode === m)" :aria-current="mode === m" @click="pick(m)">
               {{ ui[m] }}
             </button>
@@ -32,7 +34,7 @@ const seg = (on) => (on ? 'bg-ink text-paper' : 'hover:bg-surface')
       </div>
       <!-- desktop: segmented control -->
       <div role="group" :aria-label="ui.mode" class="hidden border border-ink lg:flex">
-        <button v-for="m in ['tour', 'explore']" :key="m" class="ix h-11 px-4 text-ui font-medium" :class="seg(mode === m)" :aria-pressed="mode === m" @click="pick(m)">
+        <button v-for="m in MODES" :key="m" class="ix h-11 px-4 text-ui font-medium" :class="seg(mode === m)" :aria-pressed="mode === m" @click="pick(m)">
           {{ ui[m] }}
         </button>
       </div>

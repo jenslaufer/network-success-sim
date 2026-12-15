@@ -16,6 +16,11 @@ impl Graph {
         self.adj[v as usize].push(u);
     }
 
+    pub fn remove_edge(&mut self, u: u32, v: u32) {
+        self.adj[u as usize].retain(|&w| w != v);
+        self.adj[v as usize].retain(|&w| w != u);
+    }
+
     pub fn has_edge(&self, u: u32, v: u32) -> bool {
         self.adj[u as usize].contains(&v)
     }

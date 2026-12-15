@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { pagePaths, parseHash, parseUrl, toPath } from './route.js'
 
-const opts = { chapters: 6, laws: 5, models: ['ba', 'er', 'fitness'], metrics: ['degree', 'distance', 'neighbour'], langs: ['de', 'en'] }
+const opts = { chapters: 6, laws: 5, models: ['ba', 'er', 'fitness'], metrics: ['degree', 'distance', 'neighbour'], langs: ['de', 'en'], kinds: ['random', 'small-world', 'scale-free', 'hierarchical'] }
 
 test('tour pages: language and 1-based chapter in the path', () => {
   expect(parseUrl('/en/tour/3/', '', opts)).toEqual({ lang: 'en', route: { mode: 'tour', chapter: 3 } })
@@ -40,16 +40,24 @@ test('the last chapter keeps a law in the hash, so links can land on it', () => 
   expect(parseUrl('/en/tour/6/', '#law-x', opts)).toEqual({ lang: 'en', route: { mode: 'tour', chapter: 6 } })
 })
 
+test('structures: one page per kind; the bare path opens the first kind', () => {
+  expect(parseUrl('/en/structures/small-world/', '', opts)).toEqual({ lang: 'en', route: { mode: 'structures', kind: 'small-world' } })
+  expect(parseUrl('/de/structures/hierarchical', '', opts)).toEqual({ lang: 'de', route: { mode: 'structures', kind: 'hierarchical' } })
+  expect(parseUrl('/de/structures/', '', opts)).toEqual({ lang: 'de', route: { mode: 'structures', kind: 'random' } })
+  for (const p of ['/en/structures/lattice/', '/en/structures/random/x/']) expect(parseUrl(p, '', opts), p).toEqual({ lang: 'en', route: null })
+})
+
 test('paths round-trip', () => {
-  for (const [p, h] of [['/en/tour/1/', ''], ['/de/tour/6/', ''], ['/de/tour/6/', '#law-5'], ['/en/explore/', '#fitness/neighbour']]) {
+  for (const [p, h] of [['/en/tour/1/', ''], ['/de/tour/6/', ''], ['/de/tour/6/', '#law-5'], ['/en/explore/', '#fitness/neighbour'], ['/de/structures/scale-free/', '']]) {
     const { lang, route } = parseUrl(p, h, opts)
     expect(toPath(lang, route)).toBe(p + h)
   }
 })
 
-test('indexable pages: every chapter and Explore in both languages, without hash', () => {
+test('indexable pages: every chapter, Explore and every structure in both languages, without hash', () => {
   const paths = pagePaths(opts)
-  expect(paths).toHaveLength(2 * (6 + 1))
+  expect(paths).toHaveLength(2 * (6 + 1 + 4))
+  expect(paths).toContain('/de/structures/small-world/')
   expect(paths).toContain('/de/tour/1/')
   expect(paths).toContain('/en/tour/6/')
   expect(paths).toContain('/en/explore/')
