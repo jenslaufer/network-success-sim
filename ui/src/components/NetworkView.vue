@@ -8,6 +8,7 @@ import { format } from '../content.js'
 import { hubLabel, marks } from '../lib/marks.js'
 import { centring, fitView } from '../lib/fit.js'
 import { paintNetwork, palette, qualityScale } from '../lib/draw.js'
+import { needsDraw, settled } from '../lib/frames.js'
 
 const props = defineProps({ graph: Object, mark: String, complete: Boolean, ui: Object, label: String })
 const canvas = ref(null)
@@ -27,6 +28,10 @@ let newest = { node: null, edges: [] }
 let view = { sx: 1, sy: 1, x: 0, y: 0 } // world -> screen: (sx·x + x, sy·y + y)
 let box0 = [0, 0] // box size the centring forces were shaped for
 let mk = { outline: new Set(), hub: null }
+// a frame is drawn only when something changed (lib/frames.js)
+let dirty = true
+let fadingUntil = 0 // newest link still fading until then
+let easing = true // the view still eases towards its fit
 const layout = forceSimulation()
   .force('link', forceLink().distance(18))
   .force('charge', forceManyBody().strength(-35).distanceMax(250))
@@ -70,7 +75,9 @@ function sync(g) {
     const growing = g.model !== 'er'
     const node = growing ? g.n - 1 : null
     newest = { node, edges: growing ? links.filter((l) => l.source.id === node || l.target.id === node).map((l) => l.key) : fresh.slice(-1) }
+    fadingUntil = now + FRESH_MS
   }
+  dirty = true
   layout.nodes(nodes)
   layout.force('link').links(links)
   layout.alpha(Math.max(layout.alpha(), 0.25))
@@ -96,6 +103,7 @@ function fit(w, h, f) {
   }
   const target = fitView({ x0, y0, x1, y1 }, w, h, { pad: 14 * f, top: 28 })
   for (const k of ['sx', 'sy', 'x', 'y']) view[k] = reduced ? target[k] : view[k] + (target[k] - view[k]) * 0.15
+  easing = !settled(view, target)
 }
 
 function draw(now) {
@@ -112,6 +120,7 @@ function draw(now) {
   ctx.clearRect(0, 0, w, h)
   const hub = mk.hub == null ? null : hubLabel(props.ui, g.model, { id: mk.hub, degree: g.degrees[mk.hub], fitness: g.fitness[mk.hub] })
   paintNetwork(ctx, { g, nodes, links, seen, newest, mk, hub, tip: tip.value?.id, now, f, w, h, reduced, fresh: FRESH_MS, color, quality, P: (n) => [view.sx * n.x + view.x, view.sy * n.y + view.y] })
+  dirty = false
 }
 
 function pick(ev) {
@@ -127,18 +136,32 @@ const leave = (ev) => ev.pointerType === 'mouse' && (tip.value = null)
 
 let frame
 function loop(now) {
-  if (layout.alpha() > layout.alphaMin()) layout.tick()
-  draw(now)
+  const moving = layout.alpha() > layout.alphaMin()
+  if (moving) layout.tick()
+  if (needsDraw({ moving, dirty, fadingUntil, now, easing })) draw(now)
   frame = requestAnimationFrame(loop)
 }
+const redraw = () => (dirty = true)
 
 watch(() => props.graph, (g) => g?.degrees && sync(g))
-watch(() => [props.complete, props.mark], () => props.graph?.degrees && (mk = props.complete ? marks(props.mark, props.graph.degrees) : { outline: new Set(), hub: null }))
+watch(
+  () => [props.complete, props.mark],
+  () => {
+    if (props.graph?.degrees) mk = props.complete ? marks(props.mark, props.graph.degrees) : { outline: new Set(), hub: null }
+    redraw()
+  },
+  { immediate: true },
+)
+watch([tip, () => props.ui], redraw) // hover outline, hub label language
+let resize
 onMounted(() => {
   if (props.graph?.degrees) sync(props.graph)
+  resize = new ResizeObserver(redraw)
+  resize.observe(box.value)
   frame = requestAnimationFrame(loop)
 })
 onBeforeUnmount(() => {
+  resize?.disconnect()
   cancelAnimationFrame(frame)
   clearTimeout(dismiss)
   layout.stop()
