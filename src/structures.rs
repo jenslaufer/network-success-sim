@@ -9,6 +9,7 @@ use crate::series::Series;
 use rand::seq::SliceRandom;
 use rand::{Rng, SeedableRng, rngs::StdRng};
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 
 pub const KINDS: [&str; 4] = ["random", "small-world", "scale-free", "hierarchical"];
 /// 5^4: the hierarchical model after three replications.
@@ -106,9 +107,14 @@ fn ws(n: usize, k: usize, p: f64, seed: u64) -> (Graph, Vec<(u32, u32)>) {
         g.add_edge(u, w);
         shortcuts.push((u, w));
     }
+    // a shortcut may land on a pair whose ring link moved away earlier: list it once, as a shortcut
+    let short: HashSet<(u32, u32)> = shortcuts
+        .iter()
+        .map(|&(u, w)| (u.min(w), u.max(w)))
+        .collect();
     let mut order: Vec<_> = ring
         .into_iter()
-        .filter(|&(u, v)| g.has_edge(u, v))
+        .filter(|&(u, v)| g.has_edge(u, v) && !short.contains(&(u.min(v), u.max(v))))
         .collect();
     // round the ring: by the dot each link starts from (stable, so nearest first)
     order.sort_by_key(|&(u, _)| u);

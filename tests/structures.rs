@@ -38,6 +38,17 @@ fn every_kind_builds_a_simple_graph_whose_order_lists_each_edge_once() {
     }
 }
 
+/// Rewiring can hit a pair whose ring link moved away earlier; it must still be listed once.
+#[test]
+fn small_world_order_lists_each_edge_once_for_any_seed() {
+    for seed in 1..400 {
+        let b = build("small-world", seed);
+        let set: BTreeSet<_> = b.order.iter().map(|&(u, v)| (u.min(v), u.max(v))).collect();
+        assert_eq!(set.len(), b.order.len(), "seed {seed}: duplicate edge");
+        assert_eq!(b.order.len(), b.graph.n_edges(), "seed {seed}");
+    }
+}
+
 #[test]
 fn same_seed_same_network() {
     for kind in KINDS {

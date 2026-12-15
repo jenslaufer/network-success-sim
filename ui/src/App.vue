@@ -5,6 +5,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchEffect } from 'vue'
 import { LANGS, MODEL_IDS, UI, fill, loadKinds, loadMetrics, loadTexts } from './content.js'
 import { structure } from './wasm/webcore.js'
+import { structureFacts } from './lib/prerender.js'
 import { parseUrl, toPath } from './lib/route.js'
 import { pageTitle } from './lib/site.js'
 import { compareEntry, compareRows } from './lib/compare.js'
@@ -94,12 +95,14 @@ function keep(m) {
   const r = Object.fromEntries(LANGS.map((l) => [l, Object.fromEntries(METRICS.map((id) => [id, growth.facts(id, l)]))]))
   results.value = { ...results.value, [m]: r }
 }
-watch(model, (m) => m && growth.start(m), { immediate: true })
+// a visit to Structures keeps the run: only a different rule starts a new one
+let grown = null
+watch(model, (m) => m && m !== grown && growth.start((grown = m)), { immediate: true })
 watch(shapes, (on) => (growth.running.value = !on && !growth.complete.value))
 
 // --- structures: the one on screen is drawn link by link; the table holds all four ---
 const shape = useStructure()
-const FIXED = Object.fromEntries(KINDS.map((k) => [k, JSON.parse(structure(k, 1)).facts]))
+const FIXED = structureFacts(structure, KINDS)
 watch(() => shapes.value && route.value.kind, (k) => k && shape.start(k), { immediate: true })
 const shapeFacts = computed(() => (shape.data.value ? { ...FIXED, [route.value.kind]: shape.data.value.facts } : FIXED))
 
