@@ -53,7 +53,9 @@ function line(ctx, P, l) {
 export function paintNetwork(ctx, { g, nodes, links, seen, newest, mk, hub, tip, now, f, w, h, reduced, fresh, color, quality, P }) {
   const newestEdges = new Set(newest.edges)
   ctx.lineCap = 'round'
-  ctx.lineWidth = 0.75 * f
+  // a hairline at most: above 1 px the browser strokes lines as filled shapes, and 1,875 long
+  // links (random, scale-free) cost ~64 ms per frame instead of ~5 ms
+  ctx.lineWidth = Math.min(0.75 * f, 1)
   ctx.strokeStyle = color.link
   ctx.beginPath()
   for (const l of links) line(ctx, P, l)
