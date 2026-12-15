@@ -4,6 +4,7 @@ import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { Sim } from '../wasm/webcore.js'
 import { M, N } from '../content.js'
 import { finalEdges, pace } from '../lib/pace.js'
+import { nextRun } from '../lib/runs.js'
 
 const FINAL = finalEdges(N, M)
 const PANEL_MS = 500
@@ -34,7 +35,7 @@ export function useGrowth({ onComplete } = {}) {
     sim?.free()
     model = rule
     sim = new Sim(model, N, M, 1 + Math.floor(Math.random() * 1e6))
-    run++
+    run = nextRun()
     acc = 0
     complete.value = false
     running.value = true

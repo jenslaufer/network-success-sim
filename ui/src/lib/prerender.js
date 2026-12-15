@@ -4,6 +4,7 @@ import { LANGS, LEGAL, M, MODEL_IDS, N, UI, escape as e, fill, paragraphs, rich,
 import { lawChapters } from './story.js'
 import { headTags, pageMeta, pages, reportPaths, sitemap } from './site.js'
 import { tableRows } from './structures.js'
+export { structureFacts } from './structures.js'
 
 export const SEED = 1
 const MOUNT = '<div id="app"></div>'
@@ -18,11 +19,6 @@ export function siteFacts(Sim, metrics, seed = SEED) {
     sim.free()
   }
   return out
-}
-
-/** One fixed-seed network per structure: kind -> its numbers. `structure`: the core's builder. */
-export function structureFacts(structure, kinds, seed = SEED) {
-  return Object.fromEntries(kinds.map((k) => [k, JSON.parse(structure(k, seed)).facts]))
 }
 
 const LINK = 'ix underline decoration-hair underline-offset-4 hover:decoration-ink'

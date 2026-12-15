@@ -5,7 +5,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchEffect } from 'vue'
 import { LANGS, MODEL_IDS, UI, fill, loadKinds, loadMetrics, loadTexts } from './content.js'
 import { structure } from './wasm/webcore.js'
-import { structureFacts } from './lib/prerender.js'
+import { structureFacts } from './lib/structures.js'
 import { parseUrl, toPath } from './lib/route.js'
 import { pageTitle } from './lib/site.js'
 import { compareEntry, compareRows } from './lib/compare.js'
@@ -98,13 +98,28 @@ function keep(m) {
 // a visit to Structures keeps the run: only a different rule starts a new one
 let grown = null
 watch(model, (m) => m && m !== grown && growth.start((grown = m)), { immediate: true })
-watch(shapes, (on) => (growth.running.value = !on && !growth.complete.value))
 
 // --- structures: the one on screen is drawn link by link; the table holds all four ---
 const shape = useStructure()
-const FIXED = structureFacts(structure, KINDS)
+// leaving the tour pauses its growth; coming back restores play or pause as it was
+let paused = false
+watch(shapes, (on) => {
+  if (on) {
+    paused = !growth.running.value
+    growth.running.value = false
+  } else {
+    growth.running.value = !paused
+    shape.running.value = false // nothing to draw off screen
+  }
+})
+// the table's numbers: built once, on the first visit (four networks, all-pairs distances)
+let fixed = null
 watch(() => shapes.value && route.value.kind, (k) => k && shape.start(k), { immediate: true })
-const shapeFacts = computed(() => (shape.data.value ? { ...FIXED, [route.value.kind]: shape.data.value.facts } : FIXED))
+const shapeFacts = computed(() => {
+  if (!shapes.value) return null
+  fixed ??= structureFacts(structure, KINDS)
+  return shape.data.value ? { ...fixed, [route.value.kind]: shape.data.value.facts } : fixed
+})
 
 // what the network panel shows
 const net = computed(() =>

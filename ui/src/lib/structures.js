@@ -12,3 +12,8 @@ export function tableRows(ui, facts, kinds) {
     return { id, ...ui.params[id], values: kinds.map((k) => fmt(facts[k][id])) }
   })
 }
+
+/** One fixed-seed network per structure (seed 1, as the prerender's runs): kind -> its numbers. `structure`: the core's builder. */
+export function structureFacts(structure, kinds, seed = 1) {
+  return Object.fromEntries(kinds.map((k) => [k, JSON.parse(structure(k, seed)).facts]))
+}

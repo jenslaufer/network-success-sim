@@ -3,6 +3,7 @@
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { structure } from '../wasm/webcore.js'
 import { revealed } from '../lib/reveal.js'
+import { nextRun } from '../lib/runs.js'
 
 export function useStructure() {
   const graph = shallowRef(null)
@@ -31,7 +32,7 @@ export function useStructure() {
   function start(k, seed = 1) {
     kind = k
     data.value = JSON.parse(structure(k, seed))
-    run++
+    run = nextRun()
     t = 0
     complete.value = false
     running.value = true
