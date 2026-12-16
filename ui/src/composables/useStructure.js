@@ -4,6 +4,7 @@ import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { structure } from '../wasm/webcore.js'
 import { revealed } from '../lib/reveal.js'
 import { nextRun } from '../lib/runs.js'
+import { drawnPart } from '../lib/structures.js'
 
 export function useStructure() {
   const graph = shallowRef(null)
@@ -16,15 +17,7 @@ export function useStructure() {
   let shown = -1
 
   function read(count) {
-    const edges = data.value.edges.slice(0, 2 * count)
-    // dots appear with their first link; in the random network all are there from the start
-    let n = kind === 'random' ? data.value.n : 0
-    for (const id of edges) n = Math.max(n, id + 1)
-    const degrees = new Array(n).fill(0)
-    for (const id of edges) degrees[id]++
-    const ids = Array.from({ length: n }, (_, i) => i)
-    // NetworkView labels a hub by arrival only where dots arrive in order (scale-free)
-    graph.value = { run, model: kind === 'scale-free' ? 'ba' : 'er', n, edges, degrees, fitness: ids.map(() => 1), birth: ids }
+    graph.value = drawnPart(kind, data.value, count, run)
     shown = count
   }
 
