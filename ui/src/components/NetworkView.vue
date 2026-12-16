@@ -9,7 +9,6 @@ import { hubLabel, marks } from '../lib/marks.js'
 import { centring, fitView } from '../lib/fit.js'
 import { paintNetwork, palette, qualityScale } from '../lib/draw.js'
 import { needsDraw, settled } from '../lib/frames.js'
-import { ringBounds, ringPosition } from '../lib/ring.js'
 
 const props = defineProps({ graph: Object, mark: String, complete: Boolean, ui: Object, label: String })
 const canvas = ref(null)
@@ -64,19 +63,11 @@ function sync(g) {
   }
   const spread = 12 * Math.sqrt(g.n)
   for (let id = nodes.length; id < g.n; id++) {
-    if (g.ring) {
-      // fixed on the ring: the layout leaves it there
-      const p = ringPosition(id, g.ring)
-      nodes.push({ id, x: p.x, y: p.y, fx: p.x, fy: p.y })
-      continue
-    }
     const a = anchor.get(id)
     const r = a ? 8 : spread * Math.sqrt(Math.random())
     const t = Math.random() * 2 * Math.PI
     nodes.push({ id, x: (a?.x ?? 0) + r * Math.cos(t), y: (a?.y ?? 0) + r * Math.sin(t) })
   }
-  // the small world's first shortcut lets the ring go: from here the same layout as the others
-  if (!g.ring && nodes[0]?.fx != null) for (const n of nodes) n.fx = n.fy = null
   links = []
   for (let i = 0; i < e.length; i += 2) links.push({ source: nodes[e[i]], target: nodes[e[i + 1]], key: linkKey(e[i], e[i + 1]) })
   // newest: the last newcomer and its links; in pure chance the last links drawn
@@ -89,17 +80,8 @@ function sync(g) {
   dirty = true
   layout.nodes(nodes)
   layout.force('link').links(links)
-  layout.alpha(g.ring ? 0 : Math.max(layout.alpha(), 0.25))
+  layout.alpha(Math.max(layout.alpha(), 0.25))
   mk = props.complete ? marks(props.mark, g.degrees) : { outline: new Set(), hub: null }
-}
-
-function bounds() {
-  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
-  for (const n of nodes) {
-    x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x)
-    y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y)
-  }
-  return { x0, y0, x1, y1 }
 }
 
 const scale = () => Math.min(1.6, Math.max(1, Math.min(box.value.clientWidth, box.value.clientHeight) / 320))
@@ -107,15 +89,19 @@ const scale = () => Math.min(1.6, Math.max(1, Math.min(box.value.clientWidth, bo
 /** Fill the box: shape the cloud like it, then fit; ease so growth and resizes do not jump. */
 function fit(w, h, f) {
   if (!nodes.length) return
-  const ring = props.graph.ring
-  if (!ring && (w !== box0[0] || h !== box0[1])) {
+  if (w !== box0[0] || h !== box0[1]) {
     box0 = [w, h]
     const k = centring(w, h)
     layout.force('x').strength(k.x)
     layout.force('y').strength(k.y)
     layout.alpha(Math.max(layout.alpha(), 0.3))
   }
-  const target = fitView(ring ? ringBounds(ring) : bounds(), w, h, { pad: 14 * f, top: 28, stretch: ring ? 1 : 1.25 })
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
+  for (const n of nodes) {
+    x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x)
+    y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y)
+  }
+  const target = fitView({ x0, y0, x1, y1 }, w, h, { pad: 14 * f, top: 28 })
   for (const k of ['sx', 'sy', 'x', 'y']) view[k] = reduced ? target[k] : view[k] + (target[k] - view[k]) * 0.15
   easing = !settled(view, target)
 }
