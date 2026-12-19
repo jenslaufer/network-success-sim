@@ -76,7 +76,7 @@ To edit the wording, change `content/*.de.toml` and `content/*.en.toml` together
 ## Deploy
 
 `make publish` builds reports and app, then replaces the content of the public repo
-`solytics/network-success-sim-site` (`SITE_REPO`) with `web/` and pushes; GitHub Pages serves it at
+`Solytics/network-success-sim-site` (`SITE_REPO`) with `web/` and pushes; GitHub Pages serves it at
 https://network.solytics.de. It refuses to run unless the tree is clean and `HEAD` equals `origin/main`, empties
 `web/` first, and commits as Jens (GitHub noreply address). Only `web/` is ever public.
 It does not re-run the simulations: reports render from the CSV files in `data/`. After a change to the
