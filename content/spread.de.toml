@@ -9,10 +9,10 @@ p_label = "Ansteckungskraft"
 theta_label = "Überzeugungsbedarf"
 theta_help = ["braucht 1 Bekannten", "braucht 2 Bekannte", "braucht 3 Bekannte"]
 d_label = "Gesprächsdauer (Runden)"
-seed_note = "Die Idee startet beim gewählten Punkt und bei bis zu sechs seiner Bekannten."
+seed_note = "Die Idee startet beim gewählten Punkt und bei bis zu sechs seiner Bekannten. „Erreicht“ zählt nur die Punkte jenseits dieser Starter."
 reach_label = "Erreicht"
 tap_hint = "Tippe auf einen Punkt, um dort zu starten."
-takeaway = "Reicht ein Bekannter, zählt die Gesprächsdauer mehr als die Ansteckungskraft, und der Startpunkt ist zweitrangig, außer am Rand eines Zufallsnetzes: dort bleibt eine einfache Idee klein, selbst bei voller Stärke bei etwa einem Drittel. Braucht es zwei Bekannte, starte bei einem Hub, am besten in einem skalenfreien Markt, oder mach das Produkt sehr überzeugend für einen eng verwobenen Markt. Braucht es drei, trägt Mundpropaganda es kaum: allenfalls ein sehr starkes Produkt vom Hub eines skalenfreien Markts aus, und dann nur in etwa jedem zweiten Anlauf."
+takeaway = "Reicht ein Bekannter, zählt die Gesprächsdauer mehr als die Ansteckungskraft, und der Startpunkt ist zweitrangig, außer am Rand eines Zufallsnetzes: dort bleibt eine einfache Idee klein, selbst bei voller Stärke nur bei etwa 30 % im Schnitt, in den meisten Netzen bei gar nichts. Braucht es zwei Bekannte, starte bei einem Hub, am besten in einem skalenfreien Markt, oder mach das Produkt sehr überzeugend für einen eng verwobenen Markt. Braucht es drei, trägt Mundpropaganda es kaum: allenfalls ein sehr starkes Produkt vom Hub eines skalenfreien Markts aus, und dann nur in etwa jedem zweiten Anlauf."
 source = "Kempe, Kleinberg & Tardos, KDD (2003) · Centola & Macy, Am. J. Sociol. 113 (2007) · Centola, Science 329 (2010) · Pastor-Satorras & Vespignani, Phys. Rev. Lett. 86 (2001)"
 report_link = "reports/spread.html"
 

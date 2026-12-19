@@ -1,11 +1,9 @@
-// One spreading run on a finished structure (Rust core). Animates the round, 0.6 s each.
+// One spreading run on a finished structure (Rust core). Animates the rounds, at most 0.6 s each, a run in at most 15 s.
 // The graph is complete from the start (no reveal), in the shape NetworkView reads.
-import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { spread, spread_role_dot, structure } from '../wasm/webcore.js'
 import { nextRun } from '../lib/runs.js'
-import { addRun, cumulative, dotStates } from '../lib/spread.js'
-
-const ROUND_SECONDS = 0.6
+import { addRun, cumulative, dotStates, reachShare, roundSeconds } from '../lib/spread.js'
 
 function buildGraph(kind, run) {
   const { n, edges } = JSON.parse(structure(kind, 1))
@@ -29,6 +27,8 @@ export function useSpread() {
   const states = shallowRef(new Uint8Array(0))
   const history = ref([])
   const current = shallowRef(null) // the run on screen: {kind, p, theta, d, seed: {role}|{dot}, curve}
+  // reach as the report counts it: beyond the seeds; the current round's share, final value = result.reach
+  const reach = computed(() => (result.value && graph.value ? reachShare(result.value.per_round.slice(0, round.value + 1), graph.value.n) : 0))
   let frame
   let started = false
 
@@ -60,10 +60,11 @@ export function useSpread() {
       return
     }
     show(0)
+    const seconds = roundSeconds(last())
     let t0
     const tick = (now) => {
       t0 ??= now
-      const r = Math.min(Math.floor((now - t0) / 1000 / ROUND_SECONDS), last())
+      const r = Math.min(Math.floor((now - t0) / 1000 / seconds), last())
       if (r !== round.value) show(r)
       if (r < last()) frame = requestAnimationFrame(tick)
       else finish(snap)
@@ -108,5 +109,5 @@ export function useSpread() {
 
   onBeforeUnmount(stop)
 
-  return { kind, p, theta, d, role, dot, byRole, current, graph, result, round, states, history, start, seedAt, seedRole, reset }
+  return { kind, p, theta, d, role, dot, byRole, current, graph, result, round, states, history, reach, start, seedAt, seedRole, reset }
 }

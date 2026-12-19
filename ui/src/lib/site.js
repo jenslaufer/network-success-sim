@@ -40,7 +40,7 @@ const swapLang = (path, lang) => path.replace(/^\/\w+\//, `/${lang}/`)
 /** `ctx`: {ui, texts} of the page's language. */
 export function pageMeta(p, { ui, texts }) {
   const c = p.route.mode === 'tour' ? texts.story[p.route.chapter - 1] : p.route.mode === 'structures' && kindOf(texts, p.route)
-  const spreading = p.route.mode === 'spreading' && `${kindOf(texts, p.route).name}. ${texts.spread.seed_note} ${texts.spread.tap_hint}`
+  const spreading = p.route.mode === 'spreading' && `${kindOf(texts, p.route).name}. ${texts.spread.lead}`
   return {
     lang: p.lang,
     title: pageTitle(ui, texts, p.route),

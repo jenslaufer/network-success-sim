@@ -13,6 +13,22 @@ export function cumulative(perRound) {
   return perRound.map((x) => (sum += x))
 }
 
+/** Reach as the report counts it: adopters beyond the seeds, over the dots beyond the seeds. 0..1 */
+export function reachShare(perRound, n) {
+  const seeds = perRound[0]
+  const outside = n - seeds
+  return outside > 0 ? (perRound.reduce((a, b) => a + b, 0) - seeds) / outside : 0
+}
+
+/** The chart's line: per round the share of dots beyond the seeds that adopted, 0..100. `curve` is cumulative. */
+export function reachCurve(curve, n) {
+  const seeds = curve[0] ?? 0
+  return curve.map((c, round) => ({ round, share: n > seeds ? (100 * (c - seeds)) / (n - seeds) : 0 }))
+}
+
+/** Seconds per round: 0.6, less on long runs so the whole run plays in at most 15 s. */
+export const roundSeconds = (lastRound) => Math.min(0.6, 15 / Math.max(lastRound, 1))
+
 /** The legend line of a run, in the page's language: structure, p, θ, d, where it started. */
 export function runLabel(run, { kinds, roles, ui }) {
   const seed = run.seed.role ? roles[run.seed.role] : `${ui.dot} ${run.seed.dot + 1}` // dots count from 1, as in the tooltip

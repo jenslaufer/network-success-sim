@@ -280,7 +280,7 @@ watchEffect(() => {
                 @update:d="(v) => (sp.d.value = v)"
                 @role="sp.seedRole"
               />
-              <ReachChart class="mt-8 border-t border-ink pt-4" :runs="reachRuns" :n="sp.graph.value?.n" :ui="ui" :title="spreadTexts.reach_label" :label-of="(r) => runLabel(r, { kinds: texts.structures, roles: spreadTexts.roles, ui })" @reset="sp.history.value = []" />
+              <ReachChart class="mt-8 border-t border-ink pt-4" :runs="reachRuns" :n="sp.graph.value?.n" :ui="ui" :title="spreadTexts.reach_label" :live="sp.result.value ? sp.reach.value : null" :label-of="(r) => runLabel(r, { kinds: texts.structures, roles: spreadTexts.roles, ui })" @reset="sp.history.value = []" />
               <aside class="mt-8 border-t-2 border-ink pt-4">
                 <p class="caps text-note font-semibold">{{ ui.forYou }}</p>
                 <p class="mt-2 text-takeaway font-medium tracking-tight">{{ spreadTexts.takeaway }}</p>

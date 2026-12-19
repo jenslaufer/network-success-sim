@@ -8,7 +8,7 @@ const story = (lang) => [
 ]
 const ctx = (lang) => ({
   ui: { title: `${lang} site`, structures: `${lang} structures`, exploreTitle: `${lang} explore`, exploreLead: `${lang} explore lead`, locale: lang === 'de' ? 'de-DE' : 'en-US' },
-  texts: { spread: { title: `${lang} spreading`, seed_note: `${lang} seed note`, tap_hint: `${lang} tap` }, story: story(lang), structures: [{ id: 'random', name: `${lang} chance`, lead: `${lang} kind lead`, takeaway: 'Compare.' }] },
+  texts: { spread: { title: `${lang} spreading`, lead: `${lang} lead`, seed_note: `${lang} seed note`, tap_hint: `${lang} tap` }, story: story(lang), structures: [{ id: 'random', name: `${lang} chance`, lead: `${lang} kind lead`, takeaway: 'Compare.' }] },
 })
 
 test('pages: the root shows English chapter 1, every other page is its own canonical', () => {
@@ -34,7 +34,7 @@ test('a spreading page is titled by kind and describes how to start', () => {
   expect(pageTitle(ctx('en').ui, ctx('en').texts, { mode: 'spreading', kind: 'random' })).toBe('en chance – en spreading · en site')
   const p = pages(opts).find((x) => x.path === '/de/spreading/random/')
   expect(p.route).toEqual({ mode: 'spreading', kind: 'random' })
-  expect(pageMeta(p, ctx('de')).description).toBe('de chance. de seed note de tap')
+  expect(pageMeta(p, ctx('de')).description).toBe('de chance. de lead')
 })
 
 test('meta: absolute canonical, alternates in both languages plus x-default', () => {

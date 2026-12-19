@@ -3,10 +3,11 @@
 // faint. The legend names every run by its settings; the button clears all runs.
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import * as Plot from '@observablehq/plot'
+import { reachCurve } from '../lib/spread.js'
 
 // runs: newest first, [{kind, p, theta, d, seed, curve}] with curve = adopters so far per round;
 // n: dots in the network; labelOf: a run's legend line
-const props = defineProps({ runs: Array, n: Number, ui: Object, title: String, labelOf: Function })
+const props = defineProps({ runs: Array, n: Number, ui: Object, title: String, labelOf: Function, live: Number }) // live: reach of the run on screen, 0..1
 const emit = defineEmits(['reset'])
 const el = ref(null)
 
@@ -14,7 +15,6 @@ const css = getComputedStyle(document.documentElement)
 const INK = css.getPropertyValue('--color-ink').trim()
 const FAINT = css.getPropertyValue('--color-faint').trim()
 const HAIR = css.getPropertyValue('--color-hair').trim()
-const percent = (curve) => curve.map((c, round) => ({ round, share: (100 * c) / props.n }))
 
 function render() {
   if (!el.value) return
@@ -24,7 +24,7 @@ function render() {
     .reverse() // the current run is drawn last, on top
     .map((r, i, all) => {
       const cur = i === all.length - 1
-      return Plot.line(percent(r.curve), { x: 'round', y: 'share', stroke: cur ? INK : FAINT, strokeWidth: cur ? 2 : 1.25, strokeOpacity: cur ? 1 : 0.6 })
+      return Plot.line(reachCurve(r.curve, props.n), { x: 'round', y: 'share', stroke: cur ? INK : FAINT, strokeWidth: cur ? 2 : 1.25, strokeOpacity: cur ? 1 : 0.6 })
     })
   const plot = Plot.plot({
     width: el.value.clientWidth,
@@ -52,7 +52,7 @@ onBeforeUnmount(() => resize?.disconnect())
 <template>
   <figure>
     <figcaption class="flex items-baseline justify-between gap-4">
-      <span class="caps text-note font-semibold">{{ title }}</span>
+      <span class="caps text-note font-semibold">{{ title }}<span v-if="live != null" class="tnum ml-2 text-ink">{{ new Intl.NumberFormat(ui.locale, { style: 'percent', maximumFractionDigits: 0 }).format(live) }}</span></span>
       <button v-if="runs?.length" class="ix h-11 px-2 text-note font-medium underline decoration-hair underline-offset-4 hover:decoration-ink" @click="emit('reset')">
         {{ ui.resetRuns }}
       </button>

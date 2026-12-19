@@ -158,14 +158,14 @@ function spreadingBody(p, { ui, t }) {
   const s = t.spread
   const nav = t.structures.map((x) => a(`/${p.lang}/spreading/${x.id}/`, e(x.name), LINK, x.id === p.route.kind ? ' aria-current="page"' : ''))
   const k = t.structures.find((x) => x.id === p.route.kind)
-  const item = (label, help) => `<div><dt class="font-semibold">${e(label)}</dt>${help ? `<dd class="text-ink2">${e(help)}</dd>` : ''}</div>`
+  const item = (label, help) => `<li><span class="font-semibold">${e(label)}</span>${help ? ` <span class="text-ink2">${e(help)}</span>` : ''}</li>`
   return `<article class="pt-8">
 <nav aria-label="${e(ui.kind)}" class="flex flex-wrap gap-x-4 gap-y-2 text-ui font-medium">${nav.join('')}</nav>
 <h1 class="mt-6 text-h3 font-semibold tracking-head lg:text-h2">${e(k.name)} – ${e(s.title)}</h1>
 <p class="mt-4 text-lead text-ink2">${e(s.lead)}</p>
-<dl class="mt-6 flex flex-col gap-4 text-body">
+<ul class="mt-6 flex flex-col gap-4 text-body">
 ${[item(s.p_label), item(s.theta_label, s.theta_help.join(' · ')), item(s.d_label), item(ui.seedFrom, Object.values(s.roles).join(' · ')), item(s.reach_label)].join('\n')}
-</dl>
+</ul>
 <p class="mt-6 text-body">${e(s.seed_note)} ${e(s.tap_hint)}</p>
 ${takeaway(ui, s.takeaway)}
 <nav class="mt-8 flex flex-col border-b border-hair">

@@ -206,8 +206,8 @@ fn texts_match_across_languages() {
 #[test]
 fn core_coincides_with_the_hub() {
     for kind in network_success_sim::structures::KINDS {
-        let seeds: &[u64] = if kind == "hierarchical" { &[1] } else { &[1, 2, 3] };
-        for &s in seeds {
+        let seeds: Vec<u64> = if kind == "hierarchical" { vec![1] } else { (1..=10).collect() };
+        for s in seeds {
             let g = build(kind, s).graph;
             let (deg, core) = (g.degrees(), coreness(&g));
             let kmax = *core.iter().max().unwrap();

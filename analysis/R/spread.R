@@ -78,6 +78,10 @@ for (pp in c(0.01, 0.02, 0.05, 0.1, 0.15)) {
   stopifnot(min(at("scale-free", "hub", 1, pp, 1), at("hierarchical", "hub", 1, pp, 1)) >
               max(at("random", "hub", 1, pp, 1), at("small-world", "hub", 1, pp, 1)))
 }
+# θ = 1, p ≥ 20 %, d ≥ 3: the start place is secondary outside the random network (hub and edge within 5 points)
+far <- reach |> filter(theta == 1, p >= 0.2, d >= 3, kind != "random") |>
+  summarise(gap = abs(m[role == "hub"] - m[role == "edge"]), .by = c(kind, p, d))
+stopifnot(nrow(far) > 0, all(far$gap < 0.05))
 # θ = 2: the random network never spreads a belief, whatever p, d and start
 stopifnot(max(reach$m[reach$kind == "random" & reach$theta == 2]) < 0.02)
 # θ = 2, from the hub, d = 3: scale-free leads from 30 % to 70 %; the small world gets almost everyone at 70 %
@@ -110,6 +114,8 @@ stopifnot(max(reach$m[reach$theta == 3 & !(reach$kind == "scale-free" & reach$ro
 # … and from the scale-free hub only at high p, all or nothing
 stopifnot(at("scale-free", "hub", 3, 0.3, 5) < 0.05, best("scale-free", "hub", 3) > 0.3,
           share_runs("scale-free", "hub", 3, 1, 1, \(x) x > 0.1 & x < 0.9) < 0.05)
+# … at p = 100 % about every other run takes off (35–65 %)
+stopifnot(between(share_runs("scale-free", "hub", 3, 1, 1, \(x) x > 0.5), 0.35, 0.65))
 
 ## ---- fig-d1
 reach_plot(1)

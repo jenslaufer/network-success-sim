@@ -247,7 +247,7 @@ stuck early in the small world.
   scale-free hub, and then only in about every other run.
 
 **What this means for a product.** A simple product needs something to talk about that lasts;
-where it starts is secondary. A product that takes two friends needs either a hub in a market
+where it starts is secondary (except at the edge of a random network, where the start is often cut off). A product that takes two friends needs either a hub in a market
 with hubs or very high persuasive power in a tightly knit market. Word of mouth barely carries a
 product that takes three friends.
 
