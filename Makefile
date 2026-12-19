@@ -2,7 +2,7 @@
 RUN  := docker compose run --rm rust
 SEEDS := 1 2 3 4 5
 # Public site repo: receives only web/, served by GitHub Pages at https://network.solytics.de
-SITE_REPO ?= git@github.com:solytics/network-success-sim-site.git
+SITE_REPO ?= git@github.com:Solytics/network-success-sim-site.git
 
 .PHONY: image test sim report web publish up url down
 
