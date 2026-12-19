@@ -31,6 +31,7 @@ const label = 'caps text-note font-semibold'
           max="100"
           step="1"
           :value="live"
+          :aria-valuetext="`${live} %`"
           class="ix h-11 min-w-0 flex-1 accent-ink"
           @input="(e) => (live = Number(e.target.value))"
           @change="(e) => emit('update:p', Number(e.target.value) / 100)"

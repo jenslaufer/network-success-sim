@@ -10,7 +10,7 @@ import { parseUrl, toPath } from './lib/route.js'
 import { pageTitle } from './lib/site.js'
 import { compareEntry, compareRows } from './lib/compare.js'
 import { lawChapters } from './lib/story.js'
-import { cumulative } from './lib/spread.js'
+import { cumulative, runLabel } from './lib/spread.js'
 import { useGrowth } from './composables/useGrowth.js'
 import { usePersisted } from './composables/usePersisted.js'
 import { useSpread } from './composables/useSpread.js'
@@ -130,7 +130,7 @@ const reachRuns = computed(() => {
   const playing = sp.round.value < r.per_round.length - 1
   if (!playing) return sp.history.value
   const curve = cumulative(r.per_round).slice(0, sp.round.value + 1)
-  return [{ label: sp.label.value, curve }, ...sp.history.value]
+  return [{ ...sp.current.value, curve }, ...sp.history.value]
 })
 // the table's numbers: built once, on the first visit (four networks, all-pairs distances)
 let fixed = null
@@ -277,7 +277,7 @@ watchEffect(() => {
                 @update:d="(v) => (sp.d.value = v)"
                 @role="sp.seedRole"
               />
-              <ReachChart class="mt-8 border-t border-ink pt-4" :runs="reachRuns" :n="sp.graph.value?.n" :ui="ui" :title="spreadTexts.reach_label" @reset="sp.history.value = []" />
+              <ReachChart class="mt-8 border-t border-ink pt-4" :runs="reachRuns" :n="sp.graph.value?.n" :ui="ui" :title="spreadTexts.reach_label" :label-of="(r) => runLabel(r, { kinds: texts.structures, roles: spreadTexts.roles, ui })" @reset="sp.history.value = []" />
             </div>
             <ExploreCard
               v-else

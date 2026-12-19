@@ -28,8 +28,7 @@ export function useSpread() {
   const round = ref(0)
   const states = shallowRef(new Uint8Array(0))
   const history = ref([])
-  const label = ref('') // names the run on screen: structure, p, θ, d and how its seed was picked
-  let seedLabel = '' // how the seed was picked: "role hub" or "dot 12"
+  const current = shallowRef(null) // the run on screen: {kind, p, theta, d, seed: {role}|{dot}, curve}
   let frame
   let started = false
 
@@ -52,8 +51,9 @@ export function useSpread() {
     const seed = 1 + Math.floor(Math.random() * 1e9)
     if (dot.value === null) dot.value = spread_role_dot(kind.value, 1, role.value, seed)
     result.value = JSON.parse(spread(kind.value, 1, dot.value, p.value, theta.value, d.value, seed))
-    label.value = `${kind.value} · p ${Math.round(p.value * 100)} % · θ ${theta.value} · d ${d.value} · ${seedLabel}`
-    const snap = { kind: kind.value, p: p.value, theta: theta.value, d: d.value, label: label.value, curve: cumulative(result.value.per_round) }
+    const seedOf = byRole.value ? { role: role.value } : { dot: dot.value }
+    const snap = { kind: kind.value, p: p.value, theta: theta.value, d: d.value, seed: seedOf, curve: cumulative(result.value.per_round) }
+    current.value = snap
     if (reduced() || last() <= 0) {
       show(last())
       finish(snap)
@@ -71,9 +71,8 @@ export function useSpread() {
     frame = requestAnimationFrame(tick)
   }
 
-  /** Every start names how its seed was picked; the label keeps that name. */
-  function launch(how, seedDot) {
-    seedLabel = how
+  /** `seedDot` null: the role picks the dot. */
+  function launch(seedDot) {
     dot.value = seedDot
     byRole.value = seedDot === null
     started = true
@@ -83,14 +82,14 @@ export function useSpread() {
   function start(k) {
     kind.value = k
     graph.value = buildGraph(k, nextRun())
-    launch(`role ${role.value}`, null)
+    launch(null)
   }
   function seedAt(id) {
-    launch(`dot ${id}`, id)
+    launch(id)
   }
   function seedRole(r) {
     role.value = r
-    launch(`role ${r}`, null)
+    launch(null)
   }
   function reset() {
     stop()
@@ -104,10 +103,10 @@ export function useSpread() {
   // p, θ and d restart; a tapped dot stays, a role seed is picked again
   watch([p, theta, d], () => {
     if (!started) return
-    launch(seedLabel, seedLabel.startsWith('dot') ? dot.value : null)
+    launch(byRole.value ? null : dot.value)
   })
 
   onBeforeUnmount(stop)
 
-  return { kind, p, theta, d, role, dot, byRole, label, graph, result, round, states, history, start, seedAt, seedRole, reset }
+  return { kind, p, theta, d, role, dot, byRole, current, graph, result, round, states, history, start, seedAt, seedRole, reset }
 }

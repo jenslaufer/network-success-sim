@@ -1,11 +1,12 @@
 <script setup>
 // Share of dots reached per round. Each run is one line: the current one solid ink, earlier ones
-// faint. The legend names every run by its settings; the button forgets the earlier ones.
+// faint. The legend names every run by its settings; the button clears all runs.
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import * as Plot from '@observablehq/plot'
 
-// runs: newest first, [{label, curve}] with curve = adopters so far per round; n: dots in the network
-const props = defineProps({ runs: Array, n: Number, ui: Object, title: String })
+// runs: newest first, [{kind, p, theta, d, seed, curve}] with curve = adopters so far per round;
+// n: dots in the network; labelOf: a run's legend line
+const props = defineProps({ runs: Array, n: Number, ui: Object, title: String, labelOf: Function })
 const emit = defineEmits(['reset'])
 const el = ref(null)
 
@@ -16,7 +17,8 @@ const HAIR = css.getPropertyValue('--color-hair').trim()
 const percent = (curve) => curve.map((c, round) => ({ round, share: (100 * c) / props.n }))
 
 function render() {
-  if (!el.value || !props.runs?.length || !props.n) return
+  if (!el.value) return
+  if (!props.runs?.length || !props.n) return el.value.replaceChildren()
   const num = new Intl.NumberFormat(props.ui.locale, { maximumSignificantDigits: 3 }).format
   const marks = [...props.runs]
     .reverse() // the current run is drawn last, on top
@@ -57,9 +59,9 @@ onBeforeUnmount(() => resize?.disconnect())
     </figcaption>
     <div ref="el" class="tnum w-full text-ink2" />
     <ul class="mt-1 flex flex-col gap-1 text-note text-muted">
-      <li v-for="(r, i) in runs" :key="r.label + i" class="flex items-center gap-2">
+      <li v-for="(r, i) in runs" :key="i" class="flex items-center gap-2">
         <span class="inline-block w-4 shrink-0 border-t-2" :class="i === 0 ? 'border-ink' : 'border-faint opacity-60'" />
-        <span :class="i === 0 ? 'text-ink' : ''">{{ r.label }}</span>
+        <span :class="i === 0 ? 'text-ink' : ''">{{ labelOf(r) }}</span>
       </li>
     </ul>
   </figure>
