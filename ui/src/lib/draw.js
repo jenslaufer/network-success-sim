@@ -1,6 +1,6 @@
 // Canvas drawing for the network: colours from the CSS tokens, links, dots, marks, the pinned hub label.
 
-const TOKENS = ['paper', 'ink', 'node', 'adopted', 'link', 'accent', 'quality-low', 'quality-high']
+const TOKENS = ['paper', 'ink', 'node', 'adopted', 'untouched', 'link', 'accent', 'quality-low', 'quality-high']
 
 /** The design tokens the canvas needs, read from CSS (`@theme static`). */
 export function palette() {
@@ -87,7 +87,7 @@ export function paintNetwork(ctx, { g, nodes, links, seen, newest, mk, hub, tip,
     const [x, y] = P(nodes[id])
     ctx.beginPath()
     ctx.arc(x, y, radius(g.degrees[id], f), 0, 2 * Math.PI)
-    ctx.fillStyle = states ? [color.node, color.adopted, color.accent][states[id]] : g.model === 'fitness' ? quality(g.fitness[id]) : color.node
+    ctx.fillStyle = states ? [color.untouched, color.adopted, color.accent][states[id]] : g.model === 'fitness' ? quality(g.fitness[id]) : color.node
     ctx.fill()
     ctx.stroke()
   }

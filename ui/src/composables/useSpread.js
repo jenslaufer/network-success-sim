@@ -15,8 +15,9 @@ function buildGraph(kind, run) {
 
 export function useSpread() {
   const kind = ref('random')
-  const p = ref(0.3)
-  const theta = ref(1)
+  // defaults where the start place shows (report: scale-free hub 96 % vs edge 44 %)
+  const p = ref(0.5)
+  const theta = ref(2)
   const d = ref(3)
   const role = ref('hub')
   const dot = ref(null)

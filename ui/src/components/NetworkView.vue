@@ -179,7 +179,7 @@ onBeforeUnmount(() => {
   <div ref="box" class="relative h-full w-full touch-pan-y select-none">
     <canvas ref="canvas" role="img" :aria-label="label" class="absolute inset-0 h-full w-full" @pointermove="(e) => e.pointerType === 'mouse' && pick(e)" @click="tap" @pointerleave="leave" />
     <p
-      v-if="tip && graph?.degrees"
+      v-if="tip && graph?.degrees && !states"
       class="tnum pointer-events-none absolute z-10 bg-ink px-3 py-1 text-note text-paper"
       :class="tip.touch ? 'left-2 top-2' : ''"
       :style="tip.touch ? null : { left: `${Math.min(tip.x + 16, (box?.clientWidth ?? 300) - 260)}px`, top: `${tip.y + 16}px` }"

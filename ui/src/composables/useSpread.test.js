@@ -44,6 +44,11 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+// Defaults where the start place shows: a product that needs two friends, half the tellings land.
+test('starts with p 50 %, two friends needed, three rounds of talk, at the hub', () => {
+  expect([sp.p.value, sp.theta.value, sp.d.value, sp.role.value]).toEqual([0.5, 2, 3, 'hub'])
+})
+
 test('a restart mid-run cancels the pending frame; the interrupted run is not filed', () => {
   perRound = [3, 2, 1, 0, 0, 0]
   sp.start('random')
