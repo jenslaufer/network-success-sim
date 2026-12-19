@@ -12,7 +12,7 @@ Barabási's network findings as agent-based simulation (krABMaga), watched in a 
 - Rust runs only in Docker (`compose.yaml`, service `rust`, profile `dev`). Never install rustup on the host. Why: Jens's decision, 2026-12-07.
 - Findings come from headless runs + CSV + R. The web app is for watching, never for measuring.
 - Tests first. No commits without Jens's go.
-- Publish only via `make publish` (clean `main` → `solytics/network-success-sim-site` → https://network.solytics.de). Only `web/` is public. Why: `docs/redesign/design-variant-2.html` loads Google Fonts and a CDN and must never be published.
+- Publish only via `make publish` (clean `main` → `Solytics/network-success-sim-site` → https://network.solytics.de). Only `web/` is public. Why: `docs/redesign/design-variant-2.html` loads Google Fonts and a CDN and must never be published.
 
 ## Quirks
 
