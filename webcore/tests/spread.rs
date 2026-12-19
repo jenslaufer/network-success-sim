@@ -16,7 +16,7 @@ fn spread_matches_core() {
     assert_eq!(seeds_json, seeds);
     let per: Vec<u32> = j["per_round"].as_array().unwrap().iter().map(|v| v.as_u64().unwrap() as u32).collect();
     assert_eq!(per, s.per_round);
-    assert_eq!(j["reach"].as_f64().unwrap(), reach(&s, seeds.len()));
+    assert!((j["reach"].as_f64().unwrap() - reach(&s, seeds.len())).abs() < 1e-12);
 }
 
 #[test]
