@@ -1,6 +1,6 @@
 # Spreading an idea – design
 
-Status: agreed with Jens on 2026-12-19. Next step: implementation plan.
+Status: agreed with Jens on 2026-12-19; revised the same day after the first sweep (see *Revision 1*).
 
 ## Intent
 
@@ -82,3 +82,24 @@ erreicht ▲  ── this run   ┄┄ earlier runs
 - The exact p grid and seed count for the report; it must be enough to separate the curves.
 - Whether the role buttons use the structures page's seed per network.
 - A header link and a structures-page link to the new page.
+
+## Revision 1 (2026-12-19, after the first sweep)
+
+The first sweep found three problems:
+- Complex contagion (θ = 2) favoured the clustered networks only at p = 100 %. The cause is the rule that each adopter tells each neighbour only once.
+- Core and hub were the same dot on all four networks (in the BA network every dot is in the 3-core).
+- "Dot plus all its neighbours" seeded 341 of 625 dots at the hierarchical hub.
+
+Jens's goal, in his words: simulate for himself **where to place ideas or products so they spread, and which characteristics they need**. He knows the networks are idealised.
+
+The revised design replaces the matching parts above:
+- **Three product characteristics** are the controls:
+  - **p, contagion strength:** the chance that one conversation convinces. A slider from 1 % to 100 %.
+  - **θ, need for persuasion:** how many distinct friends must use it before you join. Choices 1, 2 and 3.
+  - **d, conversation length:** for how many rounds after adopting someone keeps talking about it. Choices 1 to 5; d = 1 is the old tell-once rule.
+- **Model:** an adopter is active in the d rounds after its adoption round. In each active round it tells each non-adopted neighbour; a telling succeeds with probability p. `heard` counts *distinct* neighbours who succeeded at least once. A dot adopts when `heard ≥ θ`. The run stops when no dot is active any more.
+- **Seed set:** the chosen dot plus up to 6 of its neighbours, picked uniformly with the run seed (all of them if it has 6 or fewer). Every role starts from at most 7 dots, so the comparison shows *where* a dot sits, not how big its seed set is.
+- **Roles:** hub (max degree), edge (min coreness, then min degree) and random. Core is dropped, because it coincides with the hub on all four structures. Tie rule unchanged.
+- **Report and page:** they describe what the runs show for p × θ × d, including where the clustered networks win and where they do not.
+
+Later idea (Jens, not in scope): let the viewer build a hybrid network, for example Holme–Kim or popularity × similarity, and experiment with it.
