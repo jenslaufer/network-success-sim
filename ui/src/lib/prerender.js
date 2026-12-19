@@ -1,6 +1,6 @@
 // Static HTML per URL: the chapter's real text inside the mount element, read by crawlers and
 // readers without JavaScript; the app mounts over it. Pure; scripts/prerender.mjs writes web/.
-import { LANGS, LEGAL, M, MODEL_IDS, N, UI, escape as e, fill, paragraphs, rich, siteHref } from '../content.js'
+import { LANGS, LEGAL, M, MODEL_IDS, N, UI, escape as e, fill, paragraphs, rich, siteHref, volume2Href } from '../content.js'
 import { lawChapters } from './story.js'
 import { headTags, pageMeta, pages, reportPaths, sitemap } from './site.js'
 import { tableRows } from './structures.js'
@@ -36,6 +36,7 @@ function header(p, ui) {
     ${a(tour(p.lang, 1), e(ui.tour))}
     ${a(`/${p.lang}/explore/`, e(ui.explore))}
     ${a(`/${p.lang}/structures/random/`, e(ui.structures))}
+    ${a(volume2Href(p.lang), e(ui.volume2), LINK)}
     ${a(swap, e(ui.otherLang), LINK, ` hreflang="${other}" lang="${other}"`)}
   </nav>
 </header>`

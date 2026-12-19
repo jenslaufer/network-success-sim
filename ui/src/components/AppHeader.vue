@@ -1,10 +1,11 @@
 <script setup>
-// Title, Tour/Explore/Structures, the other language. One row, never wraps.
+// Title, a link to volume 2, Tour/Explore/Structures, the other language. One row, never wraps.
 import { ref } from 'vue'
+import { volume2Href } from '../content.js'
 
 const MODES = ['tour', 'explore', 'structures']
 
-defineProps({ ui: Object, mode: String })
+defineProps({ ui: Object, lang: String, mode: String })
 const emit = defineEmits(['mode', 'lang'])
 const open = ref(false)
 const pick = (m) => {
@@ -16,7 +17,15 @@ const seg = (on) => (on ? 'bg-ink text-paper' : 'hover:bg-surface')
 
 <template>
   <header class="flex h-12 shrink-0 items-center justify-between border-b border-hair pl-4 lg:h-14 lg:px-8">
-    <h1 class="truncate text-ui font-semibold tracking-tight lg:text-lead lg:tracking-head">{{ ui.title }}</h1>
+    <div class="flex min-w-0 items-baseline gap-4">
+      <h1 class="truncate text-ui font-semibold tracking-tight lg:text-lead lg:tracking-head">{{ ui.title }}</h1>
+      <a
+        :href="volume2Href(lang)"
+        class="ix hidden truncate text-note text-muted underline decoration-hair underline-offset-4 hover:text-ink hover:decoration-ink md:inline"
+      >
+        {{ ui.volume2 }}
+      </a>
+    </div>
     <div class="flex shrink-0 items-center lg:gap-4">
       <!-- phone: a two-item menu -->
       <div class="relative lg:hidden" @focusout="(e) => !e.currentTarget.contains(e.relatedTarget) && (open = false)">

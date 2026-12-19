@@ -183,7 +183,7 @@ watchEffect(() => {
     <button class="ix sr-only z-50 bg-ink px-4 py-2 text-paper focus:not-sr-only focus:absolute focus:left-2 focus:top-2" @click="card.focus()">
       {{ ui.skip }}
     </button>
-    <AppHeader :ui="ui" :mode="route.mode" @mode="switchMode" @lang="switchLang" />
+    <AppHeader :ui="ui" :lang="lang" :mode="route.mode" @mode="switchMode" @lang="switchLang" />
 
     <main ref="scroller" class="scroll-quiet relative min-h-0 flex-1 overflow-y-auto overflow-x-clip wide:flex wide:overflow-hidden">
       <section class="sticky top-0 z-10 flex h-[42svh] flex-col border-b border-hair bg-paper md:h-[45svh] wide:static wide:h-auto wide:min-w-0 wide:flex-1 wide:border-b-0">
