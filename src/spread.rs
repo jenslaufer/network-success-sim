@@ -1,6 +1,7 @@
-//! Spreading an idea: an independent cascade with a threshold. Every adopter tells each
-//! neighbour once, in the round after it adopted. A telling succeeds with probability `p`
-//! and adds one to what the neighbour has heard; a dot adopts once it has heard `theta` times.
+//! Spreading an idea: an independent cascade with a threshold. A dot that adopts is active
+//! for `d` rounds. In each active round it tells every neighbour that has not adopted; a
+//! telling succeeds with probability `p`. A dot adopts once `theta` distinct neighbours
+//! have told it successfully (`heard` counts those neighbours, not tellings).
 
 use crate::graph::Graph;
 use crate::metrics::coreness;
@@ -97,7 +98,7 @@ pub fn cascade(g: &Graph, seeds: &[u32], p: f64, theta: u32, d: u32, seed: u64) 
         let mut new = Vec::new();
         for &u in &adopters {
             for &v in g.neighbors(u) {
-                if adopted_at[v as usize].is_some() || !(rng.random::<f64>() < p) {
+                if adopted_at[v as usize].is_some() || rng.random::<f64>() >= p {
                     continue;
                 }
                 let heard = &mut tellers[v as usize];

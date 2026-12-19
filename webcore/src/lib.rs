@@ -6,6 +6,7 @@ use krabmaga::engine::{schedule::Schedule, state::State};
 use network_success_sim::explain::{self, METRICS};
 use network_success_sim::net::{Model, NetParams, NetState};
 use network_success_sim::series;
+use network_success_sim::spread::{self as sp, Role};
 use network_success_sim::structures;
 use std::collections::BTreeMap;
 use wasm_bindgen::prelude::*;
@@ -149,4 +150,36 @@ pub fn structure_kinds() -> String {
 #[wasm_bindgen]
 pub fn structure_texts(lang: &str) -> String {
     serde_json::to_string(&structures::texts(lang)).expect("structure texts json")
+}
+
+/// The dot a role picks in one structure.
+/// `role`: "hub", "edge" or "random".
+#[wasm_bindgen]
+pub fn spread_role_dot(kind: &str, net_seed: u32, role: &str, seed: u32) -> u32 {
+    let role = Role::parse(role).unwrap_or_else(|| panic!("unknown role {role}"));
+    let b = structures::build(kind, net_seed.into());
+    sp::role_dot(&b.graph, role, seed.into())
+}
+
+/// One cascade from `dot` and its neighbours:
+/// {seeds, adopted_at (-1 = never), per_round, reach}.
+#[wasm_bindgen]
+pub fn spread(kind: &str, net_seed: u32, dot: u32, p: f64, theta: u32, d: u32, seed: u32) -> String {
+    let g = structures::build(kind, net_seed.into()).graph;
+    let seeds = sp::seed_set(&g, dot, seed.into());
+    let s = sp::cascade(&g, &seeds, p, theta, d, seed.into());
+    let adopted_at: Vec<i64> = s.adopted_at.iter().map(|a| a.map_or(-1, i64::from)).collect();
+    serde_json::json!({
+        "seeds": seeds,
+        "adopted_at": adopted_at,
+        "per_round": s.per_round,
+        "reach": sp::reach(&s, seeds.len()),
+    })
+    .to_string()
+}
+
+/// Role ids in menu order.
+#[wasm_bindgen]
+pub fn spread_roles() -> String {
+    serde_json::to_string(&sp::ROLES).expect("roles json")
 }
