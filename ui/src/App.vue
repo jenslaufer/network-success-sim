@@ -257,6 +257,7 @@ watchEffect(() => {
               @kind="(k) => go({ mode: 'structures', kind: k })"
               @tour="switchMode('tour')"
               @explore="switchMode('explore')"
+              @spread="go({ mode: 'spreading', kind: route.kind })"
             />
             <div v-else-if="spreading">
               <h2 class="text-h3 font-semibold tracking-head lg:text-h2">{{ spreadTexts.title }}</h2>

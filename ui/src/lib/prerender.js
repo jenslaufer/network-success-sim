@@ -145,6 +145,7 @@ ${section(ui.numbers, k.numbers)}
 ${section(ui.where, k.where)}
 ${takeaway(ui, k.takeaway)}
 <nav class="mt-8 flex flex-col border-b border-hair">
+  ${row(`/${p.lang}/spreading/${k.id}/`, ui.spreadLink)}
   ${row(tour(p.lang, 1), ui.tour)}
   ${row(`/${p.lang}/explore/`, ui.exploreOwn)}
 </nav>

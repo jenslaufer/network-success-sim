@@ -31,8 +31,8 @@ test('the links are never drawn wider than 1 px, however large the screen', () =
   }
 })
 
-// Spreading page: seed = accent, adopted = ink, untouched = node.
-test('with states, seed dots fill accent, adopted ink and untouched node', () => {
+// Spreading page: seed = accent, adopted = adopted tone, untouched = node.
+test('with states, seed dots fill accent, adopted dots the adopted tone and untouched node', () => {
   const fills = []
   const ctx = new Proxy({ lineWidth: 1, fillStyle: '' }, {
     get: (t, k) => (k in t ? t[k] : k === 'fill' ? () => fills.push(t.fillStyle) : () => {}),
@@ -43,7 +43,7 @@ test('with states, seed dots fill accent, adopted ink and untouched node', () =>
     g: { degrees: [1, 1, 1], model: 'er', fitness: [1, 1, 1] },
     nodes, links: [], seen: new Map(), newest: { node: null, edges: [] }, mk: { outline: new Set(), hub: null },
     hub: null, tip: null, now: 0, f: 1, w: 100, h: 100, reduced: true, fresh: 600, states: Uint8Array.of(2, 1, 0),
-    color: { accent: 'A', ink: 'I', node: 'N' }, quality: () => '', P: (n) => [n.x, n.y],
+    color: { accent: 'A', ink: 'I', adopted: 'D', node: 'N' }, quality: () => '', P: (n) => [n.x, n.y],
   })
-  expect(fills).toEqual(['A', 'I', 'N']) // equal degrees keep the id order
+  expect(fills).toEqual(['A', 'D', 'N']) // equal degrees keep the id order
 })

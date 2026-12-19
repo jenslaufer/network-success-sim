@@ -12,7 +12,7 @@ d_label = "Conversation length (rounds)"
 seed_note = "The idea starts at the chosen dot and up to six of its friends."
 reach_label = "Reached"
 tap_hint = "Tap a dot to start there."
-takeaway = "If one friend is enough, how long people talk about it matters more than contagion strength, and where it starts matters less. If it takes two friends, start at a hub, best in a scale-free market, or make the product very convincing for a tightly knit market. If it takes three, word of mouth barely carries it: at most a very strong product from a scale-free hub, and then only about every other try."
+takeaway = "If one friend is enough, how long people talk about it matters more than contagion strength, and where it starts matters less, except at the edge of a random network: there a simple idea stays small, about a third even at full strength. If it takes two friends, start at a hub, best in a scale-free market, or make the product very convincing for a tightly knit market. If it takes three, word of mouth barely carries it: at most a very strong product from a scale-free hub, and then only about every other try."
 source = "Kempe, Kleinberg & Tardos, KDD (2003) · Centola & Macy, Am. J. Sociol. 113 (2007) · Centola, Science 329 (2010) · Pastor-Satorras & Vespignani, Phys. Rev. Lett. 86 (2001)"
 report_link = "reports/en/spread.html"
 

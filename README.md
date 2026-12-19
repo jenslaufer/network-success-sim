@@ -12,7 +12,8 @@ watched in a browser app in German and English.
 4. **Laws of success** – (1) without measurable performance the network decides, (2) performance is bounded, success is not,
    (3) previous success × fitness = future success, (4) teams: credit goes to one (by visibility),
    (5) random impact rule / Q-factor.
-5. **Art market** – starting at the centre vs. the periphery of an institution network.
+5. **Spreading** – how far does an idea travel through a random, small-world, scale-free or hierarchical network? Where it starts, how many contacts must adopt it (threshold), how convincing it is, how long people talk about it.
+6. **Art market** – starting at the centre vs. the periphery of an institution network.
 
 ## Architecture
 
@@ -33,16 +34,20 @@ watched in a browser app in German and English.
 | `src/series.rs` | chart data per metric (points, theory, log axes) |
 | `webcore/` | wasm module for the web app: `Sim` (grow, nodes, edges, facts, series), texts and laws as JSON |
 | `ui/` | web app (Vue, Vite, Tailwind, d3-force, Observable Plot, KaTeX) → `web/`; `npm test` typesets every formula |
+| `src/spread.rs` | threshold contagion on the four structures: start place (hub, edge, random), per-contact spread chance p, threshold θ, rounds |
+| `src/bin/spread.rs` | headless sweep over structure × start × p × θ → `data/spread/` (also run by `make sim`) |
 | `src/explain.rs`, `content/explain.{de,en}.toml` | card texts per metric × depth (everyday / chart / maths) × model, with live numbers and TeX |
 | `content/laws.{de,en}.toml` | Barabási's five laws of success, and what each model shows of them live |
 | `content/story.{de,en}.toml` | the six tour chapters: rule, question, network mark, laws, title, lead, takeaway, source |
+| `content/spread.{de,en}.toml` | spreading page: controls, run labels, lead and takeaway (rounded report findings; update them when the runs change) |
 | `analysis/references.bib` | bibliography shared by all reports |
 | `tests/` | model, metric and text tests |
 | `analysis/ba_powerlaw.qmd` | step 1 report: power-law fit |
 | `analysis/network_metrics.qmd` | eight metric distributions, BA vs. ER, with explanations |
 | `analysis/fitness.qmd` | step 2 report: growth exponent per fitness, who becomes a hub, overtaking |
 | `analysis/robustness.qmd` | step 2 report: failure vs. attack for BA, ER and fitness |
-| `analysis/en/` | the same four reports in English |
+| `analysis/spread.qmd` | spreading report: reach by structure, start place, p and θ |
+| `analysis/en/` | the same five reports in English |
 | `analysis/R/` | report code, one `## ---- label` section per chunk; `common.R` holds the language helpers (`tr`, `fmt`, `num`, `pct`) |
 
 ## Usage
@@ -68,6 +73,7 @@ The app has two modes (design and flow: `docs/redesign/ux.md`, look: `docs/redes
 - **Tour** (default): six chapters with Back/Next — rich get richer (BA), pure chance (ER), quality + timing (fitness), who holds it together (betweenness), your friends have more friends, and Barabási's five laws of success (*The Formula*, 2018), each with a takeaway and its source. Laws 4 (team credit) and 5 (Q-factor) are not simulated.
 - **Explore**: pick one of three rules and one of six questions.
 - **Structures**: four kinds of network with 625 dots each, side by side: random (Erdős–Rényi), small world (Watts–Strogatz), scale-free (Barabási–Albert) and hierarchical (Ravasz–Barabási). Each is drawn link by link; a table compares links, contacts, clustering and distances of all four, two log-log charts show degree spread and clustering by degree. Built in `src/structures.rs`, texts in `content/structures.{de,en}.toml`. It shows structure; it measures nothing the reports rely on.
+- **Spreading**: pick a structure, where the idea starts (hub, edge, random), how convincing it is (p), how many contacts must adopt it (θ). Each run shows the reach per round as one line; earlier runs stay as faint lines. Seeds are red, adopters dark blue, the rest light blue. Linked from each structures page. Model in `src/spread.rs`, sweep in `src/bin/spread.rs`; the report is the measurement, the page only shows it.
 
 Every card starts in everyday words (live number, what you see, where in life, "for you", source). "Show the chart" opens the distribution and how to read it; "The maths" below it opens formulas, live estimates and a link to the report section. The network grows on its own (slow, then faster); "Watch again" starts a new run. It marks what the text names: the newest dot, the top 5 % and the biggest hub. A compare strip keeps the result of each rule. States are linkable (`/en/tour/3/`, `/de/explore/#ba/distance`; old `#tour/3` links redirect). Size shows contacts; in the fitness rule, shade shows quality.
 
@@ -87,7 +93,9 @@ model in `src/`, run `make sim` before publishing, or the site shows numbers fro
 | `/` | English chapter 1, canonical `/en/tour/1/` |
 | `/en/tour/1/` … `/en/tour/6/`, `/de/tour/1/` … `/de/tour/6/` | tour chapters |
 | `/en/explore/`, `/de/explore/` | Explore; rule and question in the hash (`#ba/distance`) |
-| `/reports/<r>.html`, `/reports/en/<r>.html` | the four reports in German and English |
+| `/en/structures/<kind>/`, `/de/structures/<kind>/` | the four structures |
+| `/en/spreading/<kind>/`, `/de/spreading/<kind>/` | spreading of an idea on each structure |
+| `/reports/<r>.html`, `/reports/en/<r>.html` | the five reports in German and English |
 
 Every page URL is a prerendered `index.html` (status 200): `ui/scripts/prerender.mjs` runs one fixed-seed
 simulation per model and writes the chapter's text, title, description, canonical, hreflang and
