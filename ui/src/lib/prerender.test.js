@@ -99,6 +99,11 @@ test('every page links the structures from its header', () => {
   expect(body('/en/tour/1/')).toContain('href="/en/structures/random/"')
 })
 
+test('every page links volume 2 in its language from the header', () => {
+  expect(body('/de/tour/1/')).toContain('href="https://scaling.solytics.de/de/tour/1/"')
+  expect(body('/en/explore/')).toContain('href="https://scaling.solytics.de/en/tour/1/"')
+})
+
 test('every page links imprint and privacy policy in its footer', () => {
   for (const p of pages(OPTS)) {
     const html = body(p.path)

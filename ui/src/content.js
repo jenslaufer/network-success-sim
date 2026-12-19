@@ -9,6 +9,9 @@ export const MODEL_IDS = ['ba', 'er', 'fitness']
 /** The operator's imprint and privacy policy (German law: one click from every page). */
 export const LEGAL = { imprint: 'https://solytics.de/impressum/', privacy: 'https://solytics.de/datenschutz/' }
 
+/** Volume 2 of the series, opened at its tour in the same language. */
+export const volume2Href = (lang) => `https://scaling.solytics.de/${lang}/tour/1/`
+
 export const UI = {
   de: {
     locale: 'de-DE',
@@ -18,6 +21,7 @@ export const UI = {
     mode: 'Modus',
     langOther: 'EN',
     langSwitch: 'Switch to English',
+    volume2: 'Band 2: Skalierung',
     rules: { ba: 'Reiche werden reicher', er: 'Reiner Zufall', fitness: 'Qualität + Timing' },
     science: {
       ba: 'Barabási–Albert-Modell: Wachstum und bevorzugte Anbindung.',
@@ -103,6 +107,7 @@ export const UI = {
     mode: 'Mode',
     langOther: 'DE',
     langSwitch: 'Auf Deutsch umschalten',
+    volume2: 'Volume 2: Scaling',
     rules: { ba: 'Rich get richer', er: 'Pure chance', fitness: 'Quality + timing' },
     science: {
       ba: 'Barabási–Albert model: growth and preferential attachment.',

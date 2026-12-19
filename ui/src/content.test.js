@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import katex from 'katex'
 import { beforeAll, expect, test } from 'vitest'
 import { initSync } from './wasm/webcore.js'
-import { LANGS, MODEL_IDS, UI, fill, loadMetrics, loadTexts, paragraphs, rich, richLine, siteHref } from './content.js'
+import { LANGS, MODEL_IDS, UI, fill, loadMetrics, loadTexts, paragraphs, rich, richLine, siteHref, volume2Href } from './content.js'
 
 let TEXTS
 beforeAll(() => {
@@ -95,4 +95,10 @@ test('report links work from nested pages: relative text links resolve from the 
   expect(siteHref('/reports/fitness.html')).toBe('/reports/fitness.html')
   expect(siteHref('https://example.org/')).toBe('https://example.org/')
   for (const lang of LANGS) expect(UI[lang].reportsHref).toMatch(/^\/reports\//)
+})
+
+test('the header links to volume 2 in the same language', () => {
+  expect(volume2Href('de')).toBe('https://scaling.solytics.de/de/tour/1/')
+  expect(volume2Href('en')).toBe('https://scaling.solytics.de/en/tour/1/')
+  for (const lang of LANGS) expect(UI[lang].volume2).toMatch(/^(Band|Volume) 2: /)
 })
