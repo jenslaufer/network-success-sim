@@ -1,4 +1,4 @@
-//! Headless sweep for "spreading an idea": kind × role × θ × p × net seed × run.
+//! Headless sweep for "spreading an idea": kind × role × θ × p × d × net seed × run.
 //! Writes `runs.csv` (one row per run) and `curves.csv` (adopters per round, a subset).
 use clap::Parser;
 use network_success_sim::spread::{ROLES, Role, cascade, reach, role_dot, seed_set};
@@ -7,6 +7,7 @@ use std::io::{BufWriter, Write};
 use std::{fs, fs::File, path::PathBuf};
 
 const THETAS: [u32; 3] = [1, 2, 3];
+const DS: [u32; 5] = [1, 2, 3, 4, 5];
 const PS: [f64; 11] = [
     0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.7, 1.0,
 ];
@@ -32,8 +33,8 @@ fn main() -> std::io::Result<()> {
     fs::create_dir_all(&a.out_dir)?;
     let mut runs = BufWriter::new(File::create(a.out_dir.join("runs.csv"))?);
     let mut curves = BufWriter::new(File::create(a.out_dir.join("curves.csv"))?);
-    writeln!(runs, "kind,net_seed,role,theta,p,run,dot,seeds,reach,rounds")?;
-    writeln!(curves, "kind,role,theta,p,run,round,adopted")?;
+    writeln!(runs, "kind,net_seed,role,theta,p,d,run,dot,seeds,reach,rounds")?;
+    writeln!(curves, "kind,net_seed,role,theta,p,d,run,round,adopted")?;
     for kind in KINDS {
         let nets = if kind == "hierarchical" { 1 } else { a.net_seeds };
         for net_seed in 1..=nets {
@@ -43,25 +44,27 @@ fn main() -> std::io::Result<()> {
                 for run in 0..a.runs {
                     let seed = net_seed * 1_000_003 + run;
                     let dot = role_dot(&g, role, seed);
-                    let seeds = seed_set(&g, dot);
+                    let seeds = seed_set(&g, dot, seed);
                     for theta in THETAS {
                         for p in PS {
-                            let s = cascade(&g, &seeds, p, theta, seed);
-                            writeln!(
-                                runs,
-                                "{kind},{net_seed},{name},{theta},{p},{run},{dot},{},{},{}",
-                                seeds.len(),
-                                reach(&s, seeds.len()),
-                                s.per_round.len()
-                            )?;
-                            if run < CURVE_RUNS && CURVE_PS.contains(&p) {
-                                let mut adopted = 0;
-                                for (round, n) in s.per_round.iter().enumerate() {
-                                    adopted += n;
-                                    writeln!(
-                                        curves,
-                                        "{kind},{name},{theta},{p},{run},{round},{adopted}"
-                                    )?;
+                            for d in DS {
+                                let s = cascade(&g, &seeds, p, theta, d, seed);
+                                writeln!(
+                                    runs,
+                                    "{kind},{net_seed},{name},{theta},{p},{d},{run},{dot},{},{},{}",
+                                    seeds.len(),
+                                    reach(&s, seeds.len()),
+                                    s.per_round.len()
+                                )?;
+                                if run < CURVE_RUNS && CURVE_PS.contains(&p) {
+                                    let mut adopted = 0;
+                                    for (round, n) in s.per_round.iter().enumerate() {
+                                        adopted += n;
+                                        writeln!(
+                                            curves,
+                                            "{kind},{net_seed},{name},{theta},{p},{d},{run},{round},{adopted}"
+                                        )?;
+                                    }
                                 }
                             }
                         }

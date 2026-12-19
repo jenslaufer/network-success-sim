@@ -1,6 +1,6 @@
 use network_success_sim::graph::Graph;
 use network_success_sim::metrics::coreness;
-use network_success_sim::spread::{ROLES, Role, cascade, reach, role_dot, seed_set};
+use network_success_sim::spread::{MAX_SEED_NEIGHBOURS, ROLES, Role, cascade, reach, role_dot, seed_set};
 use network_success_sim::structures::{build, watts_strogatz};
 
 /// Centre 0 with leaves 1..=10.
@@ -18,25 +18,26 @@ fn star() -> Graph {
 #[test]
 fn full_strength_reaches_everyone() {
     let g = watts_strogatz(625, 6, 0.05, 1);
-    let seeds = seed_set(&g, 0);
-    let s = cascade(&g, &seeds, 1.0, 1, 1);
+    let seeds = seed_set(&g, 0, 1);
+    let s = cascade(&g, &seeds, 1.0, 1, 1, 1);
     assert_eq!(reach(&s, seeds.len()), 1.0);
 }
 
 #[test]
 fn zero_strength_stays_with_seeds() {
     let g = watts_strogatz(625, 6, 0.05, 1);
-    let seeds = seed_set(&g, 0);
-    let s = cascade(&g, &seeds, 0.0, 1, 1);
-    assert_eq!(s.per_round, vec![seeds.len() as u32]);
+    let seeds = seed_set(&g, 0, 1);
+    let s = cascade(&g, &seeds, 0.0, 1, 1, 1);
+    assert_eq!(s.per_round[0], seeds.len() as u32);
+    assert!(s.per_round[1..].iter().all(|&n| n == 0));
     assert_eq!(reach(&s, seeds.len()), 0.0);
 }
 
 #[test]
 fn ring_lattice_passes_threshold_two() {
     let g = watts_strogatz(100, 6, 0.0, 1);
-    let seeds = seed_set(&g, 0);
-    let s = cascade(&g, &seeds, 1.0, 2, 1);
+    let seeds = seed_set(&g, 0, 1);
+    let s = cascade(&g, &seeds, 1.0, 2, 1, 1);
     assert_eq!(reach(&s, seeds.len()), 1.0);
 }
 
@@ -50,26 +51,17 @@ fn threshold_above_reach_dies() {
         prev = d;
     }
     let seeds = vec![prev];
-    let s = cascade(&g, &seeds, 1.0, 2, 1);
-    assert_eq!(s.per_round.len(), 1);
+    let s = cascade(&g, &seeds, 1.0, 2, 1, 1);
+    assert!(s.per_round[1..].iter().all(|&n| n == 0));
     assert_eq!(s.adopted_at.iter().flatten().count(), 1);
-}
-
-#[test]
-fn each_adopter_tells_once() {
-    let g = star();
-    let s = cascade(&g, &[0], 0.5, 1, 7);
-    for l in 1..=10 {
-        assert!(matches!(s.adopted_at[l], Some(1) | None), "leaf {l}");
-    }
 }
 
 #[test]
 fn same_seed_same_run() {
     let g = build("scale-free", 1).graph;
-    let seeds = seed_set(&g, 3);
-    let a = cascade(&g, &seeds, 0.3, 1, 5);
-    let b = cascade(&g, &seeds, 0.3, 1, 5);
+    let seeds = seed_set(&g, 3, 1);
+    let a = cascade(&g, &seeds, 0.3, 1, 1, 5);
+    let b = cascade(&g, &seeds, 0.3, 1, 1, 5);
     assert_eq!(a.adopted_at, b.adopted_at);
     assert_eq!(a.per_round, b.per_round);
 }
@@ -77,9 +69,9 @@ fn same_seed_same_run() {
 #[test]
 fn other_seed_other_run() {
     let g = build("scale-free", 1).graph;
-    let seeds = seed_set(&g, 3);
-    let a = cascade(&g, &seeds, 0.3, 1, 5);
-    let b = cascade(&g, &seeds, 0.3, 1, 6);
+    let seeds = seed_set(&g, 3, 1);
+    let a = cascade(&g, &seeds, 0.3, 1, 1, 5);
+    let b = cascade(&g, &seeds, 0.3, 1, 1, 6);
     assert_ne!(a.adopted_at, b.adopted_at);
 }
 
@@ -90,8 +82,6 @@ fn roles_pick_their_dot() {
     let core = coreness(&g);
     let hub = role_dot(&g, Role::Hub, 1) as usize;
     assert_eq!(deg[hub], *deg.iter().max().unwrap());
-    let c = role_dot(&g, Role::Core, 1) as usize;
-    assert_eq!(core[c], *core.iter().max().unwrap());
     let e = role_dot(&g, Role::Edge, 1) as usize;
     let min_core = *core.iter().min().unwrap();
     assert_eq!(core[e], min_core);
@@ -107,11 +97,90 @@ fn roles_pick_their_dot() {
 }
 
 #[test]
-fn seed_set_is_dot_and_neighbours() {
-    let g = build("scale-free", 1).graph;
-    for d in [0u32, 7, 100] {
-        let s = seed_set(&g, d);
-        assert_eq!(s[0], d);
-        assert_eq!(s.len(), 1 + g.degree(d));
+fn core_role_is_gone() {
+    assert_eq!(ROLES, ["hub", "edge", "random"]);
+    assert!(Role::parse("core").is_none());
+}
+
+fn path(n: u32) -> Graph {
+    let mut g = Graph::default();
+    for _ in 0..n {
+        g.add_node();
     }
+    for k in 1..n {
+        g.add_edge(k - 1, k);
+    }
+    g
+}
+
+#[test]
+fn d_one_is_tell_once() {
+    let g = star();
+    let s = cascade(&g, &[0], 0.5, 1, 1, 7);
+    for l in 1..=10 {
+        assert!(matches!(s.adopted_at[l], Some(1) | None), "leaf {l}");
+    }
+}
+
+#[test]
+fn longer_talk_reaches_more() {
+    let g = build("small-world", 1).graph;
+    let mean = |d: u32| -> f64 {
+        (0..50u64)
+            .map(|seed| {
+                let dot = role_dot(&g, Role::Random, seed);
+                let seeds = seed_set(&g, dot, seed);
+                reach(&cascade(&g, &seeds, 0.5, 2, d, seed), seeds.len())
+            })
+            .sum::<f64>()
+            / 50.0
+    };
+    assert!(mean(5) > mean(1));
+}
+
+#[test]
+fn heard_counts_distinct_tellers() {
+    let g = path(2);
+    let s = cascade(&g, &[0], 1.0, 2, 5, 1);
+    assert_eq!(s.adopted_at[1], None);
+}
+
+#[test]
+fn no_same_round_chaining() {
+    let g = path(6);
+    let s = cascade(&g, &[0], 1.0, 1, 1, 1);
+    for k in 0..6 {
+        assert_eq!(s.adopted_at[k], Some(k as u32));
+    }
+}
+
+#[test]
+fn stops_when_nobody_is_active() {
+    let mut g = Graph::default();
+    g.add_node();
+    g.add_node();
+    let s = cascade(&g, &[0], 1.0, 1, 3, 1);
+    assert!(s.per_round.len() <= 1 + 3);
+    assert_eq!(s.adopted_at[1], None);
+}
+
+#[test]
+fn seed_set_is_capped() {
+    let g = build("scale-free", 1).graph;
+    let deg = g.degrees();
+    let hub = role_dot(&g, Role::Hub, 1);
+    let s = seed_set(&g, hub, 1);
+    assert_eq!(s.len(), 1 + MAX_SEED_NEIGHBOURS);
+    assert_eq!(s[0], hub);
+    assert!(s[1..].iter().all(|v| g.neighbors(hub).contains(v)));
+    assert_eq!(s, seed_set(&g, hub, 1));
+    let small = (0..g.n_nodes() as u32).find(|&u| deg[u as usize] <= 6).unwrap();
+    assert_eq!(seed_set(&g, small, 1).len(), 1 + g.degree(small));
+}
+
+#[test]
+fn reach_without_outsiders_is_zero() {
+    let g = path(2);
+    let s = cascade(&g, &[0, 1], 1.0, 1, 1, 1);
+    assert_eq!(reach(&s, 2), 0.0);
 }

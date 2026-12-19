@@ -7,12 +7,12 @@ use crate::metrics::coreness;
 use rand::seq::IndexedRandom;
 use rand::{Rng, SeedableRng, rngs::StdRng};
 
-pub const ROLES: [&str; 4] = ["hub", "core", "edge", "random"];
+pub const ROLES: [&str; 3] = ["hub", "edge", "random"];
+pub const MAX_SEED_NEIGHBOURS: usize = 6;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Role {
     Hub,
-    Core,
     Edge,
     Random,
 }
@@ -21,7 +21,6 @@ impl Role {
     pub fn parse(s: &str) -> Option<Role> {
         match s {
             "hub" => Some(Role::Hub),
-            "core" => Some(Role::Core),
             "edge" => Some(Role::Edge),
             "random" => Some(Role::Random),
             _ => None,
@@ -29,8 +28,8 @@ impl Role {
     }
 }
 
-/// The dot a role picks. Hub: highest degree. Core: highest coreness, then degree.
-/// Edge: lowest coreness, then degree. Ties fall to a uniform draw by `seed`.
+/// The dot a role picks. Hub: highest degree. Edge: lowest coreness, then lowest degree.
+/// Ties fall to a uniform draw by `seed`.
 pub fn role_dot(g: &Graph, role: Role, seed: u64) -> u32 {
     let n = g.n_nodes();
     let deg = g.degrees();
@@ -39,7 +38,6 @@ pub fn role_dot(g: &Graph, role: Role, seed: u64) -> u32 {
     let key = |u: usize| -> (i64, i64) {
         match role {
             Role::Hub => (-(deg[u] as i64), 0),
-            Role::Core => (-(core[u] as i64), -(deg[u] as i64)),
             Role::Edge => (core[u] as i64, deg[u] as i64),
             Role::Random => (0, 0),
         }
@@ -54,55 +52,68 @@ pub fn role_dot(g: &Graph, role: Role, seed: u64) -> u32 {
         .expect("tied dot")
 }
 
-/// The dot first, then its neighbours.
-pub fn seed_set(g: &Graph, dot: u32) -> Vec<u32> {
-    std::iter::once(dot)
-        .chain(g.neighbors(dot).iter().copied())
-        .collect()
+/// The dot first, then up to `MAX_SEED_NEIGHBOURS` of its neighbours, drawn uniformly by
+/// `seed`. A dot with fewer neighbours brings all of them, in adjacency order.
+pub fn seed_set(g: &Graph, dot: u32, seed: u64) -> Vec<u32> {
+    let nb = g.neighbors(dot);
+    let mut set = vec![dot];
+    if nb.len() <= MAX_SEED_NEIGHBOURS {
+        set.extend_from_slice(nb);
+    } else {
+        let mut rng = StdRng::seed_from_u64(seed);
+        set.extend(nb.choose_multiple(&mut rng, MAX_SEED_NEIGHBOURS).copied());
+    }
+    set
 }
 
 pub struct Spread {
     /// Round of adoption per dot; seeds have round 0.
     pub adopted_at: Vec<Option<u32>>,
-    /// New adopters per round; `per_round[0]` is the seed count.
+    /// New adopters per round, up to the last round in which any dot was active;
+    /// `per_round[0]` is the seed count. Trailing zeros are possible.
     pub per_round: Vec<u32>,
 }
 
-pub fn cascade(g: &Graph, seeds: &[u32], p: f64, theta: u32, seed: u64) -> Spread {
+/// An adopter is active in the `d` rounds after its adoption round. In each active round it
+/// tells every neighbour that has not adopted; a telling succeeds with probability `p`.
+/// A dot adopts once `theta` distinct neighbours have told it successfully, in that round,
+/// and is active from the next round on.
+pub fn cascade(g: &Graph, seeds: &[u32], p: f64, theta: u32, d: u32, seed: u64) -> Spread {
+    let n = g.n_nodes();
     let mut rng = StdRng::seed_from_u64(seed);
-    let mut adopted_at: Vec<Option<u32>> = vec![None; g.n_nodes()];
-    let mut heard = vec![0u32; g.n_nodes()];
-    let mut frontier: Vec<u32> = seeds.to_vec();
-    frontier.sort_unstable();
-    frontier.dedup();
-    for &s in &frontier {
+    let mut adopted_at: Vec<Option<u32>> = vec![None; n];
+    let mut tellers: Vec<Vec<u32>> = vec![Vec::new(); n];
+    let mut adopters: Vec<u32> = seeds.to_vec();
+    adopters.sort_unstable();
+    adopters.dedup();
+    for &s in &adopters {
         adopted_at[s as usize] = Some(0);
     }
-    let mut per_round = vec![frontier.len() as u32];
+    let mut per_round = vec![adopters.len() as u32];
     let mut round = 0;
-    while !frontier.is_empty() {
+    // Adopters stay in `adopters` (ascending) until their d rounds are over.
+    while !adopters.is_empty() {
         round += 1;
-        let mut next = Vec::new();
-        for &u in &frontier {
+        let mut new = Vec::new();
+        for &u in &adopters {
             for &v in g.neighbors(u) {
-                if adopted_at[v as usize].is_some() {
+                if adopted_at[v as usize].is_some() || !(rng.random::<f64>() < p) {
                     continue;
                 }
-                if rng.random::<f64>() < p {
-                    heard[v as usize] += 1;
-                    if heard[v as usize] >= theta {
+                let heard = &mut tellers[v as usize];
+                if !heard.contains(&u) {
+                    heard.push(u);
+                    if heard.len() as u32 >= theta {
                         adopted_at[v as usize] = Some(round);
-                        next.push(v);
+                        new.push(v);
                     }
                 }
             }
         }
-        next.sort_unstable();
-        if next.is_empty() {
-            break;
-        }
-        per_round.push(next.len() as u32);
-        frontier = next;
+        per_round.push(new.len() as u32);
+        adopters.retain(|&u| adopted_at[u as usize].is_some_and(|a| round < a + d));
+        adopters.extend(new);
+        adopters.sort_unstable();
     }
     Spread {
         adopted_at,
@@ -114,5 +125,8 @@ pub fn cascade(g: &Graph, seeds: &[u32], p: f64, theta: u32, seed: u64) -> Sprea
 pub fn reach(s: &Spread, n_seeds: usize) -> f64 {
     let adopted = s.adopted_at.iter().flatten().count();
     let outside = s.adopted_at.len() - n_seeds;
+    if outside == 0 {
+        return 0.0;
+    }
     (adopted - n_seeds) as f64 / outside as f64
 }
