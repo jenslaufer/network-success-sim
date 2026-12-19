@@ -200,3 +200,30 @@ fn texts_match_across_languages() {
         }
     }
 }
+
+/// The report drops a "core" role: on every structure the most central core (max coreness,
+/// ties to the highest degree) holds a dot of maximum degree, so core picks the hub.
+#[test]
+fn core_coincides_with_the_hub() {
+    for kind in network_success_sim::structures::KINDS {
+        let seeds: &[u64] = if kind == "hierarchical" { &[1] } else { &[1, 2, 3] };
+        for &s in seeds {
+            let g = build(kind, s).graph;
+            let (deg, core) = (g.degrees(), coreness(&g));
+            let kmax = *core.iter().max().unwrap();
+            let core_deg = (0..g.n_nodes()).filter(|&u| core[u] == kmax).map(|u| deg[u]).max().unwrap();
+            assert_eq!(core_deg, *deg.iter().max().unwrap(), "{kind} seed {s}");
+        }
+    }
+}
+
+/// The report explains θ = 3 failing in the small world by the rewired links: on the bare
+/// ring (no rewiring) a seeded neighbourhood convinces everyone at θ = 3, p = 1.
+#[test]
+fn bare_ring_carries_three_friends() {
+    let g = watts_strogatz(625, 6, 0.0, 1);
+    let seeds = seed_set(&g, 0, 1);
+    assert_eq!(seeds.len(), 7);
+    let s = cascade(&g, &seeds, 1.0, 3, 1, 1);
+    assert_eq!(reach(&s, seeds.len()), 1.0);
+}

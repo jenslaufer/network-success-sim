@@ -58,10 +58,11 @@ zwei Dinge beeinflussen: wie das Produkt beschaffen ist und wo es startet. Das N
 Menschen, die einander davon erzählen, kann er kaum ändern. Die Simulation trennt diese drei
 Dinge.
 
-**Beispiel aus der Wirklichkeit.** @centola2010 ließ Freiwillige in einem Online-Experiment
-für ein Gesundheitsforum werben, in zwei Arten von Netzen. In eng verwobenen Netzen, in denen
+**Beispiel aus der Wirklichkeit.** In einem Online-Experiment von @centola2010 bekamen die
+Teilnehmer automatisch eine Nachricht, sobald sich einer ihrer Kontakte im Netz bei einem
+Gesundheitsforum anmeldete. Es gab zwei Arten von Netzen. In eng verwobenen Netzen, in denen
 sich die Kontakte untereinander kannten, meldeten sich mehr Menschen an als in locker
-verstreuten, obwohl die Wege dort kürzer waren. Wer mehrfach von verschiedenen Kontakten hörte,
+verstreuten, obwohl die Wege dort kürzer waren. Wer die Nachricht von mehreren Kontakten bekam,
 machte eher mit.
 
 **Die vier Netze.** Es sind dieselben vier Netze mit je $N = `r n`$ Punkten wie auf der
@@ -98,8 +99,8 @@ Am Rand des Zufallsnetzes hat der Startpunkt fast keine Bekannten, deshalb ist d
 dort klein. Im hierarchischen Netz gibt es nur einen größten Hub.
 
 **Die Läufe.** Für jedes Netz, jede Rolle, jedes $\theta$, jede Gesprächsdauer und
-`r length(unique(runs$p))` Werte von $p$ laufen 50 Läufe auf je 10 Netzen (das hierarchische Netz
-gibt es nur einmal), zusammen `r num(nrow(runs))` Läufe. *Erreicht* ist der Anteil der Punkte
+`r length(unique(runs$p))` Werte von $p$ laufen `r n_distinct(runs$run)` Läufe auf je
+`r n_distinct(runs$net_seed)` Netzen (das hierarchische Netz gibt es nur einmal), zusammen `r num(nrow(runs))` Läufe. *Erreicht* ist der Anteil der Punkte
 außerhalb der Startgruppe, die am Ende mitmachen.
 
 ## Reichweite {#reichweite}
@@ -134,7 +135,11 @@ drei Runden schon `r span_k("hub", 1, 0.1, 3)`. Bei 20 % und drei Runden sind es
 `r span_k("random", 1, 0.2, 1)` und `r span_k("random", 1, 0.1, 3)`.
 
 Das Netz verschiebt vor allem, ab welcher Ansteckungskraft es losgeht. Ab 50 % erreicht das
-Produkt in jedem Netz über 90 %, auch mit nur einer Runde. Darunter, bis 15 % und mit einer
+Produkt vom Hub oder von einem zufälligen Punkt aus in jedem Netz über 90 %, auch mit nur einer
+Runde. Die Ausnahme ist der Rand des Zufallsnetzes: Dort kommt es selbst bei 100 % im Mittel nur
+auf `r rs("random", "edge", 1, 1, 1)`, weil der Startpunkt meist abseits liegt, ohne Weg ins
+übrige Netz. In `r pct(share_runs("random", "edge", 1, 1, 1, \(x) x < 0.05))` dieser Läufe
+erreicht es fast niemanden. Darunter, bis 15 % und mit einer
 Runde, liegen die beiden Netze mit Hubs (skalenfrei, hierarchisch) vor den beiden ohne: Ein Hub
 erreicht viele auf einmal. Das passt zu @pastorsatorras2001, nach denen Hubs eine einfache
 Ansteckung schon bei schwacher Ansteckungskraft weit tragen. Am weitesten zurück bleibt bei
@@ -175,16 +180,17 @@ zufälligen Punkt aus, mit drei Runden, liegt es bei 50 % noch vorn
 `r rs("scale-free", "random", 2, 0.7, 3)`). Im skalenfreien Netz zündet die Idee dann entweder,
 oder sie stirbt: In `r pct(share_runs("scale-free", "random", 2, 0.7, 3, \(x) x > 0.5))` der
 Läufe erreicht sie mehr als die Hälfte, fast alle übrigen erreichen fast niemanden. Das Mittel bleibt
-deshalb bei rund zwei Dritteln stehen.
+deshalb bei `r rs("scale-free", "random", 2, 0.7, 3)` stehen.
 
 ### Drei Bekannte {#drei-bekannte}
 
 Braucht jemand drei Bekannte, kommt fast nichts an. Außer vom Hub des skalenfreien Netzes
 erreicht die Idee in keinem Netz und von keinem Start mehr als
 `r pct(max(reach$m[reach$theta == 3 & !(reach$kind == "scale-free" & reach$role == "hub")]))`.
-In der kleinen Welt bricht die Front an den umgehängten Verbindungen ab: Im reinen Ring hätte
-jeder Punkt an der Front genau drei Bekannte, die schon mitmachen. Jede umgehängte Verbindung
-nimmt einem Punkt einen davon. Vom skalenfreien Hub aus erreicht ein sehr starkes Produkt
+Die kleine Welt bleibt selbst bei 100 % unter 5 %. Vermutlich bricht die Front dort an den
+umgehängten Verbindungen ab: Im reinen Ring ohne Abkürzungen hat jeder Punkt an der Front genau
+drei Bekannte, die schon mitmachen, und dort erreicht die Idee bei 100 % alle (ein Test im Code
+prüft das). Jede umgehängte Verbindung nimmt einem Punkt einen davon. Vom skalenfreien Hub aus erreicht ein sehr starkes Produkt
 (100 %) im Mittel `r rs("scale-free", "hub", 3, 1, 1)`, aber nach dem Prinzip alles oder nichts:
 In `r pct(share_runs("scale-free", "hub", 3, 1, 1, \(x) x > 0.5))` der Läufe fast alle, sonst
 fast niemand.
@@ -199,11 +205,15 @@ jede Farbe ein Startpunkt.
 #| fig-cap: "Braucht 2 Bekannte, d = 3: erreichter Anteil gegen Ansteckungskraft je Startpunkt. Linie: Mittel; Band: 10. bis 90. Perzentil."
 ```
 
-**Was das heißt.** Der Startpunkt zählt vor allem im skalenfreien Netz. Bei 50 %
-Ansteckungskraft erreicht die Idee vom Hub aus `r rs("scale-free", "hub", 2, 0.5, 3)`, vom Rand
-aus `r rs("scale-free", "edge", 2, 0.5, 3)`. In der kleinen Welt sind es
+**Was das heißt.** Der Startpunkt zählt in den beiden Netzen mit Hubs, am meisten im
+skalenfreien. Bei 50 % Ansteckungskraft erreicht die Idee dort vom Hub aus
+`r rs("scale-free", "hub", 2, 0.5, 3)`, vom Rand aus `r rs("scale-free", "edge", 2, 0.5, 3)`. Im
+hierarchischen Netz sind es `r rs("hierarchical", "hub", 2, 0.5, 3)` gegen
+`r rs("hierarchical", "edge", 2, 0.5, 3)`: Der Hub verbindet die Module, der Rand sitzt tief in
+einem davon. In der kleinen Welt sind es
 `r rs("small-world", "hub", 2, 0.5, 3)` gegen `r rs("small-world", "edge", 2, 0.5, 3)`: Dort ist kein
-Punkt viel besser verbunden als ein anderer.
+Punkt viel besser verbunden als ein anderer. Im Zufallsnetz kommt die Idee von keinem Start aus
+an.
 
 ## Runde für Runde {#verlauf}
 
@@ -237,7 +247,8 @@ kleinen Welt bei 10 % früh stecken.
   aus kommt sie schon bei mittlerer Ansteckungskraft weit
   (`r rs("scale-free", "hub", 2, 0.5, 3)` bei 50 %, drei Runden). Die kleine Welt erreicht fast
   alle, aber erst bei hoher Ansteckungskraft. Das hierarchische Netz bleibt in seinen Modulen.
-- **Startpunkt:** Er zählt vor allem im skalenfreien Netz, kaum in der kleinen Welt.
+- **Startpunkt:** Er zählt in den Netzen mit Hubs, am meisten im skalenfreien, kaum in der
+  kleinen Welt.
 - **Braucht drei Bekannte:** Fast nichts verbreitet sich, außer ein sehr starkes Produkt vom
   skalenfreien Hub aus, und dann nur in etwa jedem zweiten Lauf.
 

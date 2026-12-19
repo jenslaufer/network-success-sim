@@ -65,8 +65,14 @@ ks <- names(kinds)
 for (k in ks) for (r in names(roles)) stopifnot(at(k, r, 1, 0.1, 3) > at(k, r, 1, 0.2, 1))
 # θ = 1, p = 10 %: the small world lags behind the other three for every d (from the hub)
 for (dd in 1:5) stopifnot(at("small-world", "hub", 1, 0.1, dd) == min(map_dbl(ks, \(k) at(k, "hub", 1, 0.1, dd))))
-# θ = 1, d = 3, p = 20 %, and d = 1, p = 50 %: every network above 90 % from the hub
-stopifnot(all(map_dbl(ks, \(k) at(k, "hub", 1, 0.2, 3)) > 0.9), all(map_dbl(ks, \(k) at(k, "hub", 1, 0.5, 1)) > 0.9))
+# θ = 1, d = 3, p = 20 %: every network above 90 % from the hub
+stopifnot(all(map_dbl(ks, \(k) at(k, "hub", 1, 0.2, 3)) > 0.9))
+# θ = 1, d = 1, p ≥ 50 %: above 90 % everywhere except from the edge of the random network,
+# whose start is mostly cut off: there p = 100 % reaches almost nobody in most runs
+simple <- reach |> filter(theta == 1, d == 1, p >= 0.5)
+stopifnot(all(simple$m[!(simple$kind == "random" & simple$role == "edge")] > 0.9),
+          all(simple$m[simple$kind == "random" & simple$role == "edge"] < 0.5),
+          share_runs("random", "edge", 1, 1, 1, \(x) x < 0.05) > 0.5)
 # θ = 1, d = 1, p ≤ 15 %: the two networks with hubs are ahead of the two without
 for (pp in c(0.01, 0.02, 0.05, 0.1, 0.15)) {
   stopifnot(min(at("scale-free", "hub", 1, pp, 1), at("hierarchical", "hub", 1, pp, 1)) >
@@ -91,9 +97,14 @@ stopifnot(best("hierarchical", "random", 2) < 0.1, best("hierarchical", "hub", 2
 # the random network's edge has almost no friends: tiny seed set
 stopifnot(mean(runs$seeds[runs$kind == "random" & runs$role == "edge"]) < 2,
           n_distinct(runs$dot[runs$kind == "hierarchical" & runs$role == "hub"]) == 1)
-# start place matters in scale-free far more than in the small world
+# start place (θ = 2, d = 3, p = 50 %): it matters in the two networks with hubs, most in
+# scale-free; far less in the small world; in the random network nothing spreads from anywhere
 gap <- \(k) at(k, "hub", 2, 0.5, 3) - at(k, "edge", 2, 0.5, 3)
-stopifnot(gap("scale-free") > 3 * gap("small-world"))
+stopifnot(gap("scale-free") > gap("hierarchical"), gap("hierarchical") > 3 * gap("small-world"),
+          gap("scale-free") > 3 * gap("small-world"), abs(gap("random")) < 0.01,
+          at("hierarchical", "hub", 2, 0.5, 3) > 5 * at("hierarchical", "edge", 2, 0.5, 3))
+# θ = 3: the small world stays below 5 % even at p = 100 %, for every d and start
+stopifnot(all(reach$m[reach$theta == 3 & reach$kind == "small-world" & reach$p == 1] < 0.05))
 # θ = 3: nothing spreads beyond 15 % except from the scale-free hub
 stopifnot(max(reach$m[reach$theta == 3 & !(reach$kind == "scale-free" & reach$role == "hub")]) < 0.15)
 # … and from the scale-free hub only at high p, all or nothing
