@@ -210,7 +210,10 @@ watchEffect(() => {
 
     <main ref="scroller" class="scroll-quiet relative min-h-0 flex-1 overflow-y-auto overflow-x-clip wide:flex wide:overflow-hidden">
       <section class="sticky top-0 z-10 flex h-[42svh] flex-col border-b border-hair bg-paper md:h-[45svh] wide:static wide:h-auto wide:min-w-0 wide:flex-1 wide:border-b-0">
-        <div class="min-h-0 flex-1">
+        <div class="relative min-h-0 flex-1">
+          <p v-if="spreading && sp.result.value" class="caps tnum pointer-events-none absolute right-3 top-2 z-10 bg-paper/85 px-2 py-1 text-note font-semibold">
+            {{ spreadTexts.reach_label }}<span class="ml-2 text-ink">{{ new Intl.NumberFormat(ui.locale, { style: 'percent', maximumFractionDigits: 0 }).format(sp.reach.value) }}</span>
+          </p>
           <NetworkView :graph="net.graph" :mark="mark" :complete="net.complete" :ui="ui" :label="netLabel" :states="spreading ? sp.states.value : null" @pick="spreading && sp.seedAt($event)" />
         </div>
         <NetworkBar

@@ -31,8 +31,8 @@ test('the links are never drawn wider than 1 px, however large the screen', () =
   }
 })
 
-// Spreading page: seed = accent, adopted = adopted tone, untouched = node.
-test('with states, seed dots fill accent, adopted dots the adopted tone and untouched node', () => {
+// Spreading page: seed = accent, adopted = adopted tone, untouched = a light tone, so the wave shows.
+test('with states, seed dots fill accent, adopted dots the adopted tone and untouched the untouched tone', () => {
   const fills = []
   const ctx = new Proxy({ lineWidth: 1, fillStyle: '' }, {
     get: (t, k) => (k in t ? t[k] : k === 'fill' ? () => fills.push(t.fillStyle) : () => {}),
@@ -43,7 +43,20 @@ test('with states, seed dots fill accent, adopted dots the adopted tone and unto
     g: { degrees: [1, 1, 1], model: 'er', fitness: [1, 1, 1] },
     nodes, links: [], seen: new Map(), newest: { node: null, edges: [] }, mk: { outline: new Set(), hub: null },
     hub: null, tip: null, now: 0, f: 1, w: 100, h: 100, reduced: true, fresh: 600, states: Uint8Array.of(2, 1, 0),
-    color: { accent: 'A', ink: 'I', adopted: 'D', node: 'N' }, quality: () => '', P: (n) => [n.x, n.y],
+    color: { accent: 'A', ink: 'I', adopted: 'D', node: 'N', untouched: 'U' }, quality: () => '', P: (n) => [n.x, n.y],
   })
-  expect(fills).toEqual(['A', 'D', 'N']) // equal degrees keep the id order
+  expect(fills).toEqual(['A', 'D', 'U']) // equal degrees keep the id order
+})
+
+// Reached and not yet reached must part at a glance, also without colour vision: a lightness step.
+test('adopted and untouched tones differ in contrast by at least 4.5:1', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8')
+  const tok = (k) => css.match(new RegExp(`--color-${k}:\\s*(#[0-9a-f]{6})`, 'i'))[1]
+  const lum = (hex) => {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+  }
+  const [a, b] = [lum(tok('adopted')), lum(tok('untouched'))].sort((x, y) => y - x)
+  expect((a + 0.05) / (b + 0.05)).toBeGreaterThanOrEqual(4.5)
 })

@@ -21,6 +21,7 @@
   --color-track: #e6e6e6; /* empty bar */
   --color-node: #6a7f99; /* size = contacts */
   --color-adopted: #2c3e55; /* reached dots on the spreading page: darker than node, lighter than ink, so accent seeds stand out */
+  --color-untouched: #aab5c3; /* not yet reached on the spreading page: 5.2:1 to adopted, so the wave shows */
   --color-link: #cdd3db; /* network links */
   --color-quality-low: #c5cfdb;
   --color-quality-high: #22344a;
