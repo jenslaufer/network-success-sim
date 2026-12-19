@@ -22,13 +22,14 @@ export function useSpread() {
   const d = ref(3)
   const role = ref('hub')
   const dot = ref(null)
+  const byRole = ref(true) // the seed came from a role button, not from a tapped dot
   const graph = shallowRef(null)
   const result = shallowRef(null)
   const round = ref(0)
   const states = shallowRef(new Uint8Array(0))
   const history = ref([])
+  const label = ref('') // names the run on screen: structure, p, θ, d and how its seed was picked
   let seedLabel = '' // how the seed was picked: "role hub" or "dot 12"
-  let label = ''
   let frame
   let started = false
 
@@ -41,9 +42,9 @@ export function useSpread() {
     states.value = dotStates(result.value.adopted_at, result.value.seeds, r)
   }
 
-  function finish() {
-    const r = result.value
-    history.value = addRun(history.value, { kind: kind.value, p: p.value, theta: theta.value, d: d.value, label, curve: cumulative(r.per_round) })
+  /** Files the run under the parameters it started with, however the controls moved since. */
+  function finish(snap) {
+    history.value = addRun(history.value, snap)
   }
 
   function run() {
@@ -51,10 +52,11 @@ export function useSpread() {
     const seed = 1 + Math.floor(Math.random() * 1e9)
     if (dot.value === null) dot.value = spread_role_dot(kind.value, 1, role.value, seed)
     result.value = JSON.parse(spread(kind.value, 1, dot.value, p.value, theta.value, d.value, seed))
-    label = `${kind.value} · p ${Math.round(p.value * 100)} % · θ ${theta.value} · d ${d.value} · ${seedLabel}`
+    label.value = `${kind.value} · p ${Math.round(p.value * 100)} % · θ ${theta.value} · d ${d.value} · ${seedLabel}`
+    const snap = { kind: kind.value, p: p.value, theta: theta.value, d: d.value, label: label.value, curve: cumulative(result.value.per_round) }
     if (reduced() || last() <= 0) {
       show(last())
-      finish()
+      finish(snap)
       return
     }
     show(0)
@@ -64,7 +66,7 @@ export function useSpread() {
       const r = Math.min(Math.floor((now - t0) / 1000 / ROUND_SECONDS), last())
       if (r !== round.value) show(r)
       if (r < last()) frame = requestAnimationFrame(tick)
-      else finish()
+      else finish(snap)
     }
     frame = requestAnimationFrame(tick)
   }
@@ -73,6 +75,7 @@ export function useSpread() {
   function launch(how, seedDot) {
     seedLabel = how
     dot.value = seedDot
+    byRole.value = seedDot === null
     started = true
     run()
   }
@@ -106,5 +109,5 @@ export function useSpread() {
 
   onBeforeUnmount(stop)
 
-  return { kind, p, theta, d, dot, graph, result, round, states, history, start, seedAt, seedRole, reset }
+  return { kind, p, theta, d, role, dot, byRole, label, graph, result, round, states, history, start, seedAt, seedRole, reset }
 }

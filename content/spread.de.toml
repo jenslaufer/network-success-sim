@@ -1,0 +1,17 @@
+# Die Ausbreitungs-Seite: Bedienelemente. Englischer Zwilling: spread.en.toml.
+# roles – ein Eintrag je Rolle in ROLES (src/spread.rs): hub | edge | random
+# Alle Felder sind reiner Text: kein TeX, keine `{name}`-Platzhalter, keine Ergebnisse.
+
+title = "Ausbreitung"
+p_label = "Ansteckungskraft"
+theta_label = "Überzeugungsbedarf"
+theta_help = ["braucht 1 Bekannten", "braucht 2 Bekannte", "braucht 3 Bekannte"]
+d_label = "Gesprächsdauer (Runden)"
+seed_note = "Die Idee startet beim gewählten Punkt und bei bis zu sechs seiner Bekannten."
+reach_label = "Erreicht"
+tap_hint = "Tippe auf einen Punkt, um dort zu starten."
+
+[roles]
+hub = "Größter Hub"
+edge = "Rand"
+random = "Zufall"

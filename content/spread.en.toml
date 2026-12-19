@@ -1,0 +1,17 @@
+# The spreading page: controls. German twin: spread.de.toml.
+# roles – one entry per role in ROLES (src/spread.rs): hub | edge | random
+# Every field is plain text: no TeX, no `{name}` placeholders, no results.
+
+title = "Spreading"
+p_label = "Contagion strength"
+theta_label = "Need for persuasion"
+theta_help = ["needs 1 friend", "needs 2 friends", "needs 3 friends"]
+d_label = "Conversation length (rounds)"
+seed_note = "The idea starts at the chosen dot and up to six of its friends."
+reach_label = "Reached"
+tap_hint = "Tap a dot to start there."
+
+[roles]
+hub = "Biggest hub"
+edge = "Edge"
+random = "Random"

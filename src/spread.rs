@@ -7,6 +7,8 @@ use crate::graph::Graph;
 use crate::metrics::coreness;
 use rand::seq::IndexedRandom;
 use rand::{Rng, SeedableRng, rngs::StdRng};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 pub const ROLES: [&str; 3] = ["hub", "edge", "random"];
 pub const MAX_SEED_NEIGHBOURS: usize = 6;
@@ -130,4 +132,29 @@ pub fn reach(s: &Spread, n_seeds: usize) -> f64 {
         return 0.0;
     }
     (adopted - n_seeds) as f64 / outside as f64
+}
+
+/// Control labels of the spreading page (content/spread.<lang>.toml): plain text.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Texts {
+    pub title: String,
+    pub p_label: String,
+    pub theta_label: String,
+    /// One line per need for persuasion: 1, 2, 3 friends.
+    pub theta_help: Vec<String>,
+    pub d_label: String,
+    /// Role id (see ROLES) -> label.
+    pub roles: BTreeMap<String, String>,
+    pub seed_note: String,
+    pub reach_label: String,
+    pub tap_hint: String,
+}
+
+pub fn texts(lang: &str) -> Texts {
+    let src = match lang {
+        "de" => include_str!("../content/spread.de.toml"),
+        "en" => include_str!("../content/spread.en.toml"),
+        _ => panic!("unknown language {lang}"),
+    };
+    toml::from_str(src).unwrap_or_else(|e| panic!("content/spread.{lang}.toml: {e}"))
 }

@@ -49,8 +49,9 @@ function line(ctx, P, l) {
 /**
  * One frame: links, newcomers fading from accent to normal, dots (hubs on top), outlines of the
  * marked dots, the newest and the hovered dot, the hub label. `P` maps a node to screen coordinates.
+ * `states` (spreading page): per dot 0 untouched, 1 adopted, 2 seed; it replaces the dot fill.
  */
-export function paintNetwork(ctx, { g, nodes, links, seen, newest, mk, hub, tip, now, f, w, h, reduced, fresh, color, quality, P }) {
+export function paintNetwork(ctx, { g, nodes, links, seen, newest, mk, hub, tip, now, f, w, h, reduced, fresh, color, quality, P, states = null }) {
   const newestEdges = new Set(newest.edges)
   ctx.lineCap = 'round'
   // a hairline at most: above 1 px the browser strokes lines as filled shapes, and 1,875 long
@@ -86,7 +87,7 @@ export function paintNetwork(ctx, { g, nodes, links, seen, newest, mk, hub, tip,
     const [x, y] = P(nodes[id])
     ctx.beginPath()
     ctx.arc(x, y, radius(g.degrees[id], f), 0, 2 * Math.PI)
-    ctx.fillStyle = g.model === 'fitness' ? quality(g.fitness[id]) : color.node
+    ctx.fillStyle = states ? [color.node, color.ink, color.accent][states[id]] : g.model === 'fitness' ? quality(g.fitness[id]) : color.node
     ctx.fill()
     ctx.stroke()
   }

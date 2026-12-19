@@ -1,6 +1,6 @@
 // Interface strings in both languages; the long texts come from content/*.toml via the Rust core.
 import katex from 'katex'
-import { laws, metric_ids, story, structure_kinds, structure_texts, texts } from './wasm/webcore.js'
+import { laws, metric_ids, spread_texts, story, structure_kinds, structure_texts, texts } from './wasm/webcore.js'
 
 export const N = 400
 export const M = 2
@@ -80,6 +80,10 @@ export const UI = {
     here: 'In diesem Netz',
     network: 'Netz mit {n} Punkten.',
     structures: 'Strukturen',
+    spreading: 'Ausbreitung',
+    seedFrom: 'Start bei',
+    resetRuns: 'Frühere Läufe löschen',
+    reachAxes: ['Runde', 'Erreicht (%)'],
     kind: 'Struktur',
     tableCaption: 'Je ein Netz mit 625 Punkten. Hervorgehoben: das Netz, das du gerade siehst.',
     how: 'So entsteht es',
@@ -166,6 +170,10 @@ export const UI = {
     here: 'In this network',
     network: 'Network with {n} dots.',
     structures: 'Structures',
+    spreading: 'Spreading',
+    seedFrom: 'Start at',
+    resetRuns: 'Clear earlier runs',
+    reachAxes: ['round', 'reached (%)'],
     kind: 'Structure',
     tableCaption: 'One network of 625 dots each. Highlighted: the network you are looking at.',
     how: 'How it is built',
@@ -190,7 +198,7 @@ export const UI = {
 /** Texts per language; call after the wasm module is initialised. */
 export const loadTexts = () =>
   Object.fromEntries(
-    LANGS.map((l) => [l, { metrics: JSON.parse(texts(l)), laws: JSON.parse(laws(l)), story: JSON.parse(story(l)), structures: JSON.parse(structure_texts(l)) }]),
+    LANGS.map((l) => [l, { metrics: JSON.parse(texts(l)), laws: JSON.parse(laws(l)), story: JSON.parse(story(l)), structures: JSON.parse(structure_texts(l)), spread: JSON.parse(spread_texts(l)) }]),
   )
 export const loadMetrics = () => JSON.parse(metric_ids())
 export const loadKinds = () => JSON.parse(structure_kinds())

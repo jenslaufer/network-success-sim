@@ -11,7 +11,7 @@ export const reportPaths = () => REPORTS.flatMap((r) => [`/reports/${r}.html`, `
 const routeOf = (path) => {
   const [, , mode, n] = path.split('/')
   if (mode === 'tour') return { mode, chapter: Number(n) }
-  if (mode === 'structures') return { mode, kind: n }
+  if (mode === 'structures' || mode === 'spreading') return { mode, kind: n }
   return { mode: 'explore', model: null, metric: null }
 }
 const kindOf = (texts, route) => texts.structures.find((k) => k.id === route.kind)
@@ -25,6 +25,7 @@ export function pages(opts) {
 
 export function pageTitle(ui, texts, route) {
   if (route.mode === 'structures') return `${kindOf(texts, route).name} – ${ui.structures} · ${ui.title}`
+  if (route.mode === 'spreading') return `${kindOf(texts, route).name} – ${texts.spread.title} · ${ui.title}`
   return `${route.mode === 'tour' ? texts.story[route.chapter - 1].title : ui.exploreTitle} · ${ui.title}`
 }
 
@@ -39,10 +40,11 @@ const swapLang = (path, lang) => path.replace(/^\/\w+\//, `/${lang}/`)
 /** `ctx`: {ui, texts} of the page's language. */
 export function pageMeta(p, { ui, texts }) {
   const c = p.route.mode === 'tour' ? texts.story[p.route.chapter - 1] : p.route.mode === 'structures' && kindOf(texts, p.route)
+  const spreading = p.route.mode === 'spreading' && `${kindOf(texts, p.route).name}. ${texts.spread.seed_note} ${texts.spread.tap_hint}`
   return {
     lang: p.lang,
     title: pageTitle(ui, texts, p.route),
-    description: clip(c ? `${c.lead} ${c.takeaway}` : ui.exploreLead, 160),
+    description: clip(c ? `${c.lead} ${c.takeaway}` : spreading || ui.exploreLead, 160),
     canonical: ORIGIN + p.canonical,
     alternates: [
       ...['de', 'en'].map((l) => ({ hreflang: l, href: ORIGIN + swapLang(p.canonical, l) })),

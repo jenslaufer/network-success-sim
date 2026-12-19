@@ -10,7 +10,9 @@ import { centring, fitView } from '../lib/fit.js'
 import { paintNetwork, palette, qualityScale } from '../lib/draw.js'
 import { needsDraw, settled } from '../lib/frames.js'
 
-const props = defineProps({ graph: Object, mark: String, complete: Boolean, ui: Object, label: String })
+// `states` (spreading page): per dot 0 untouched, 1 adopted, 2 seed. A tap on a dot emits `pick(id)`.
+const props = defineProps({ graph: Object, mark: String, complete: Boolean, ui: Object, label: String, states: Object })
+const emit = defineEmits(['pick'])
 const canvas = ref(null)
 const box = ref(null)
 const tip = ref(null) // { id, x, y, touch }
@@ -119,7 +121,7 @@ function draw(now) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, w, h)
   const hub = mk.hub == null ? null : hubLabel(props.ui, g.model, { id: mk.hub, degree: g.degrees[mk.hub], fitness: g.fitness[mk.hub] })
-  paintNetwork(ctx, { g, nodes, links, seen, newest, mk, hub, tip: tip.value?.id, now, f, w, h, reduced, fresh: FRESH_MS, color, quality, P: (n) => [view.sx * n.x + view.x, view.sy * n.y + view.y] })
+  paintNetwork(ctx, { g, nodes, links, seen, newest, mk, hub, tip: tip.value?.id, now, f, w, h, reduced, fresh: FRESH_MS, color, quality, states: props.states?.length ? props.states : null, P: (n) => [view.sx * n.x + view.x, view.sy * n.y + view.y] })
   dirty = false
 }
 
@@ -130,6 +132,11 @@ function pick(ev) {
   tip.value = n ? { id: n.id, x: sx, y: sy, touch: ev.pointerType !== 'mouse' } : null
   clearTimeout(dismiss)
   if (tip.value?.touch) dismiss = setTimeout(() => (tip.value = null), 4000)
+  return n
+}
+const tap = (ev) => {
+  const n = pick(ev)
+  if (n) emit('pick', n.id)
 }
 let dismiss
 const leave = (ev) => ev.pointerType === 'mouse' && (tip.value = null)
@@ -152,7 +159,7 @@ watch(
   },
   { immediate: true },
 )
-watch([tip, () => props.ui], redraw) // hover outline, hub label language
+watch([tip, () => props.ui, () => props.states], redraw) // hover outline, hub label language
 let resize
 onMounted(() => {
   if (props.graph?.degrees) sync(props.graph)
@@ -170,7 +177,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="box" class="relative h-full w-full touch-pan-y select-none">
-    <canvas ref="canvas" role="img" :aria-label="label" class="absolute inset-0 h-full w-full" @pointermove="(e) => e.pointerType === 'mouse' && pick(e)" @click="pick" @pointerleave="leave" />
+    <canvas ref="canvas" role="img" :aria-label="label" class="absolute inset-0 h-full w-full" @pointermove="(e) => e.pointerType === 'mouse' && pick(e)" @click="tap" @pointerleave="leave" />
     <p
       v-if="tip && graph?.degrees"
       class="tnum pointer-events-none absolute z-10 bg-ink px-3 py-1 text-note text-paper"

@@ -8,12 +8,12 @@ const story = (lang) => [
 ]
 const ctx = (lang) => ({
   ui: { title: `${lang} site`, structures: `${lang} structures`, exploreTitle: `${lang} explore`, exploreLead: `${lang} explore lead`, locale: lang === 'de' ? 'de-DE' : 'en-US' },
-  texts: { story: story(lang), structures: [{ id: 'random', name: `${lang} chance`, lead: `${lang} kind lead`, takeaway: 'Compare.' }] },
+  texts: { spread: { title: `${lang} spreading`, seed_note: `${lang} seed note`, tap_hint: `${lang} tap` }, story: story(lang), structures: [{ id: 'random', name: `${lang} chance`, lead: `${lang} kind lead`, takeaway: 'Compare.' }] },
 })
 
 test('pages: the root shows English chapter 1, every other page is its own canonical', () => {
   const ps = pages(opts)
-  expect(ps.map((p) => p.path)).toEqual(['/', '/de/tour/1/', '/de/tour/2/', '/de/explore/', '/de/structures/random/', '/en/tour/1/', '/en/tour/2/', '/en/explore/', '/en/structures/random/'])
+  expect(ps.map((p) => p.path)).toEqual(['/', '/de/tour/1/', '/de/tour/2/', '/de/explore/', '/de/structures/random/', '/de/spreading/random/', '/en/tour/1/', '/en/tour/2/', '/en/explore/', '/en/structures/random/', '/en/spreading/random/'])
   expect(ps[0]).toEqual({ path: '/', canonical: '/en/tour/1/', lang: 'en', route: { mode: 'tour', chapter: 1 } })
   for (const p of ps.slice(1)) expect(p.canonical).toBe(p.path)
 })
@@ -28,6 +28,13 @@ test('a structure page describes its kind', () => {
   const p = pages(opts).find((x) => x.path === '/de/structures/random/')
   expect(p.route).toEqual({ mode: 'structures', kind: 'random' })
   expect(pageMeta(p, ctx('de')).description).toBe('de kind lead Compare.')
+})
+
+test('a spreading page is titled by kind and describes how to start', () => {
+  expect(pageTitle(ctx('en').ui, ctx('en').texts, { mode: 'spreading', kind: 'random' })).toBe('en chance – en spreading · en site')
+  const p = pages(opts).find((x) => x.path === '/de/spreading/random/')
+  expect(p.route).toEqual({ mode: 'spreading', kind: 'random' })
+  expect(pageMeta(p, ctx('de')).description).toBe('de chance. de seed note de tap')
 })
 
 test('meta: absolute canonical, alternates in both languages plus x-default', () => {
@@ -53,7 +60,7 @@ test('descriptions stay under 160 characters and end on a whole word', () => {
 })
 
 test('head: canonical, hreflang, Open Graph and Twitter card, all escaped', () => {
-  const m = { ...pageMeta(pages(opts)[5], ctx('en')), title: 'A "quoted" <title>' }
+  const m = { ...pageMeta(pages(opts)[6], ctx('en')), title: 'A "quoted" <title>' }
   const h = headTags(m, ctx('en').ui)
   expect(h).toContain('<title>A &quot;quoted&quot; &lt;title&gt;</title>')
   expect(h).toContain(`<link rel="canonical" href="${ORIGIN}/en/tour/1/">`)

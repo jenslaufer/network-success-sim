@@ -1,6 +1,6 @@
 use network_success_sim::graph::Graph;
 use network_success_sim::metrics::coreness;
-use network_success_sim::spread::{MAX_SEED_NEIGHBOURS, ROLES, Role, cascade, reach, role_dot, seed_set};
+use network_success_sim::spread::{MAX_SEED_NEIGHBOURS, ROLES, Role, cascade, reach, role_dot, seed_set, texts};
 use network_success_sim::structures::{build, watts_strogatz};
 
 /// Centre 0 with leaves 1..=10.
@@ -183,4 +183,20 @@ fn reach_without_outsiders_is_zero() {
     let g = path(2);
     let s = cascade(&g, &[0, 1], 1.0, 1, 1, 1);
     assert_eq!(reach(&s, 2), 0.0);
+}
+
+#[test]
+fn texts_parse_in_both_languages_with_the_same_keys() {
+    let (de, en) = (texts("de"), texts("en"));
+    assert!(de.roles.keys().eq(en.roles.keys()));
+    for t in [&de, &en] {
+        assert_eq!(t.theta_help.len(), 3);
+        assert_eq!(t.roles.len(), ROLES.len());
+        for r in ROLES {
+            assert!(t.roles.get(r).is_some_and(|l| !l.is_empty()), "role {r} has no label");
+        }
+        for s in [&t.title, &t.p_label, &t.theta_label, &t.d_label, &t.seed_note, &t.reach_label, &t.tap_hint] {
+            assert!(!s.is_empty() && !s.contains('{') && !s.contains('$'), "plain text only: {s}");
+        }
+    }
 }

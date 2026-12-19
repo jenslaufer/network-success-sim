@@ -36,6 +36,7 @@ function header(p, ui) {
     ${a(tour(p.lang, 1), e(ui.tour))}
     ${a(`/${p.lang}/explore/`, e(ui.explore))}
     ${a(`/${p.lang}/structures/random/`, e(ui.structures))}
+    ${a(`/${p.lang}/spreading/random/`, e(ui.spreading))}
     ${a(volume2Href(p.lang), e(ui.volume2), LINK)}
     ${a(swap, e(ui.otherLang), LINK, ` hreflang="${other}" lang="${other}"`)}
   </nav>
@@ -151,10 +152,26 @@ ${source(ui, k.source)}
 </article>`
 }
 
+/** Spreading: controls are live only in the app; the page names them, so it can be found and read. */
+function spreadingBody(p, { ui, t }) {
+  const s = t.spread
+  const nav = t.structures.map((x) => a(`/${p.lang}/spreading/${x.id}/`, e(x.name), LINK, x.id === p.route.kind ? ' aria-current="page"' : ''))
+  const k = t.structures.find((x) => x.id === p.route.kind)
+  const item = (label, help) => `<div><dt class="font-semibold">${e(label)}</dt>${help ? `<dd class="text-ink2">${e(help)}</dd>` : ''}</div>`
+  return `<article class="pt-8">
+<nav aria-label="${e(ui.kind)}" class="flex flex-wrap gap-x-4 gap-y-2 text-ui font-medium">${nav.join('')}</nav>
+<h1 class="mt-6 text-h3 font-semibold tracking-head lg:text-h2">${e(k.name)} – ${e(s.title)}</h1>
+<dl class="mt-6 flex flex-col gap-4 text-body">
+${[item(s.p_label), item(s.theta_label, s.theta_help.join(' · ')), item(s.d_label), item(ui.seedFrom, Object.values(s.roles).join(' · ')), item(s.reach_label)].join('\n')}
+</dl>
+<p class="mt-6 text-body">${e(s.seed_note)} ${e(s.tap_hint)}</p>
+</article>`
+}
+
 /** The mount element's content for one page. `texts`, `facts`: per language. */
 export function pageBody(p, { texts, facts, metrics, structures }) {
   const ctx = { ui: UI[p.lang], t: texts[p.lang], facts: facts[p.lang], metrics, structures, total: texts[p.lang].story.length, seen: lawChapters(texts[p.lang].story) }
-  const inner = { tour: chapterBody, explore: exploreBody, structures: structureBody }[p.route.mode](p, ctx)
+  const inner = { tour: chapterBody, explore: exploreBody, structures: structureBody, spreading: spreadingBody }[p.route.mode](p, ctx)
   const footer = `<footer class="mt-12 text-note text-muted">${a(LEGAL.imprint, e(ctx.ui.imprint))} <span aria-hidden="true">·</span> ${a(LEGAL.privacy, e(ctx.ui.privacy))}</footer>`
   return `<div class="mx-auto box-content max-w-prose px-6 pb-16 lg:px-10">\n${header(p, ctx.ui)}\n<main>\n${inner}\n</main>\n${footer}\n</div>`
 }
