@@ -3,7 +3,7 @@
 // language and state (/en/tour/3/, /de/explore/#ba/distance, /de/structures/small-world/, /de/spreading/random/); completed
 // runs are kept per rule for the compare strip.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchEffect } from 'vue'
-import { LANGS, MODEL_IDS, UI, fill, loadKinds, loadMetrics, loadTexts } from './content.js'
+import { LANGS, MODEL_IDS, UI, fill, loadKinds, loadMetrics, loadTexts, siteHref } from './content.js'
 import { spread_roles, structure } from './wasm/webcore.js'
 import { structureFacts } from './lib/structures.js'
 import { parseUrl, toPath } from './lib/route.js'
@@ -25,6 +25,7 @@ import SpreadControls from './components/SpreadControls.vue'
 import ReachChart from './components/ReachChart.vue'
 import TourNav from './components/TourNav.vue'
 import LegalLinks from './components/LegalLinks.vue'
+import RowLink from './components/RowLink.vue'
 
 const TEXTS = loadTexts()
 const METRICS = loadMetrics()
@@ -259,6 +260,7 @@ watchEffect(() => {
             />
             <div v-else-if="spreading">
               <h2 class="text-h3 font-semibold tracking-head lg:text-h2">{{ spreadTexts.title }}</h2>
+              <p class="mt-4 text-lead text-ink2">{{ spreadTexts.lead }}</p>
               <SpreadControls
                 class="mt-6"
                 :ui="ui"
@@ -278,6 +280,15 @@ watchEffect(() => {
                 @role="sp.seedRole"
               />
               <ReachChart class="mt-8 border-t border-ink pt-4" :runs="reachRuns" :n="sp.graph.value?.n" :ui="ui" :title="spreadTexts.reach_label" :label-of="(r) => runLabel(r, { kinds: texts.structures, roles: spreadTexts.roles, ui })" @reset="sp.history.value = []" />
+              <aside class="mt-8 border-t-2 border-ink pt-4">
+                <p class="caps text-note font-semibold">{{ ui.forYou }}</p>
+                <p class="mt-2 text-takeaway font-medium tracking-tight">{{ spreadTexts.takeaway }}</p>
+              </aside>
+              <nav class="mt-8 flex flex-col border-b border-hair">
+                <RowLink :href="siteHref(spreadTexts.report_link)">{{ ui.report }}</RowLink>
+                <RowLink @click="go({ mode: 'structures', kind: route.kind })">{{ ui.structures }}</RowLink>
+              </nav>
+              <p class="mt-6 text-note text-muted">{{ ui.source }}: {{ spreadTexts.source }}</p>
             </div>
             <ExploreCard
               v-else

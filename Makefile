@@ -22,7 +22,7 @@ sim:
 
 # Reports in German (analysis/*.qmd) and English (analysis/en/*.qmd); code in analysis/R/
 # Only these reports are published; a stale or renamed one in analysis/ never reaches web/.
-REPORTS := ba_powerlaw network_metrics fitness robustness
+REPORTS := ba_powerlaw network_metrics fitness robustness spread
 
 report:
 	for r in $(REPORTS); do \

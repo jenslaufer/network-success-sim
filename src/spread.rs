@@ -134,10 +134,11 @@ pub fn reach(s: &Spread, n_seeds: usize) -> f64 {
     (adopted - n_seeds) as f64 / outside as f64
 }
 
-/// Control labels of the spreading page (content/spread.<lang>.toml): plain text.
+/// Texts of the spreading page (content/spread.<lang>.toml): plain text.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Texts {
     pub title: String,
+    pub lead: String,
     pub p_label: String,
     pub theta_label: String,
     /// One line per need for persuasion: 1, 2, 3 friends.
@@ -148,6 +149,11 @@ pub struct Texts {
     pub seed_note: String,
     pub reach_label: String,
     pub tap_hint: String,
+    /// What the report found, for someone placing an idea or a product.
+    pub takeaway: String,
+    pub source: String,
+    /// The report in this language, relative to the site root.
+    pub report_link: String,
 }
 
 pub fn texts(lang: &str) -> Texts {

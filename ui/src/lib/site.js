@@ -4,7 +4,7 @@ import { escape } from '../content.js'
 import { pagePaths } from './route.js'
 
 export const ORIGIN = 'https://network.solytics.de'
-export const REPORTS = ['ba_powerlaw', 'network_metrics', 'fitness', 'robustness']
+export const REPORTS = ['ba_powerlaw', 'network_metrics', 'fitness', 'robustness', 'spread']
 /** German reports live in /reports/, English ones in /reports/en/. */
 export const reportPaths = () => REPORTS.flatMap((r) => [`/reports/${r}.html`, `/reports/en/${r}.html`])
 

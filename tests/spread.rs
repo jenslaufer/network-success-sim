@@ -186,7 +186,7 @@ fn reach_without_outsiders_is_zero() {
 }
 
 #[test]
-fn texts_parse_in_both_languages_with_the_same_keys() {
+fn texts_match_across_languages() {
     let (de, en) = (texts("de"), texts("en"));
     assert!(de.roles.keys().eq(en.roles.keys()));
     for t in [&de, &en] {
@@ -195,7 +195,7 @@ fn texts_parse_in_both_languages_with_the_same_keys() {
         for r in ROLES {
             assert!(t.roles.get(r).is_some_and(|l| !l.is_empty()), "role {r} has no label");
         }
-        for s in [&t.title, &t.p_label, &t.theta_label, &t.d_label, &t.seed_note, &t.reach_label, &t.tap_hint] {
+        for s in [&t.title, &t.lead, &t.p_label, &t.theta_label, &t.d_label, &t.seed_note, &t.reach_label, &t.tap_hint, &t.takeaway, &t.source, &t.report_link] {
             assert!(!s.is_empty() && !s.contains('{') && !s.contains('$'), "plain text only: {s}");
         }
     }

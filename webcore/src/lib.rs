@@ -178,7 +178,7 @@ pub fn spread(kind: &str, net_seed: u32, dot: u32, p: f64, theta: u32, d: u32, s
     .to_string()
 }
 
-/// The spreading page's control labels (content/spread.<lang>.toml) as JSON.
+/// The spreading page's texts (content/spread.<lang>.toml) as JSON.
 #[wasm_bindgen]
 pub fn spread_texts(lang: &str) -> String {
     serde_json::to_string(&sp::texts(lang)).expect("spread texts json")

@@ -1,0 +1,258 @@
+---
+title: "When does an idea spread?"
+subtitle: "Contagion strength, need for persuasion and conversation length in four networks"
+date: today
+lang: en
+bibliography: ../references.bib
+format:
+  html:
+    embed-resources: true
+    html-math-method:
+      method: mathjax
+      url: /mathjax/tex-chtml-full.js  # self-hosted (make web), no CDN
+    include-in-header: ../partials/mathjax.html
+    include-after-body: ../partials/legal.en.html
+    toc: true
+    fig-width: 8
+    fig-height: 3.4
+    fig-dpi: 200
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+#| include: false
+lang <- "en"
+source(here::here("analysis/R/common.R"))
+knitr::read_chunk(here::here("analysis/R/spread.R"))
+```
+
+```{r}
+#| label: setup
+```
+
+```{r}
+#| label: checks
+```
+
+**The question.** A rumour, a product, a habit: some things travel from person to person
+through a whole city, others fizzle out after a few conversations. What decides it, the idea
+itself or the network it starts in? And where is the best place to start it?
+
+**The answer.** It depends on how many friends someone needs before joining in. If one is
+enough, what matters most is how long people talk about it: three rounds of conversation at
+10% contagion strength carry further than one round at 20%, in all four networks. If it takes
+two, the network decides: from the biggest hub of a scale-free network the idea reaches
+`r rs("scale-free", "hub", 2, 0.5, 3)` of people, in the random network it gets nowhere. If it
+takes three, almost nothing spreads.
+
+**What you will see.** First the experiment, then the reach for three conversation lengths,
+then the effect of the starting point, and last single runs round by round. You can try all of
+it on the [spreading page](/en/spreading/scale-free/).
+
+## The experiment {#versuch}
+
+**Why it matters.** Whoever wants to spread a product, an idea or a behaviour can influence two
+things: what the product is like and where it starts. The network of people who tell each other
+about it is hard to change. The simulation separates the three.
+
+**A real-world example.** @centola2010 had volunteers recruit for a health forum in an online
+experiment, in two kinds of network. In tightly knit networks, where contacts knew each other,
+more people signed up than in loosely scattered ones, even though paths there were shorter.
+People who heard about it repeatedly from different contacts were more likely to join.
+
+**The four networks.** They are the same four networks of $N = `r n`$ dots each as on the
+[structures page](/en/structures/random/): a random network [@erdos1959], a small world
+[@watts1998], a scale-free network [@barabasi1999] and a hierarchical network
+[@ravasz2003]. They are idealised types, not a real market. A real market mixes their traits.
+
+**Three characteristics of the product.**
+
+- **Contagion strength $p$:** the chance that one conversation convinces. From 1% to 100%.
+- **Need for persuasion $\theta$:** from how many different friends someone must have heard
+  before joining in. 1, 2 or 3. With $\theta = 1$ this is the independent cascade
+  [@kempe2003], with $\theta \ge 2$ a threshold model [@granovetter1978]: a *complex
+  contagion* [@centola2007].
+- **Conversation length $d$:** for how many rounds after joining someone keeps talking about
+  it. 1 to 5.
+
+**One round.** Everyone who joined in the last $d$ rounds tells each friend who has not joined
+yet; each conversation convinces with probability $p$. What counts is by how many *different*
+friends someone was convinced. Once that is $\theta$, they join. The run ends when nobody is
+talking any more.
+
+**The start.** The idea starts at one dot and up to six of its friends. With $\theta \ge 2$ a
+single dot could never convince anyone. Three starting points are compared: the *biggest hub*
+(most contacts), the *edge* (lowest core, then fewest contacts) and a *random* dot. The core of
+@kitsak2010 is not a separate choice: on all four networks it coincides with the biggest hub.
+
+```{r}
+#| label: tbl-roles
+#| tbl-cap: "Starting points per network and role over all runs; the seed set is the dot plus up to six friends."
+```
+
+At the edge of the random network the starting dot has hardly any friends, so the seed set is
+small there. The hierarchical network has only one biggest hub.
+
+**The runs.** For every network, role, $\theta$, conversation length and
+`r length(unique(runs$p))` values of $p$, 50 runs on each of 10 networks (the hierarchical
+network exists only once), `r num(nrow(runs))` runs in all. *Reached* is the share of dots
+outside the seed set that have joined at the end.
+
+## Reach {#reichweite}
+
+**How to read the figures.** One figure per conversation length. Each panel is a need for
+persuasion. Contagion strength grows to the right (log scale), the share reached goes up. Each
+colour is a network; the line is the mean, the band runs from the 10th to the 90th percentile of
+the runs. The start is the biggest hub.
+
+```{r}
+#| label: fig-d1
+#| fig-cap: "Conversation length d = 1: share reached against contagion strength, start at the biggest hub. Line: mean; band: 10th to 90th percentile."
+```
+
+```{r}
+#| label: fig-d3
+#| fig-cap: "Conversation length d = 3, otherwise as above."
+```
+
+```{r}
+#| label: fig-d5
+#| fig-cap: "Conversation length d = 5, otherwise as above."
+```
+
+### One friend is enough {#ein-bekannter}
+
+A simple product that one conversation can sell gets far in all four networks if people talk
+about it long enough. From the biggest hub it reaches `r span_k("hub", 1, 0.1, 1)` at 10% and
+one round, `r span_k("hub", 1, 0.2, 1)` at 20% and one round, and already
+`r span_k("hub", 1, 0.1, 3)` at 10% and three rounds. At 20% and three rounds it is over 90% in
+every network. From a random start it looks much the same: `r span_k("random", 1, 0.1, 1)`,
+`r span_k("random", 1, 0.2, 1)` and `r span_k("random", 1, 0.1, 3)`.
+
+The network mainly shifts the contagion strength at which it takes off. From 50% on, the
+product reaches over 90% in every network, even with a single round. Below that, up to 15% and
+with one round, the two networks with hubs (scale-free, hierarchical) are ahead of the two
+without: a hub reaches many at once. This fits @pastorsatorras2001, who found that hubs carry a simple
+contagion far even at weak contagion strength. Furthest behind at 10% is the small world: its
+dots all have about the same number of contacts, and the idea crawls along the ring.
+
+### Two friends {#zwei-bekannte}
+
+If people need two friends to convince them, the networks part ways. From the biggest hub, with
+three rounds of conversation:
+
+| Contagion strength | Random | Small world | Scale-free | Hierarchical |
+|---|--:|--:|--:|--:|
+| 30% | `r rs("random", "hub", 2, 0.3, 3)` | `r rs("small-world", "hub", 2, 0.3, 3)` | `r rs("scale-free", "hub", 2, 0.3, 3)` | `r rs("hierarchical", "hub", 2, 0.3, 3)` |
+| 50% | `r rs("random", "hub", 2, 0.5, 3)` | `r rs("small-world", "hub", 2, 0.5, 3)` | `r rs("scale-free", "hub", 2, 0.5, 3)` | `r rs("hierarchical", "hub", 2, 0.5, 3)` |
+| 70% | `r rs("random", "hub", 2, 0.7, 3)` | `r rs("small-world", "hub", 2, 0.7, 3)` | `r rs("scale-free", "hub", 2, 0.7, 3)` | `r rs("hierarchical", "hub", 2, 0.7, 3)` |
+
+- **Random network:** an idea that needs two friends never spreads, however strong, however
+  long and from wherever; nowhere does it reach more than
+  `r pct(max(reach$m[reach$kind == "random" & reach$theta == 2]))`. Two contacts of a dot almost
+  never know each other here, so hardly anyone hears it from two sides.
+- **Scale-free:** the hub knows so many that many dots have two friends in its seed set. From
+  30% to 70% this network leads.
+- **Small world:** friends know each other, so you hear it from two at once
+  [@centola2007]. At 70% the idea reaches almost everyone, but it needs that high contagion
+  strength. Talking longer lowers the bar: it reaches half the network with one round from
+  $p$ = `r pct(sw_p[1])`, with three rounds from `r pct(sw_p[2])`, with five from
+  `r pct(sw_p[3])`.
+- **Hierarchical:** the idea gets stuck in its own module. From a random dot it reaches at most
+  `r pct(best("hierarchical", "random", 2))`, from the hub at most
+  `r pct(best("hierarchical", "hub", 2))`.
+
+Where the small world wins depends on the start. From the hub, scale-free stays ahead up to
+70%. From a random dot, with three rounds, it still leads at 50%
+(`r rs("scale-free", "random", 2, 0.5, 3)` against `r rs("small-world", "random", 2, 0.5, 3)`); at
+70% the small world overtakes (`r rs("small-world", "random", 2, 0.7, 3)` against
+`r rs("scale-free", "random", 2, 0.7, 3)`). In the scale-free network the idea then either
+catches fire or dies: in `r pct(share_runs("scale-free", "random", 2, 0.7, 3, \(x) x > 0.5))`
+of runs it reaches more than half, almost all others reach almost nobody. That is why the mean
+stalls at about two thirds.
+
+### Three friends {#drei-bekannte}
+
+If people need three friends, almost nothing gets through. Except from the hub of the
+scale-free network, the idea reaches no more than
+`r pct(max(reach$m[reach$theta == 3 & !(reach$kind == "scale-free" & reach$role == "hub")]))`
+in any network from any start. In the small world the front breaks at the rewired links: on the
+bare ring every dot at the front would have exactly three friends who have joined. Each rewired
+link takes one of them away from a dot. From the scale-free hub a very strong product (100%)
+reaches `r rs("scale-free", "hub", 3, 1, 1)` on average, but all or nothing: in
+`r pct(share_runs("scale-free", "hub", 3, 1, 1, \(x) x > 0.5))` of runs almost everyone,
+otherwise almost no one.
+
+## Where the idea starts {#start}
+
+**How to read the figure.** Need for persuasion 2, three rounds of conversation. Each panel is a
+network, each colour a starting point.
+
+```{r}
+#| label: fig-roles
+#| fig-cap: "Needs 2 friends, d = 3: share reached against contagion strength per starting point. Line: mean; band: 10th to 90th percentile."
+```
+
+**What it means.** The starting point matters mostly in the scale-free network. At 50%
+contagion strength the idea reaches `r rs("scale-free", "hub", 2, 0.5, 3)` from the hub and
+`r rs("scale-free", "edge", 2, 0.5, 3)` from the edge. In the small world it is
+`r rs("small-world", "hub", 2, 0.5, 3)` against `r rs("small-world", "edge", 2, 0.5, 3)`: no dot
+there is much better connected than another.
+
+## Round by round {#verlauf}
+
+**How to read the figure.** Each thin line is one run from the biggest hub, three rounds of
+conversation. Blue is a simple product (needs 1 friend, 10%), orange a persuasion product
+(needs 2 friends, 50%). Upwards is the share that has joined, seed set included.
+
+```{r}
+#| label: curves
+```
+
+```{r}
+#| label: fig-curves
+#| fig-cap: "Share that has joined over the rounds; start at the biggest hub, d = 3. One line per run."
+```
+
+**What it means.** Runs of the persuasion product that reach more than half end after
+`r num(round(rounds_of("scale-free", 2)))` rounds in the scale-free network (median), in the
+small world only after `r num(round(rounds_of("small-world", 2)))`: the idea moves along the
+ring neighbourhood by neighbourhood instead of jumping via hubs. At 10% the simple product gets
+stuck early in the small world.
+
+## Findings {#befund}
+
+- **Needs one friend:** conversation length beats contagion strength. Three rounds at 10% carry
+  further than one round at 20% in every network and from every start. The network mainly shifts
+  when it takes off: at weak contagion strength the networks with hubs lead and the small world
+  trails.
+- **Needs two friends:** in the random network the idea never spreads. From the scale-free hub
+  it gets far already at moderate contagion strength
+  (`r rs("scale-free", "hub", 2, 0.5, 3)` at 50%, three rounds). The small world reaches almost
+  everyone, but only at high contagion strength. The hierarchical network stays in its modules.
+- **Starting point:** it matters mostly in the scale-free network, hardly in the small world.
+- **Needs three friends:** almost nothing spreads, except a very strong product from the
+  scale-free hub, and then only in about every other run.
+
+**What this means for a product.** A simple product needs something to talk about that lasts;
+where it starts is secondary. A product that takes two friends needs either a hub in a market
+with hubs or very high persuasive power in a tightly knit market. Word of mouth barely carries a
+product that takes three friends.
+
+**Limits.** The four networks are idealised types of `r n` dots each; a real market mixes their
+traits and is larger. All conversations are equally strong, nobody forgets or drops out again,
+and there is no advertising from outside. The conversation length is the same for everyone.
+
+**More from Barabási.** Chapter 10 ("Spreading Phenomena") of his textbook *Network Science*
+[@barabasi2016], free to read at <http://networksciencebook.com>.
+
+*Reproduce:* `make sim`, then `make report`.
+
+[Deutsche Fassung](../spread.html)
+
+## References
+
+::: {#refs}
+:::
