@@ -1,0 +1,274 @@
+---
+title: "Wann verbreitet sich eine Idee?"
+subtitle: "Ansteckungskraft, Überzeugungsbedarf und Gesprächsdauer in vier Netzen"
+date: today
+lang: de
+bibliography: references.bib
+format:
+  html:
+    embed-resources: true
+    html-math-method:
+      method: mathjax
+      url: /mathjax/tex-chtml-full.js  # self-hosted (make web), no CDN
+    include-in-header: partials/mathjax.html
+    include-after-body: partials/legal.de.html
+    toc: true
+    fig-width: 8
+    fig-height: 3.4
+    fig-dpi: 200
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+#| include: false
+lang <- "de"
+source(here::here("analysis/R/common.R"))
+knitr::read_chunk(here::here("analysis/R/spread.R"))
+```
+
+```{r}
+#| label: setup
+```
+
+```{r}
+#| label: checks
+```
+
+**Die Frage.** Ein Gerücht, ein Produkt, eine Gewohnheit: Manches geht von Mensch zu Mensch
+durch eine ganze Stadt, anderes versickert nach ein paar Gesprächen. Wovon hängt das ab, von
+der Idee selbst oder vom Netz, in dem sie startet? Und wo setzt man sie am besten ein?
+
+**Die Antwort.** Es kommt darauf an, wie viele Bekannte jemand braucht, bevor er mitmacht.
+Reicht einer, zählt vor allem, wie lange die Leute darüber reden: Drei Runden Gespräch bei
+10 % Ansteckungskraft tragen weiter als eine Runde bei 20 %, in allen vier Netzen. Braucht es
+zwei, entscheidet das Netz: Vom größten Hub eines skalenfreien Netzes aus erreicht die Idee
+`r rs("scale-free", "hub", 2, 0.5, 3)` der Leute, im Zufallsnetz kommt sie nirgends an. Braucht
+es drei, verbreitet sich fast nichts.
+
+**Was du siehst.** Erst den Versuch, dann die Reichweite für drei Gesprächsdauern, dann den
+Einfluss des Startpunkts und zuletzt einzelne Läufe Runde für Runde. Ausprobieren kannst du
+alles auf der [Ausbreitungs-Seite](/de/spreading/scale-free/).
+
+## Der Versuch {#versuch}
+
+**Warum das wichtig ist.** Wer ein Produkt, eine Idee oder ein Verhalten verbreiten will, kann
+zwei Dinge beeinflussen: wie das Produkt beschaffen ist und wo es startet. Das Netz der
+Menschen, die einander davon erzählen, kann er kaum ändern. Die Simulation trennt diese drei
+Dinge.
+
+**Beispiel aus der Wirklichkeit.** In einem Online-Experiment von @centola2010 bekamen die
+Teilnehmer automatisch eine Nachricht, sobald sich einer ihrer Kontakte im Netz bei einem
+Gesundheitsforum anmeldete. Es gab zwei Arten von Netzen. In eng verwobenen Netzen, in denen
+sich die Kontakte untereinander kannten, meldeten sich mehr Menschen an als in locker
+verstreuten, obwohl die Wege dort kürzer waren. Wer die Nachricht von mehreren Kontakten bekam,
+machte eher mit.
+
+**Die vier Netze.** Es sind dieselben vier Netze mit je $N = `r n`$ Punkten wie auf der
+[Strukturen-Seite](/de/structures/random/): ein Zufallsnetz [@erdos1959], eine kleine Welt
+[@watts1998], ein skalenfreies Netz [@barabasi1999] und ein hierarchisches Netz
+[@ravasz2003]. Es sind Idealtypen, kein echter Markt. Ein echter Markt mischt ihre Züge.
+
+**Drei Eigenschaften des Produkts.**
+
+- **Ansteckungskraft $p$:** die Chance, dass ein Gespräch überzeugt. Von 1 % bis 100 %.
+- **Überzeugungsbedarf $\theta$:** von wie vielen verschiedenen Bekannten jemand gehört haben
+  muss, bevor er mitmacht. 1, 2 oder 3. Mit $\theta = 1$ ist das die unabhängige Kaskade
+  [@kempe2003], mit $\theta \ge 2$ ein Schwellenmodell [@granovetter1978]: eine *komplexe
+  Ansteckung* [@centola2007].
+- **Gesprächsdauer $d$:** wie viele Runden jemand nach dem Mitmachen davon erzählt. 1 bis 5.
+
+**Eine Runde.** Wer in den letzten $d$ Runden mitgemacht hat, erzählt jedem Bekannten, der noch
+nicht mitmacht, davon; jedes Gespräch überzeugt mit Wahrscheinlichkeit $p$. Gezählt wird, von
+wie vielen *verschiedenen* Bekannten jemand überzeugt wurde. Sind es $\theta$, macht er mit.
+Der Lauf endet, wenn niemand mehr erzählt.
+
+**Der Start.** Die Idee startet bei einem Punkt und bis zu sechs seiner Bekannten. Mit
+$\theta \ge 2$ könnte ein einzelner Punkt niemanden überzeugen. Drei Startpunkte werden
+verglichen: der *größte Hub* (die meisten Kontakte), der *Rand* (kleinster Kern, dann die
+wenigsten Kontakte) und ein *zufälliger* Punkt. Den Kern nach @kitsak2010 gibt es nicht als
+eigene Wahl: In allen vier Netzen fällt er mit dem größten Hub zusammen.
+
+```{r}
+#| label: tbl-roles
+#| tbl-cap: "Startpunkte je Netz und Rolle über alle Läufe; die Startgruppe ist der Punkt plus bis zu sechs Bekannte."
+```
+
+Am Rand des Zufallsnetzes hat der Startpunkt fast keine Bekannten, deshalb ist die Startgruppe
+dort klein. Im hierarchischen Netz gibt es nur einen größten Hub.
+
+**Die Läufe.** Für jedes Netz, jede Rolle, jedes $\theta$, jede Gesprächsdauer und
+`r length(unique(runs$p))` Werte von $p$ laufen `r n_distinct(runs$run)` Läufe auf je
+`r n_distinct(runs$net_seed)` Netzen (das hierarchische Netz gibt es nur einmal), zusammen `r num(nrow(runs))` Läufe. *Erreicht* ist der Anteil der Punkte
+außerhalb der Startgruppe, die am Ende mitmachen.
+
+## Reichweite {#reichweite}
+
+**So liest du die Bilder.** Je ein Bild pro Gesprächsdauer. Jedes Feld ist ein
+Überzeugungsbedarf. Nach rechts steigt die Ansteckungskraft (logarithmisch), nach oben steht der
+erreichte Anteil. Jede Farbe ist ein Netz; die Linie ist das Mittel, das Band reicht vom 10. bis
+zum 90. Perzentil der Läufe. Gestartet wird beim größten Hub.
+
+```{r}
+#| label: fig-d1
+#| fig-cap: "Gesprächsdauer d = 1: erreichter Anteil gegen Ansteckungskraft, Start beim größten Hub. Linie: Mittel; Band: 10. bis 90. Perzentil."
+```
+
+```{r}
+#| label: fig-d3
+#| fig-cap: "Gesprächsdauer d = 3, sonst wie oben."
+```
+
+```{r}
+#| label: fig-d5
+#| fig-cap: "Gesprächsdauer d = 5, sonst wie oben."
+```
+
+### Ein Bekannter reicht {#ein-bekannter}
+
+Ein einfaches Produkt, das schon ein Gespräch überzeugen kann, kommt in allen vier Netzen weit,
+wenn man lange genug darüber redet. Vom größten Hub aus erreicht es bei 10 % und einer Runde
+`r span_k("hub", 1, 0.1, 1)`, bei 20 % und einer Runde `r span_k("hub", 1, 0.2, 1)`, bei 10 % und
+drei Runden schon `r span_k("hub", 1, 0.1, 3)`. Bei 20 % und drei Runden sind es in jedem Netz
+über 90 %. Vom zufälligen Startpunkt aus sieht es kaum anders aus: `r span_k("random", 1, 0.1, 1)`,
+`r span_k("random", 1, 0.2, 1)` und `r span_k("random", 1, 0.1, 3)`.
+
+Das Netz verschiebt vor allem, ab welcher Ansteckungskraft es losgeht. Ab 50 % erreicht das
+Produkt vom Hub oder von einem zufälligen Punkt aus in jedem Netz über 90 %, auch mit nur einer
+Runde. Die Ausnahme ist der Rand des Zufallsnetzes: Dort kommt es selbst bei 100 % im Mittel nur
+auf `r rs("random", "edge", 1, 1, 1)`, weil der Startpunkt meist abseits liegt, ohne Weg ins
+übrige Netz. In `r pct(share_runs("random", "edge", 1, 1, 1, \(x) x < 0.05))` dieser Läufe
+erreicht es fast niemanden. Darunter, bis 15 % und mit einer
+Runde, liegen die beiden Netze mit Hubs (skalenfrei, hierarchisch) vor den beiden ohne: Ein Hub
+erreicht viele auf einmal. Das passt zu @pastorsatorras2001, nach denen Hubs eine einfache
+Ansteckung schon bei schwacher Ansteckungskraft weit tragen. Am weitesten zurück bleibt bei
+10 % die kleine Welt: Ihre Punkte haben alle etwa gleich viele Kontakte, und die Idee kriecht
+den Ring entlang.
+
+### Zwei Bekannte {#zwei-bekannte}
+
+Braucht jemand zwei Bekannte, die ihn überzeugen, trennen sich die Netze. Vom größten Hub aus,
+mit drei Runden Gespräch:
+
+| Ansteckungskraft | Zufall | Kleine Welt | Skalenfrei | Hierarchisch |
+|---|--:|--:|--:|--:|
+| 30 % | `r rs("random", "hub", 2, 0.3, 3)` | `r rs("small-world", "hub", 2, 0.3, 3)` | `r rs("scale-free", "hub", 2, 0.3, 3)` | `r rs("hierarchical", "hub", 2, 0.3, 3)` |
+| 50 % | `r rs("random", "hub", 2, 0.5, 3)` | `r rs("small-world", "hub", 2, 0.5, 3)` | `r rs("scale-free", "hub", 2, 0.5, 3)` | `r rs("hierarchical", "hub", 2, 0.5, 3)` |
+| 70 % | `r rs("random", "hub", 2, 0.7, 3)` | `r rs("small-world", "hub", 2, 0.7, 3)` | `r rs("scale-free", "hub", 2, 0.7, 3)` | `r rs("hierarchical", "hub", 2, 0.7, 3)` |
+
+- **Zufallsnetz:** Eine Idee, die zwei Bekannte braucht, verbreitet sich nie, egal wie stark,
+  wie lange und von wo; nirgends erreicht sie mehr als
+  `r pct(max(reach$m[reach$kind == "random" & reach$theta == 2]))`. Zwei Kontakte eines Punktes
+  kennen sich hier fast nie, also hört kaum jemand von zwei Seiten.
+- **Skalenfrei:** Der Hub kennt so viele, dass viele Punkte zwei Bekannte in seiner Startgruppe
+  haben. Von 30 % bis 70 % liegt dieses Netz vorn.
+- **Kleine Welt:** Die Freunde kennen einander, also hört man von zweien zugleich
+  [@centola2007]. Bei 70 % erreicht die Idee fast alle, aber sie braucht diese hohe
+  Ansteckungskraft. Längeres Reden senkt die
+  Schwelle: Die Hälfte erreicht sie mit einer Runde ab $p$ = `r pct(sw_p[1])`, mit drei Runden
+  ab `r pct(sw_p[2])`, mit fünf ab `r pct(sw_p[3])`.
+- **Hierarchisch:** Die Idee bleibt im eigenen Modul stecken. Vom zufälligen Punkt aus erreicht
+  sie höchstens `r pct(best("hierarchical", "random", 2))`, vom Hub aus höchstens
+  `r pct(best("hierarchical", "hub", 2))`.
+
+Wo die kleine Welt gewinnt, hängt am Start. Vom Hub aus bleibt das skalenfreie Netz bis 70 %
+vorn. Vom
+zufälligen Punkt aus, mit drei Runden, liegt es bei 50 % noch vorn
+(`r rs("scale-free", "random", 2, 0.5, 3)` gegen `r rs("small-world", "random", 2, 0.5, 3)`), bei 70 %
+überholt die kleine Welt (`r rs("small-world", "random", 2, 0.7, 3)` gegen
+`r rs("scale-free", "random", 2, 0.7, 3)`). Im skalenfreien Netz zündet die Idee dann entweder,
+oder sie stirbt: In `r pct(share_runs("scale-free", "random", 2, 0.7, 3, \(x) x > 0.5))` der
+Läufe erreicht sie mehr als die Hälfte, fast alle übrigen erreichen fast niemanden. Das Mittel bleibt
+deshalb bei `r rs("scale-free", "random", 2, 0.7, 3)` stehen.
+
+### Drei Bekannte {#drei-bekannte}
+
+Braucht jemand drei Bekannte, kommt fast nichts an. Außer vom Hub des skalenfreien Netzes
+erreicht die Idee in keinem Netz und von keinem Start mehr als
+`r pct(max(reach$m[reach$theta == 3 & !(reach$kind == "scale-free" & reach$role == "hub")]))`.
+Die kleine Welt bleibt selbst bei 100 % unter 5 %. Vermutlich bricht die Front dort an den
+umgehängten Verbindungen ab: Im reinen Ring ohne Abkürzungen hat jeder Punkt an der Front genau
+drei Bekannte, die schon mitmachen, und dort erreicht die Idee bei 100 % alle (ein Test im Code
+prüft das). Jede umgehängte Verbindung nimmt einem Punkt einen davon. Vom skalenfreien Hub aus erreicht ein sehr starkes Produkt
+(100 %) im Mittel `r rs("scale-free", "hub", 3, 1, 1)`, aber nach dem Prinzip alles oder nichts:
+In `r pct(share_runs("scale-free", "hub", 3, 1, 1, \(x) x > 0.5))` der Läufe fast alle, sonst
+fast niemand.
+
+## Wo die Idee startet {#start}
+
+**So liest du das Bild.** Überzeugungsbedarf 2, drei Runden Gespräch. Jedes Feld ist ein Netz,
+jede Farbe ein Startpunkt.
+
+```{r}
+#| label: fig-roles
+#| fig-cap: "Braucht 2 Bekannte, d = 3: erreichter Anteil gegen Ansteckungskraft je Startpunkt. Linie: Mittel; Band: 10. bis 90. Perzentil."
+```
+
+**Was das heißt.** Der Startpunkt zählt in den beiden Netzen mit Hubs, am meisten im
+skalenfreien. Bei 50 % Ansteckungskraft erreicht die Idee dort vom Hub aus
+`r rs("scale-free", "hub", 2, 0.5, 3)`, vom Rand aus `r rs("scale-free", "edge", 2, 0.5, 3)`. Im
+hierarchischen Netz sind es `r rs("hierarchical", "hub", 2, 0.5, 3)` gegen
+`r rs("hierarchical", "edge", 2, 0.5, 3)`: Der Hub verbindet die Module, der Rand sitzt tief in
+einem davon. In der kleinen Welt sind es
+`r rs("small-world", "hub", 2, 0.5, 3)` gegen `r rs("small-world", "edge", 2, 0.5, 3)`: Dort ist kein
+Punkt viel besser verbunden als ein anderer. Im Zufallsnetz kommt die Idee von keinem Start aus
+an.
+
+## Runde für Runde {#verlauf}
+
+**So liest du das Bild.** Je eine dünne Linie ist ein Lauf vom größten Hub aus, drei Runden
+Gespräch. Blau ein einfaches Produkt (braucht 1 Bekannten, 10 %), orange ein
+Überzeugungsprodukt (braucht 2 Bekannte, 50 %). Nach oben steht, wer schon mitmacht,
+Startgruppe eingeschlossen.
+
+```{r}
+#| label: curves
+```
+
+```{r}
+#| label: fig-curves
+#| fig-cap: "Anteil, der mitmacht, über die Runden; Start beim größten Hub, d = 3. Je Linie ein Lauf."
+```
+
+**Was das heißt.** Läufe des Überzeugungsprodukts, die mehr als die Hälfte erreichen, sind im
+skalenfreien Netz nach `r num(round(rounds_of("scale-free", 2)))` Runden zu Ende (Median), in der kleinen
+Welt erst nach `r num(round(rounds_of("small-world", 2)))`: Die Idee wandert dort Nachbarschaft für
+Nachbarschaft den Ring entlang, statt über Hubs zu springen. Das einfache Produkt bleibt in der
+kleinen Welt bei 10 % früh stecken.
+
+## Befund {#befund}
+
+- **Braucht einen Bekannten:** Gesprächsdauer schlägt Ansteckungskraft. Drei Runden bei 10 %
+  tragen in jedem Netz und von jedem Start weiter als eine Runde bei 20 %. Das Netz
+  verschiebt vor allem, ab wann es losgeht: Bei schwacher Ansteckungskraft liegen die Netze mit
+  Hubs vorn, die kleine Welt hinten.
+- **Braucht zwei Bekannte:** Im Zufallsnetz verbreitet sich die Idee nie. Vom skalenfreien Hub
+  aus kommt sie schon bei mittlerer Ansteckungskraft weit
+  (`r rs("scale-free", "hub", 2, 0.5, 3)` bei 50 %, drei Runden). Die kleine Welt erreicht fast
+  alle, aber erst bei hoher Ansteckungskraft. Das hierarchische Netz bleibt in seinen Modulen.
+- **Startpunkt:** Er zählt in den Netzen mit Hubs, am meisten im skalenfreien, kaum in der
+  kleinen Welt.
+- **Braucht drei Bekannte:** Fast nichts verbreitet sich, außer ein sehr starkes Produkt vom
+  skalenfreien Hub aus, und dann nur in etwa jedem zweiten Lauf.
+
+**Was das für ein Produkt heißt.** Ein einfaches Produkt braucht Gesprächsstoff, der lange
+hält; wo es startet, ist zweitrangig (außer am Rand eines Zufallsnetzes, wo der Start oft abgeschnitten ist). Ein Produkt, für das man erst zwei Freunde braucht, braucht
+entweder einen Hub in einem Markt mit Hubs oder eine sehr hohe Überzeugungskraft in einem eng
+verwobenen Markt. Ein Produkt, für das man drei Freunde braucht, trägt Mundpropaganda kaum.
+
+**Grenzen.** Die vier Netze sind Idealtypen mit je `r n` Punkten; ein echter Markt mischt ihre
+Züge und ist größer. Alle Gespräche sind gleich stark, niemand vergisst oder steigt wieder aus,
+und es gibt keine Werbung von außen. Die Gesprächsdauer gilt für alle gleich.
+
+**Mehr von Barabási.** Kapitel 10 („Spreading Phenomena“) seines Lehrbuchs *Network Science*
+[@barabasi2016], frei lesbar unter <http://networksciencebook.com>.
+
+*Reproduzieren:* `make sim`, dann `make report`.
+
+[English version](en/spread.html)
+
+## Literatur
+
+::: {#refs}
+:::

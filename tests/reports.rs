@@ -2,10 +2,11 @@
 //! same anchors and chunks; the code lives once in analysis/R/<r>.R. The app's links must land.
 
 use network_success_sim::explain::{LANGS, texts};
+use network_success_sim::spread;
 use std::collections::BTreeSet;
 use std::fs;
 
-const REPORTS: [&str; 4] = ["ba_powerlaw", "network_metrics", "fitness", "robustness"];
+const REPORTS: [&str; 5] = ["ba_powerlaw", "network_metrics", "fitness", "robustness", "spread"];
 
 fn read(path: &str) -> String {
     fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR")))
@@ -98,5 +99,14 @@ fn app_links_land_on_an_anchor_in_their_language() {
                 }
             }
         }
+    }
+}
+
+/// The spreading page links its own report, in its language.
+#[test]
+fn spread_page_links_its_report() {
+    for lang in LANGS {
+        let want = if lang == "de" { "reports/spread.html" } else { "reports/en/spread.html" };
+        assert_eq!(spread::texts(lang).report_link, want, "{lang}");
     }
 }

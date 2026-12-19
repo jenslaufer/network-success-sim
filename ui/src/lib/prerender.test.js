@@ -95,6 +95,20 @@ test('a structure page: its texts, the table of all four kinds, links to the oth
   expect(STRUCT.hierarchical.max_degree).toBe(340)
 })
 
+test('a spreading page names its controls, the seed note, lead, takeaway, source and its report', () => {
+  for (const lang of LANGS) {
+    const s = TEXTS[lang].spread
+    const html = body(`/${lang}/spreading/scale-free/`)
+    for (const x of [s.title, s.lead, s.takeaway, s.source, s.p_label, s.theta_label, s.d_label, s.reach_label, s.seed_note, s.tap_hint, ...s.theta_help, ...Object.values(s.roles)]) expect(html).toContain(escape(x))
+    for (const k of KINDS) expect(html).toContain(`href="/${lang}/spreading/${k}/"`)
+    expect(html).toContain('aria-current="page"')
+    expect(html).not.toContain('<dt') // no term without a description
+    expect(html).toContain(`href="/${s.report_link}"`)
+    expect(html).not.toMatch(/\{\w+\}/)
+  }
+  expect(body('/en/tour/1/')).toContain('href="/en/spreading/random/"')
+})
+
 test('every page links the structures from its header', () => {
   expect(body('/en/tour/1/')).toContain('href="/en/structures/random/"')
 })
@@ -133,9 +147,11 @@ test('the built site: one page per URL plus sitemap, and it passes the post-buil
   expect(names).toContain('de/explore/index.html')
   expect(names).toContain('sitemap.xml')
   expect(names).toContain('de/structures/hierarchical/index.html')
-  expect(names).toHaveLength(1 + 2 * (7 + 4) + 1)
+  expect(names).toContain('en/spreading/scale-free/index.html')
+  expect(names).toHaveLength(1 + 2 * (7 + 4 + 4) + 1)
   const xml = files.find((f) => f.file === 'sitemap.xml').content
   for (const r of reportPaths()) expect(xml).toContain(`<loc>${ORIGIN}${r}</loc>`)
+  expect(reportPaths()).toContain('/reports/en/spread.html')
   const site = files.filter((f) => f.file.endsWith('.html')).map((f) => ({ path: `/${f.file.replace(/index\.html$/, '')}`, html: f.content }))
   expect(checkSite(site, xml)).toEqual([])
   const root = site.find((p) => p.path === '/').html

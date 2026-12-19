@@ -1,6 +1,6 @@
 // Interface strings in both languages; the long texts come from content/*.toml via the Rust core.
 import katex from 'katex'
-import { laws, metric_ids, story, structure_kinds, structure_texts, texts } from './wasm/webcore.js'
+import { laws, metric_ids, spread_texts, story, structure_kinds, structure_texts, texts } from './wasm/webcore.js'
 
 export const N = 400
 export const M = 2
@@ -46,6 +46,7 @@ export const UI = {
     lawLink: 'Gesetz {n} von Barabásis fünf',
     lawsLink: 'Barabásis fünf Gesetze',
     exploreOwn: 'Selbst erkunden',
+    spreadLink: 'Sieh, wie sich eine Idee hier ausbreitet',
     exploreTitle: 'Erkunden: drei Regeln, sechs Fragen',
     exploreLead: 'Wähle eine Regel, nach der ein Netz wächst, und eine Frage: Wer bekommt die Verbindungen, wie nah ist jeder jedem, wer hält alles zusammen?',
     otherLang: 'English',
@@ -80,6 +81,10 @@ export const UI = {
     here: 'In diesem Netz',
     network: 'Netz mit {n} Punkten.',
     structures: 'Strukturen',
+    spreading: 'Ausbreitung',
+    seedFrom: 'Start bei',
+    resetRuns: 'Läufe löschen',
+    reachAxes: ['Runde', 'Erreicht (%)'],
     kind: 'Struktur',
     tableCaption: 'Je ein Netz mit 625 Punkten. Hervorgehoben: das Netz, das du gerade siehst.',
     how: 'So entsteht es',
@@ -132,6 +137,7 @@ export const UI = {
     lawLink: "Law {n} of Barabási's five",
     lawsLink: "Barabási's five laws",
     exploreOwn: 'Explore on your own',
+    spreadLink: 'See how an idea spreads here',
     exploreTitle: 'Explore: three rules, six questions',
     exploreLead: 'Pick a rule by which a network grows, and a question: who gets the links, how close is everyone to everyone, who holds it all together?',
     otherLang: 'Deutsch',
@@ -166,6 +172,10 @@ export const UI = {
     here: 'In this network',
     network: 'Network with {n} dots.',
     structures: 'Structures',
+    spreading: 'Spreading',
+    seedFrom: 'Start at',
+    resetRuns: 'Clear runs',
+    reachAxes: ['round', 'reached (%)'],
     kind: 'Structure',
     tableCaption: 'One network of 625 dots each. Highlighted: the network you are looking at.',
     how: 'How it is built',
@@ -190,7 +200,7 @@ export const UI = {
 /** Texts per language; call after the wasm module is initialised. */
 export const loadTexts = () =>
   Object.fromEntries(
-    LANGS.map((l) => [l, { metrics: JSON.parse(texts(l)), laws: JSON.parse(laws(l)), story: JSON.parse(story(l)), structures: JSON.parse(structure_texts(l)) }]),
+    LANGS.map((l) => [l, { metrics: JSON.parse(texts(l)), laws: JSON.parse(laws(l)), story: JSON.parse(story(l)), structures: JSON.parse(structure_texts(l)), spread: JSON.parse(spread_texts(l)) }]),
   )
 export const loadMetrics = () => JSON.parse(metric_ids())
 export const loadKinds = () => JSON.parse(structure_kinds())

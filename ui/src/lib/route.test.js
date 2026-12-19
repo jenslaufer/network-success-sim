@@ -47,6 +47,12 @@ test('structures: one page per kind; the bare path opens the first kind', () => 
   for (const p of ['/en/structures/lattice/', '/en/structures/random/x/']) expect(parseUrl(p, '', opts), p).toEqual({ lang: 'en', route: null })
 })
 
+test('spreading: one page per kind; p, theta and seed stay out of the URL', () => {
+  expect(parseUrl('/de/spreading/small-world/', '', opts)).toEqual({ lang: 'de', route: { mode: 'spreading', kind: 'small-world' } })
+  expect(parseUrl('/de/spreading/nope/', '', opts)).toEqual({ lang: 'de', route: null })
+  expect(toPath('en', { mode: 'spreading', kind: 'scale-free' })).toBe('/en/spreading/scale-free/')
+})
+
 test('paths round-trip', () => {
   for (const [p, h] of [['/en/tour/1/', ''], ['/de/tour/6/', ''], ['/de/tour/6/', '#law-5'], ['/en/explore/', '#fitness/neighbour'], ['/de/structures/scale-free/', '']]) {
     const { lang, route } = parseUrl(p, h, opts)
@@ -56,8 +62,9 @@ test('paths round-trip', () => {
 
 test('indexable pages: every chapter, Explore and every structure in both languages, without hash', () => {
   const paths = pagePaths(opts)
-  expect(paths).toHaveLength(2 * (6 + 1 + 4))
+  expect(paths).toHaveLength(2 * (6 + 1 + 4 + 4))
   expect(paths).toContain('/de/structures/small-world/')
+  expect(paths).toContain('/en/spreading/scale-free/')
   expect(paths).toContain('/de/tour/1/')
   expect(paths).toContain('/en/tour/6/')
   expect(paths).toContain('/en/explore/')

@@ -1,17 +1,19 @@
 <script setup>
-// Tour or Explore over one growing network, or Structures over four finished ones. The URL path names
-// language and state (/en/tour/3/, /de/explore/#ba/distance, /de/structures/small-world/); completed
+// Tour or Explore over one growing network, Structures over four finished ones, or Spreading: an idea on one of them. The URL path names
+// language and state (/en/tour/3/, /de/explore/#ba/distance, /de/structures/small-world/, /de/spreading/random/); completed
 // runs are kept per rule for the compare strip.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchEffect } from 'vue'
-import { LANGS, MODEL_IDS, UI, fill, loadKinds, loadMetrics, loadTexts } from './content.js'
-import { structure } from './wasm/webcore.js'
+import { LANGS, MODEL_IDS, UI, fill, loadKinds, loadMetrics, loadTexts, siteHref } from './content.js'
+import { spread_roles, structure } from './wasm/webcore.js'
 import { structureFacts } from './lib/structures.js'
 import { parseUrl, toPath } from './lib/route.js'
 import { pageTitle } from './lib/site.js'
 import { compareEntry, compareRows } from './lib/compare.js'
 import { lawChapters } from './lib/story.js'
+import { cumulative, runLabel } from './lib/spread.js'
 import { useGrowth } from './composables/useGrowth.js'
 import { usePersisted } from './composables/usePersisted.js'
+import { useSpread } from './composables/useSpread.js'
 import { useStructure } from './composables/useStructure.js'
 import AppHeader from './components/AppHeader.vue'
 import NetworkView from './components/NetworkView.vue'
@@ -19,13 +21,17 @@ import NetworkBar from './components/NetworkBar.vue'
 import TourCard from './components/TourCard.vue'
 import ExploreCard from './components/ExploreCard.vue'
 import StructureCard from './components/StructureCard.vue'
+import SpreadControls from './components/SpreadControls.vue'
+import ReachChart from './components/ReachChart.vue'
 import TourNav from './components/TourNav.vue'
 import LegalLinks from './components/LegalLinks.vue'
+import RowLink from './components/RowLink.vue'
 
 const TEXTS = loadTexts()
 const METRICS = loadMetrics()
 const KINDS = loadKinds()
-const MODES = ['tour', 'explore', 'structures']
+const MODES = ['tour', 'explore', 'structures', 'spreading']
+const ROLES = JSON.parse(spread_roles())
 const TOTAL = TEXTS.en.story.length
 const SEEN = lawChapters(TEXTS.en.story)
 const OPTS = { chapters: TOTAL, laws: TEXTS.en.laws.length, models: MODEL_IDS, metrics: METRICS, langs: LANGS, kinds: KINDS }
@@ -38,7 +44,7 @@ const ui = computed(() => UI[lang.value])
 const texts = computed(() => TEXTS[lang.value])
 
 // --- route ---
-const FALLBACK = { tour: { mode: 'tour', chapter: 1 }, explore: { mode: 'explore', model: 'ba', metric: 'degree' }, structures: { mode: 'structures', kind: KINDS[0] } }
+const FALLBACK = { tour: { mode: 'tour', chapter: 1 }, explore: { mode: 'explore', model: 'ba', metric: 'degree' }, structures: { mode: 'structures', kind: KINDS[0] }, spreading: { mode: 'spreading', kind: KINDS[0] } }
 const fallback = () => FALLBACK[mode.value]
 // the path's language wins over the stored one; `/` and old hash links get the full path
 const route = ref(null)
@@ -61,7 +67,7 @@ const switchLang = () => {
   lang.value = lang.value === 'de' ? 'en' : 'de'
   writeUrl(true)
 }
-const last = { tour: FALLBACK.tour, explore: null, structures: FALLBACK.structures }
+const last = { tour: FALLBACK.tour, explore: null, structures: FALLBACK.structures, spreading: FALLBACK.spreading }
 watch(route, (r) => {
   mode.value = r.mode
   last[r.mode] = r
@@ -69,12 +75,13 @@ watch(route, (r) => {
 
 const tour = computed(() => route.value.mode === 'tour')
 const shapes = computed(() => route.value.mode === 'structures')
+const spreading = computed(() => route.value.mode === 'spreading')
 const chapter = computed(() => (tour.value ? texts.value.story[route.value.chapter - 1] : null))
 const kind = computed(() => (shapes.value ? texts.value.structures.find((k) => k.id === route.value.kind) : null))
 const model = computed(() => (tour.value ? chapter.value.model : (route.value.model ?? null))) // null: structures
 const metric = computed(() => (tour.value ? chapter.value.metric : (route.value.metric ?? null))) // null: laws chapter, structures
 const t = computed(() => metric.value && texts.value.metrics[metric.value])
-const mark = computed(() => (tour.value ? chapter.value.mark : shapes.value ? kind.value.mark : (t.value.everyday.mark ?? 'none')))
+const mark = computed(() => (tour.value ? chapter.value.mark : shapes.value ? kind.value.mark : spreading.value ? 'none' : (t.value.everyday.mark ?? 'none')))
 
 function switchMode(m) {
   if (m === route.value.mode) return
@@ -103,14 +110,28 @@ watch(model, (m) => m && m !== grown && growth.start((grown = m)), { immediate: 
 const shape = useStructure()
 // leaving the tour pauses its growth; coming back restores play or pause as it was
 let paused = false
-watch(shapes, (on) => {
+watch(() => shapes.value || spreading.value, (on) => {
   if (on) {
     paused = !growth.running.value
     growth.running.value = false
   } else {
     growth.running.value = !paused
-    shape.running.value = false // nothing to draw off screen
   }
+})
+watch(shapes, (on) => on || (shape.running.value = false)) // nothing to draw off screen
+
+// --- spreading: the finished network is there at once; a run is coloured round by round ---
+const sp = useSpread()
+const spreadTexts = computed(() => texts.value.spread)
+watch(() => spreading.value && route.value.kind, (k) => (k ? sp.start(k) : sp.reset()), { immediate: true })
+// the run on screen (still growing while it plays) first, then the earlier ones
+const reachRuns = computed(() => {
+  const r = sp.result.value
+  if (!r || !spreading.value) return sp.history.value
+  const playing = sp.round.value < r.per_round.length - 1
+  if (!playing) return sp.history.value
+  const curve = cumulative(r.per_round).slice(0, sp.round.value + 1)
+  return [{ ...sp.current.value, curve }, ...sp.history.value]
 })
 // the table's numbers: built once, on the first visit (four networks, all-pairs distances)
 let fixed = null
@@ -123,7 +144,9 @@ const shapeFacts = computed(() => {
 
 // what the network panel shows
 const net = computed(() =>
-  shapes.value
+  spreading.value
+    ? { graph: sp.graph.value, complete: true }
+    : shapes.value
     ? { graph: shape.graph.value, running: shape.running.value, complete: shape.complete.value, toggle: () => (shape.running.value = !shape.running.value), again: shape.again }
     : { graph: graph.value, running: running.value, complete: complete.value, toggle: () => (running.value = !running.value), again: () => growth.start(model.value) },
 )
@@ -137,7 +160,7 @@ const rows = computed(() => {
   const stored = Object.fromEntries(Object.entries(results.value).map(([m, r]) => [m, compareEntry(e, r[lang.value][metric.value])]))
   return compareRows(stored, model.value, compareEntry(e, facts.value), MODEL_IDS)
 })
-const headline = computed(() => (shapes.value ? kind.value.lead : t.value ? fill(t.value.everyday.headline, facts.value) : chapter.value.title))
+const headline = computed(() => (spreading.value ? spreadTexts.value.title : shapes.value ? kind.value.lead : t.value ? fill(t.value.everyday.headline, facts.value) : chapter.value.title))
 const netLabel = computed(() => `${ui.value.network.replace('{n}', net.value.graph?.n ?? 0)} ${headline.value}`)
 const announce = ref('')
 watch(() => net.value.complete, (c) => (announce.value = c ? headline.value : ''))
@@ -188,9 +211,10 @@ watchEffect(() => {
     <main ref="scroller" class="scroll-quiet relative min-h-0 flex-1 overflow-y-auto overflow-x-clip wide:flex wide:overflow-hidden">
       <section class="sticky top-0 z-10 flex h-[42svh] flex-col border-b border-hair bg-paper md:h-[45svh] wide:static wide:h-auto wide:min-w-0 wide:flex-1 wide:border-b-0">
         <div class="min-h-0 flex-1">
-          <NetworkView :graph="net.graph" :mark="mark" :complete="net.complete" :ui="ui" :label="netLabel" />
+          <NetworkView :graph="net.graph" :mark="mark" :complete="net.complete" :ui="ui" :label="netLabel" :states="spreading ? sp.states.value : null" @pick="spreading && sp.seedAt($event)" />
         </div>
         <NetworkBar
+          v-if="!spreading"
           :ui="ui"
           :model="net.graph?.model"
           :mark="mark"
@@ -233,7 +257,40 @@ watchEffect(() => {
               @kind="(k) => go({ mode: 'structures', kind: k })"
               @tour="switchMode('tour')"
               @explore="switchMode('explore')"
+              @spread="go({ mode: 'spreading', kind: route.kind })"
             />
+            <div v-else-if="spreading">
+              <h2 class="text-h3 font-semibold tracking-head lg:text-h2">{{ spreadTexts.title }}</h2>
+              <p class="mt-4 text-lead text-ink2">{{ spreadTexts.lead }}</p>
+              <SpreadControls
+                class="mt-6"
+                :ui="ui"
+                :t="spreadTexts"
+                :kinds="texts.structures"
+                :kind="route.kind"
+                :roles="ROLES"
+                :role="sp.role.value"
+                :by-role="sp.byRole.value"
+                :p="sp.p.value"
+                :theta="sp.theta.value"
+                :d="sp.d.value"
+                @kind="(k) => go({ mode: 'spreading', kind: k })"
+                @update:p="(v) => (sp.p.value = v)"
+                @update:theta="(v) => (sp.theta.value = v)"
+                @update:d="(v) => (sp.d.value = v)"
+                @role="sp.seedRole"
+              />
+              <ReachChart class="mt-8 border-t border-ink pt-4" :runs="reachRuns" :n="sp.graph.value?.n" :ui="ui" :title="spreadTexts.reach_label" :live="sp.result.value ? sp.reach.value : null" :label-of="(r) => runLabel(r, { kinds: texts.structures, roles: spreadTexts.roles, ui })" @reset="sp.history.value = []" />
+              <aside class="mt-8 border-t-2 border-ink pt-4">
+                <p class="caps text-note font-semibold">{{ ui.forYou }}</p>
+                <p class="mt-2 text-takeaway font-medium tracking-tight">{{ spreadTexts.takeaway }}</p>
+              </aside>
+              <nav class="mt-8 flex flex-col border-b border-hair">
+                <RowLink :href="siteHref(spreadTexts.report_link)">{{ ui.report }}</RowLink>
+                <RowLink @click="go({ mode: 'structures', kind: route.kind })">{{ ui.structures }}</RowLink>
+              </nav>
+              <p class="mt-6 text-note text-muted">{{ ui.source }}: {{ spreadTexts.source }}</p>
+            </div>
             <ExploreCard
               v-else
               v-model:chart="chart"

@@ -6,7 +6,7 @@ import RowLink from './RowLink.vue'
 import StructureTable from './StructureTable.vue'
 
 const props = defineProps({ ui: Object, kinds: Array, kind: String, facts: Object, charts: Object })
-const emit = defineEmits(['kind', 'tour', 'explore'])
+const emit = defineEmits(['kind', 'tour', 'explore', 'spread'])
 const k = computed(() => props.kinds.find((x) => x.id === props.kind))
 const chip = (on) => (on ? 'border-ink bg-ink text-paper' : 'border-hair hover:border-ink hover:bg-surface')
 const sections = computed(() => [
@@ -58,6 +58,7 @@ const sections = computed(() => [
       <p class="mt-2 text-takeaway font-medium tracking-tight">{{ k.takeaway }}</p>
     </aside>
     <nav class="mt-8 flex flex-col border-b border-hair">
+      <RowLink @click="emit('spread')">{{ ui.spreadLink }}</RowLink>
       <RowLink @click="emit('tour')">{{ ui.tour }}</RowLink>
       <RowLink @click="emit('explore')">{{ ui.exploreOwn }}</RowLink>
     </nav>
