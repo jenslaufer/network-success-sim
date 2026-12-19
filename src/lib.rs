@@ -6,5 +6,6 @@ pub mod metrics;
 pub mod net;
 pub mod robust;
 pub mod series;
+pub mod spread;
 pub mod stats;
 pub mod structures;
