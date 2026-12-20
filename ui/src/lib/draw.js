@@ -49,7 +49,7 @@ function line(ctx, P, l) {
 /**
  * One frame: links, newcomers fading from accent to normal, dots (hubs on top), outlines of the
  * marked dots, the newest and the hovered dot, the hub label. `P` maps a node to screen coordinates.
- * `states` (spreading page): per dot 0 untouched, 1 adopted, 2 seed; it replaces the dot fill.
+ * `states` (spreading page): per dot 0 untouched, 1 adopted, 2 seed, 3 chosen start dot (seed fill plus an ink ring); it replaces the dot fill.
  */
 export function paintNetwork(ctx, { g, nodes, links, seen, newest, mk, hub, tip, now, f, w, h, reduced, fresh, color, quality, P, states = null }) {
   const newestEdges = new Set(newest.edges)
@@ -87,13 +87,14 @@ export function paintNetwork(ctx, { g, nodes, links, seen, newest, mk, hub, tip,
     const [x, y] = P(nodes[id])
     ctx.beginPath()
     ctx.arc(x, y, radius(g.degrees[id], f), 0, 2 * Math.PI)
-    ctx.fillStyle = states ? [color.untouched, color.adopted, color.accent][states[id]] : g.model === 'fitness' ? quality(g.fitness[id]) : color.node
+    ctx.fillStyle = states ? [color.untouched, color.adopted, color.accent, color.accent][states[id]] : g.model === 'fitness' ? quality(g.fitness[id]) : color.node
     ctx.fill()
     ctx.stroke()
   }
   ctx.lineWidth = 1.25 * f
   ctx.strokeStyle = color.ink
-  for (const id of mk.outline) {
+  const outline = states ? [...mk.outline, states.indexOf(3)].filter((id) => id >= 0) : mk.outline
+  for (const id of outline) {
     const [x, y] = P(nodes[id])
     ctx.beginPath()
     ctx.arc(x, y, radius(g.degrees[id], f) + 2.5 * f, 0, 2 * Math.PI)

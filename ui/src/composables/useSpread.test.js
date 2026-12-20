@@ -45,7 +45,7 @@ afterEach(() => {
 })
 
 // Defaults where the start place shows: a product that needs two friends, half the tellings land.
-test('starts with p 50 %, two friends needed, three rounds of talk, at the hub', () => {
+test('presets p 50 %, two friends needed, three rounds of talk, hub as the role preset', () => {
   expect([sp.p.value, sp.theta.value, sp.d.value, sp.role.value]).toEqual([0.5, 2, 3, 'hub'])
 })
 

@@ -60,3 +60,22 @@ test('adopted and untouched tones differ in contrast by at least 4.5:1', async (
   const [a, b] = [lum(tok('adopted')), lum(tok('untouched'))].sort((x, y) => y - x)
   expect((a + 0.05) / (b + 0.05)).toBeGreaterThanOrEqual(4.5)
 })
+
+// The chosen start dot fills accent like the other seeds and carries an ink ring, so it parts from its friends.
+test('the chosen start dot (state 3) fills accent and gets an ink ring', () => {
+  const fills = []
+  const rings = []
+  const ctx = new Proxy({ lineWidth: 1, fillStyle: '', strokeStyle: '' }, {
+    get: (t, k) => (k in t ? t[k] : k === 'fill' ? () => fills.push(t.fillStyle) : k === 'stroke' ? () => rings.push(t.strokeStyle) : () => {}),
+    set: (t, k, v) => ((t[k] = v), true),
+  })
+  const nodes = [0, 1].map((id) => ({ id, x: id * 10, y: 0 }))
+  paintNetwork(ctx, {
+    g: { degrees: [1, 1], model: 'er', fitness: [1, 1] },
+    nodes, links: [], seen: new Map(), newest: { node: null, edges: [] }, mk: { outline: new Set(), hub: null },
+    hub: null, tip: null, now: 0, f: 1, w: 100, h: 100, reduced: true, fresh: 600, states: Uint8Array.of(3, 2),
+    color: { accent: 'A', ink: 'I', adopted: 'D', node: 'N', untouched: 'U', paper: 'P', link: 'L' }, quality: () => '', P: (n) => [n.x, n.y],
+  })
+  expect(fills).toEqual(['A', 'A'])
+  expect(rings.filter((c) => c === 'I')).toHaveLength(1) // one ring, around the chosen dot only
+})

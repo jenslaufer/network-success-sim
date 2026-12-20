@@ -10,7 +10,7 @@ import { centring, fitView } from '../lib/fit.js'
 import { paintNetwork, palette, qualityScale } from '../lib/draw.js'
 import { needsDraw, settled } from '../lib/frames.js'
 
-// `states` (spreading page): per dot 0 untouched, 1 adopted, 2 seed. A tap on a dot emits `pick(id)`.
+// `states` (spreading page): per dot 0 untouched, 1 adopted, 2 seed, 3 chosen start dot. A tap on a dot emits `pick(id)`.
 const props = defineProps({ graph: Object, mark: String, complete: Boolean, ui: Object, label: String, states: Object })
 const emit = defineEmits(['pick'])
 const canvas = ref(null)
