@@ -3,8 +3,8 @@
 //! Structured data crosses as JSON strings, node data as typed arrays.
 
 use krabmaga::engine::{schedule::Schedule, state::State};
-use network_success_sim::film;
 use network_success_sim::explain::{self, METRICS};
+use network_success_sim::film;
 use network_success_sim::net::{Model, NetParams, NetState};
 use network_success_sim::series;
 use network_success_sim::spread::{self as sp, Role};
@@ -183,7 +183,11 @@ pub fn spread(
     let g = structures::build(kind, net_seed.into()).graph;
     let seeds = sp::start_set(&g, dot, mode, seed.into());
     let s = sp::cascade(&g, &seeds, p, theta, d, seed.into());
-    let adopted_at: Vec<i64> = s.adopted_at.iter().map(|a| a.map_or(-1, i64::from)).collect();
+    let adopted_at: Vec<i64> = s
+        .adopted_at
+        .iter()
+        .map(|a| a.map_or(-1, i64::from))
+        .collect();
     let parent: Vec<i64> = s.parent.iter().map(|a| a.map_or(-1, i64::from)).collect();
     serde_json::json!({
         "seeds": seeds,
