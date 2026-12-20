@@ -48,7 +48,8 @@ zwei, entscheidet das Netz: Vom größten Hub eines skalenfreien Netzes aus erre
 es drei, verbreitet sich fast nichts.
 
 **Was du siehst.** Erst den Versuch, dann die Reichweite für drei Gesprächsdauern, dann den
-Einfluss des Startpunkts und zuletzt einzelne Läufe Runde für Runde. Ausprobieren kannst du
+Einfluss des Startpunkts, einzelne Läufe Runde für Runde und zuletzt drei Fragen zum Start bei
+einem einzelnen Punkt: Kipppunkt, Glück, Sender oder Kette. Ausprobieren kannst du
 alles auf der [Ausbreitungs-Seite](/de/spreading/scale-free/).
 
 ## Der Versuch {#versuch}
@@ -237,6 +238,120 @@ Welt erst nach `r num(round(rounds_of("small-world", 2)))`: Die Idee wandert dor
 Nachbarschaft den Ring entlang, statt über Hubs zu springen. Das einfache Produkt bleibt in der
 kleinen Welt bei 10 % früh stecken.
 
+## Ein einzelner Startpunkt {#ein-punkt}
+
+```{r}
+#| label: film-setup
+```
+
+**Der Versuch.** Für die nächsten drei Fragen startet die Idee bei einem einzigen Punkt, und ein
+Bekannter reicht ($\theta = 1$). Jedes Netz gibt es hier nur einmal, je Einstellung laufen
+`r n_distinct(film$run)` Läufe. *Erreicht* ist hier der Anteil der übrigen `r n - 1` Punkte, die
+am Ende mitmachen. Jeder Lauf hält fest, wer wen überzeugt hat.
+
+### Gibt es einen Kipppunkt? {#kipppunkt}
+
+**So liest du das Bild.** Start bei einem zufälligen Punkt, eine Runde Gespräch. Nach rechts
+steigt die Ansteckungskraft, diesmal linear. Nach oben steht der erreichte Anteil im Mittel der
+Läufe. Der breite Strich markiert je Netz den steilsten Schritt zwischen zwei benachbarten
+Werten von $p$.
+
+```{r}
+#| label: fig-tipping
+#| fig-cap: "Ein Startpunkt, braucht 1 Bekannten, d = 1, zufälliger Start: mittlerer erreichter Anteil gegen Ansteckungskraft. Breiter Strich: steilster Schritt."
+```
+
+| | Zufall | Kleine Welt | Skalenfrei | Hierarchisch |
+|---|--:|--:|--:|--:|
+| Mittel steigt von 10 % auf 90 % bei $p$ = | `r range_of("random")` | `r range_of("small-world")` | `r range_of("scale-free")` | `r range_of("hierarchical")` |
+| steilster Schritt | `r step_of("random")` | `r step_of("small-world")` | `r step_of("scale-free")` | `r step_of("hierarchical")` |
+| dort Prozentpunkte Reichweite je Prozentpunkt $p$ | `r slope_of("random")` | `r slope_of("small-world")` | `r slope_of("scale-free")` | `r slope_of("hierarchical")` |
+
+**Was das heißt.** Kein Netz kippt bei einem einzelnen Wert von $p$. In jedem steigt das Mittel
+über eine Spanne von $p$ von 10 % auf 90 % (zwischen den Werten des Rasters linear geschätzt).
+Am schärfsten ist der Anstieg in der kleinen Welt, aber er kommt spät: Bei
+`r pct(st("small-world")$p)` erreicht die Idee dort im Mittel `r pct(st("small-world")$m)`, bei
+`r pct(st("small-world")$p_to)` schon `r pct(st("small-world")$m_to)`. Das Raster hat
+dazwischen keinen Wert, feiner lässt sich der Sprung hier nicht verorten. Das Zufallsnetz steigt
+fast so steil, aber früher. Die beiden Netze mit Hubs beginnen am frühesten und steigen am
+flachsten. Mit `r n` Punkten ist der Übergang ein steiler Hang, keine Stufe.
+
+### Glück {#glueck}
+
+**So liest du das Bild.** Je Netz drei Einstellungen um den steilsten Schritt: seine beiden
+Enden und der nächste Wert darüber. Jeder Punkt ist ein Lauf, Start bei einem zufälligen Punkt,
+eine Runde Gespräch. Gestrichelt: 5 % und 50 %.
+
+```{r}
+#| label: fig-luck
+#| fig-cap: "Ein Startpunkt, braucht 1 Bekannten, d = 1, zufälliger Start: erreichter Anteil je Lauf um den steilsten Schritt."
+```
+
+```{r}
+#| label: tbl-film
+#| tbl-cap: "Dieselben Einstellungen als Anteile der Läufe. Letzte Spalte: Start immer beim größten Hub statt bei einem zufälligen Punkt."
+```
+
+**Was das heißt.** Im steilen Bereich entscheidet der Zufall. Am oberen Ende des steilsten
+Schritts erreicht dasselbe Produkt im selben Netz in einem Teil der Läufe fast niemanden und in
+den übrigen mehr als die Hälfte; dazwischen landet kaum ein Lauf. Im Zufallsnetz bei
+`r pct(lk("random", "b")$p)` sind `r pct(lk("random", "b")$lo)` der Läufe unter 5 % und
+`r pct(lk("random", "b")$hi)` über 50 %. Nahe am Mittel von `r pct(lk("random", "b")$m)` landet
+kaum ein Lauf.
+
+Glück entscheidet vor allem, *ob* die Idee zündet, weniger, wie weit sie kommt. In den beiden
+Netzen mit Hubs landen die Läufe, die zünden, dicht beieinander: Im skalenfreien Netz bei
+`r pct(lk("scale-free", "b")$p)` liegen vier Fünftel von ihnen zwischen
+`r pct(tk("scale-free", "b")$q10)` und `r pct(tk("scale-free", "b")$q90)`. Wo dieser Haufen liegt,
+hängt an $p$. Bei `r pct(lk("scale-free", "a")$p)` liegt er knapp unter der Hälfte
+(`r pct(tk("scale-free", "a")$q10)` bis `r pct(tk("scale-free", "a")$q90)`), deshalb steht in der
+Tabelle dort fast kein Lauf über 50 %. Im Zufallsnetz und in der kleinen Welt streuen die
+gezündeten Läufe am unteren Ende des steilsten Schritts breiter.
+
+Zwei Arten Glück stecken darin: welcher Punkt startet und wie die Gespräche ausgehen. Startet die
+Idee immer beim selben größten Hub, stirbt sie im skalenfreien und im hierarchischen Netz bei
+diesen Einstellungen in keinem Lauf. Dort liegt das Glück im Startpunkt. Im Zufallsnetz stirbt
+sie auch vom Hub aus bei `r pct(lk("random", "b")$p)` noch in `r pct(lk("random", "b")$hub_lo)`
+der Läufe: Dort liegt es auch in den Gesprächen. In der kleinen Welt haben viele Punkte gleich
+viele Kontakte; der Hub ist dort je Lauf einer von ihnen.
+
+### Sender oder Kette {#sender-oder-kette}
+
+**Die Frage.** Breitet sich eine Idee aus wie eine Sendung, bei der einer vielen erzählt, oder wie
+eine Kette, in der jeder einem weitererzählt? @goel2016 messen das mit der *strukturellen
+Viralität*: dem mittleren Abstand zweier Beteiligter im Baum, wer wen überzeugt hat. Bei `r n`
+Beteiligten hat ein Stern (einer erzählt allen) den Wert `r fmt(star, 1)`, eine Kette (jeder
+erzählt einem) `r num(round(chain))`.
+
+**So liest du das Bild.** Jeder Punkt ist ein Lauf, der mindestens die Hälfte erreicht, eine
+Runde Gespräch, alle Ansteckungskräfte. Start beim größten Hub oder am Rand. Nach rechts der
+erreichte Anteil, nach oben die strukturelle Viralität.
+
+```{r}
+#| label: fig-virality
+#| fig-cap: "Ein Startpunkt, braucht 1 Bekannten, d = 1: strukturelle Viralität gegen erreichten Anteil, Start beim größten Hub oder am Rand. Je Punkt ein Lauf."
+```
+
+| Median der Viralität | Zufall | Kleine Welt | Skalenfrei | Hierarchisch |
+|---|--:|--:|--:|--:|
+| 50 % bis 90 % erreicht, Hub | `r vs("random", "most", "hub")` | `r vs("small-world", "most", "hub")` | `r vs("scale-free", "most", "hub")` | `r vs("hierarchical", "most", "hub")` |
+| 50 % bis 90 % erreicht, Rand | `r vs("random", "most", "edge")` | `r vs("small-world", "most", "edge")` | `r vs("scale-free", "most", "edge")` | `r vs("hierarchical", "most", "edge")` |
+| 90 % und mehr erreicht, Hub | `r vs("random", "all", "hub")` | `r vs("small-world", "all", "hub")` | `r vs("scale-free", "all", "hub")` | `r vs("hierarchical", "all", "hub")` |
+| 90 % und mehr erreicht, Rand | `r vs("random", "all", "edge")` | `r vs("small-world", "all", "edge")` | `r vs("scale-free", "all", "edge")` | `r vs("hierarchical", "all", "edge")` |
+
+**Was das heißt.** Der Hub macht den Baum kaum flacher. Nur im skalenfreien Netz und nur bei
+Läufen, die 90 % und mehr erreichen, liegt er deutlich darunter: `r vs("scale-free", "all", "hub")`
+gegen `r vs("scale-free", "all", "edge")`. Mit drei Runden Gespräch ist es ebenso. Sonst
+unterscheiden sich Hub und Rand um weniger als ein Zehntel. Beide erreichen diese Bereiche im
+Median bei derselben Ansteckungskraft, der Vergleich ist also fair.
+
+Das Netz zählt weit mehr als der Start. In jedem Bereich und von beiden Startpunkten aus sind die
+Bäume im hierarchischen Netz am flachsten, dann folgen skalenfrei und Zufall; in der kleinen Welt
+sind sie mindestens doppelt so tief wie im skalenfreien Netz. Läufe, die 90 % und mehr erreichen,
+haben flachere Bäume als Läufe, die die Hälfte erreichen; sie kommen meist von höherer
+Ansteckungskraft. Kein Baum ist eine Kette: Der tiefste hat `r fmt(max(vir$virality), 1)` und
+liegt näher am Stern als an der Kette.
+
 ## Befund {#befund}
 
 - **Braucht einen Bekannten:** Gesprächsdauer schlägt Ansteckungskraft. Drei Runden bei 10 %
@@ -251,6 +366,10 @@ kleinen Welt bei 10 % früh stecken.
   kleinen Welt.
 - **Braucht drei Bekannte:** Fast nichts verbreitet sich, außer ein sehr starkes Produkt vom
   skalenfreien Hub aus, und dann nur in etwa jedem zweiten Lauf.
+- **Ein einzelner Startpunkt:** Kein Netz kippt bei einem festen $p$; das Mittel steigt über
+  eine Spanne, am schärfsten in der kleinen Welt (`r range_of("small-world")`). Im steilen
+  Bereich entscheidet Glück: Ein Lauf erreicht fast niemanden oder mehr als die Hälfte. Ob sich
+  die Idee wie eine Sendung oder wie eine Kette ausbreitet, hängt am Netz, kaum am Start.
 
 **Was das für ein Produkt heißt.** Ein einfaches Produkt braucht Gesprächsstoff, der lange
 hält; wo es startet, ist zweitrangig (außer am Rand eines Zufallsnetzes, wo der Start oft abgeschnitten ist). Ein Produkt, für das man erst zwei Freunde braucht, braucht
