@@ -8,7 +8,7 @@
 # URLs are identical in both files (tests/film.rs).
 
 title = "How virality works"
-lead = "A film in eight scenes. Each scene runs live in the same model as the spreading page and changes one thing. In between: what studies measured on real networks."
+lead = "A film in eight scenes. Most scenes run live in the same model as the spreading page and change one thing. In between: what studies measured with real people."
 play = "▶ Play film"
 mute = "Mute"
 unmute = "Unmute"
@@ -56,7 +56,7 @@ narration = [
   "In the model the weak idea lands in between: forty-four percent average reach, against thirty-five and fifty-five.",
   "This holds in all four networks.",
 ]
-insight = "Talking longer stands in for persuasiveness: what counts is the total chance per friend."
+insight = "Talking longer works like persuasiveness: what counts is the total chance per friend."
 panels = [
   { kind = "random", role = "random", p = 0.1, theta = 1, d = 3, mode = "dot", run = 11 },
   { kind = "random", role = "random", p = 0.25, theta = 1, d = 1, mode = "dot", run = 143 },
@@ -93,10 +93,10 @@ narration = [
   "In the model the idea never spreads in the random network, even when every conversation convinces.",
   "The small world then reaches everyone: its circles of friends overlap.",
   "In the scale-free network the hub carries it: at fifty percent, to ninety-three on average.",
-  "With three friends needed, almost nothing spreads, except at times from the scale-free hub.",
+  "With three friends needed, almost nothing spreads far, except at times from the scale-free hub.",
   "In Centola's online experiment, a health behaviour likewise spread further and faster in clustered networks than in random ones.",
 ]
-insight = "When an idea needs several advocates, close-knit circles carry it, shortcuts alone do not."
+insight = "When an idea needs several advocates, close-knit circles or a big hub carry it; random shortcuts do not."
 panels = [
   { kind = "random", role = "random", p = 1.0, theta = 2, d = 3, mode = "neighbourhood", run = 0 },
   { kind = "small-world", role = "random", p = 1.0, theta = 2, d = 3, mode = "neighbourhood", run = 0 },
@@ -151,7 +151,7 @@ narration = [
   "False news spread further, faster and deeper than true news, and was more novel. That suggests people more readily share what is new.",
   "In the model, novelty would mean higher contagiousness. In the scale-free network, thirty instead of twenty percent brings forty-nine instead of twenty percent average reach.",
 ]
-insight = "What seems new is shared more readily. On Twitter, that was often what was false."
+insight = "What seems new is shared more readily. On Twitter, false news seemed newer than true news."
 panels = [
   { kind = "scale-free", role = "random", p = 0.2, theta = 1, d = 1, mode = "dot", run = 23 },
   { kind = "scale-free", role = "random", p = 0.3, theta = 1, d = 1, mode = "dot", run = 5 },
@@ -171,7 +171,7 @@ title = "What remains"
 narration = [
   "An idea spreads when conversations carry it on. Whether it takes off is often luck.",
   "Hubs lower the bar. Talking longer works like a stronger idea.",
-  "When an idea needs several advocates, close-knit circles count. The shape of the wave is set mainly by the network.",
+  "When an idea needs several advocates, close-knit circles or a big hub count. The shape of the wave is set mainly by the network.",
 ]
 insight = "Going viral depends not on the idea alone, but on idea, network and chance together."
 

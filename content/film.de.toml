@@ -14,7 +14,7 @@
 #   prüfbare Zahl bleibt figure leer, die Karte zeigt nur Text und Quelle.
 
 title = "Wie Viralität funktioniert"
-lead = "Ein Film in acht Szenen. Jede Szene läuft live im selben Modell wie die Ausbreitungs-Seite und ändert eine Sache. Zwischendurch: was Studien an echten Netzen gemessen haben."
+lead = "Ein Film in acht Szenen. Die meisten Szenen laufen live im selben Modell wie die Ausbreitungs-Seite und ändern eine Sache. Zwischendurch: was Studien mit echten Menschen gemessen haben."
 play = "▶ Film starten"
 mute = "Ton aus"
 unmute = "Ton an"
@@ -62,7 +62,7 @@ narration = [
   "Im Modell landet die schwache Idee dazwischen: im Mittel vierundvierzig Prozent Reichweite, gegen fünfunddreißig und fünfundfünfzig.",
   "Das gilt in allen vier Netzen.",
 ]
-insight = "Langes Gerede ersetzt Überzeugungskraft: Es zählt die Gesamtchance pro Bekanntem."
+insight = "Langes Reden wirkt wie Überzeugungskraft: Es zählt die Gesamtchance pro Bekanntem."
 panels = [
   { kind = "random", role = "random", p = 0.1, theta = 1, d = 3, mode = "dot", run = 11 },
   { kind = "random", role = "random", p = 0.25, theta = 1, d = 1, mode = "dot", run = 143 },
@@ -99,10 +99,10 @@ narration = [
   "Im Modell verbreitet sich die Idee im Zufallsnetz nie, selbst wenn jedes Gespräch überzeugt.",
   "Die kleine Welt erreicht dann alle: Ihre Bekanntenkreise überlappen.",
   "Im skalenfreien Netz trägt der Hub sie, bei fünfzig Prozent im Mittel zu dreiundneunzig Prozent.",
-  "Braucht es drei Bekannte, verbreitet sich fast nichts mehr, außer manchmal vom skalenfreien Hub aus.",
+  "Braucht es drei Bekannte, kommt fast nichts mehr weit, außer manchmal vom skalenfreien Hub aus.",
   "Centola fand Ähnliches im Online-Experiment: Ein Gesundheitsverhalten verbreitete sich in geclusterten Netzen weiter und schneller als in zufälligen.",
 ]
-insight = "Braucht eine Idee mehrere Fürsprecher, tragen dichte Bekanntenkreise sie, Abkürzungen allein nicht."
+insight = "Braucht eine Idee mehrere Fürsprecher, tragen sie dichte Bekanntenkreise oder ein großer Hub, zufällige Abkürzungen nicht."
 panels = [
   { kind = "random", role = "random", p = 1.0, theta = 2, d = 3, mode = "neighbourhood", run = 0 },
   { kind = "small-world", role = "random", p = 1.0, theta = 2, d = 3, mode = "neighbourhood", run = 0 },
@@ -164,7 +164,7 @@ narration = [
   "Falschmeldungen verbreiteten sich weiter, schneller und tiefer als wahre. Sie waren auch neuer. Das deutet darauf hin, dass Menschen Neues eher teilen.",
   "Im Modell entspräche Neuheit einer höheren Ansteckungskraft. Im skalenfreien Netz bringen dreißig statt zwanzig Prozent im Mittel neunundvierzig statt zwanzig Prozent Reichweite.",
 ]
-insight = "Was neu wirkt, wird eher geteilt. Auf Twitter war das oft das Falsche."
+insight = "Was neu wirkt, wird eher geteilt. Auf Twitter wirkten Falschmeldungen neuer als wahre."
 panels = [
   { kind = "scale-free", role = "random", p = 0.2, theta = 1, d = 1, mode = "dot", run = 23 },
   { kind = "scale-free", role = "random", p = 0.3, theta = 1, d = 1, mode = "dot", run = 5 },
@@ -188,8 +188,8 @@ id = "remains"
 title = "Was bleibt"
 narration = [
   "Eine Idee breitet sich aus, wenn Gespräche sie weitertragen. Ob sie zündet, ist oft Glück.",
-  "Hubs senken die Hürde. Langes Gerede wirkt wie eine stärkere Idee.",
-  "Braucht eine Idee mehrere Fürsprecher, zählen dichte Bekanntenkreise. Die Form der Welle bestimmt vor allem das Netz.",
+  "Hubs senken die Hürde. Langes Reden wirkt wie eine stärkere Idee.",
+  "Braucht eine Idee mehrere Fürsprecher, zählen dichte Bekanntenkreise oder ein großer Hub. Die Form der Welle bestimmt vor allem das Netz.",
 ]
 insight = "Ob etwas viral geht, liegt nicht an der Idee allein, sondern an Idee, Netz und Zufall zusammen."
 
