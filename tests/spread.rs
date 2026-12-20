@@ -216,6 +216,7 @@ fn texts_match_across_languages() {
             &t.takeaway,
             &t.source,
             &t.report_link,
+            &t.film_link,
         ] {
             assert!(
                 !s.is_empty() && !s.contains('{') && !s.contains('$'),

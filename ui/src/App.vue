@@ -3,7 +3,7 @@
 // language and state (/en/tour/3/, /de/explore/#ba/distance, /de/structures/small-world/, /de/spreading/random/); completed
 // runs are kept per rule for the compare strip.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchEffect } from 'vue'
-import { LANGS, MODEL_IDS, UI, fill, loadKinds, loadMetrics, loadTexts, siteHref } from './content.js'
+import { LANGS, MODEL_IDS, UI, VOICE_LICENCE, fill, loadKinds, loadMetrics, loadTexts, siteHref } from './content.js'
 import { spread_roles, structure } from './wasm/webcore.js'
 import { structureFacts } from './lib/structures.js'
 import { parseUrl, toPath } from './lib/route.js'
@@ -26,6 +26,7 @@ import ReachChart from './components/ReachChart.vue'
 import TourNav from './components/TourNav.vue'
 import LegalLinks from './components/LegalLinks.vue'
 import RowLink from './components/RowLink.vue'
+import FilmView from './components/FilmView.vue'
 
 const TEXTS = loadTexts()
 const METRICS = loadMetrics()
@@ -36,6 +37,8 @@ const TOTAL = TEXTS.en.story.length
 const SEEN = lawChapters(TEXTS.en.story)
 const OPTS = { chapters: TOTAL, laws: TEXTS.en.laws.length, models: MODEL_IDS, metrics: METRICS, langs: LANGS, kinds: KINDS }
 
+// ?record=1: the film alone, for `make film` (read before the URL is normalised)
+const RECORD = new URLSearchParams(location.search).get('record') === '1'
 const lang = usePersisted('lang', navigator.language.startsWith('de') ? 'de' : 'en', (l) => LANGS.includes(l))
 const mode = usePersisted('mode', 'tour', (m) => MODES.includes(m))
 const chart = usePersisted('chart', false, (b) => typeof b === 'boolean')
@@ -82,6 +85,9 @@ const model = computed(() => (tour.value ? chapter.value.model : (route.value.mo
 const metric = computed(() => (tour.value ? chapter.value.metric : (route.value.metric ?? null))) // null: laws chapter, structures
 const t = computed(() => metric.value && texts.value.metrics[metric.value])
 const film = computed(() => route.value.mode === 'film')
+// scene lengths come from the rendered audio (make voice)
+const durations = shallowRef(null)
+watch(film, (on) => on && !durations.value && fetch('/film/audio/durations.json').then((r) => r.json()).then((d) => (durations.value = d)), { immediate: true })
 const mark = computed(() => (tour.value ? chapter.value.mark : shapes.value ? kind.value.mark : spreading.value || film.value ? 'none' : (t.value.everyday.mark ?? 'none')))
 
 function switchMode(m) {
@@ -203,13 +209,26 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col overflow-x-clip">
-    <button class="ix sr-only z-50 bg-ink px-4 py-2 text-paper focus:not-sr-only focus:absolute focus:left-2 focus:top-2" @click="card.focus()">
+  <FilmView v-if="film && RECORD && durations" :key="lang" record :lang="lang" :ui="ui" :texts="texts" :durations="durations[lang]" />
+  <div v-else class="flex h-dvh flex-col overflow-x-clip">
+    <button class="ix sr-only z-50 bg-ink px-4 py-2 text-paper focus:not-sr-only focus:absolute focus:left-2 focus:top-2" @click="card?.focus()">
       {{ ui.skip }}
     </button>
     <AppHeader :ui="ui" :lang="lang" :mode="route.mode" @mode="switchMode" @lang="switchLang" />
 
-    <main ref="scroller" class="scroll-quiet relative min-h-0 flex-1 overflow-y-auto overflow-x-clip wide:flex wide:overflow-hidden">
+    <main v-if="film" class="scroll-quiet min-h-0 flex-1 overflow-y-auto">
+      <FilmView v-if="durations" :key="lang" :lang="lang" :ui="ui" :texts="texts" :durations="durations[lang]" />
+      <article ref="card" tabindex="-1" class="mx-auto box-content max-w-prose px-6 pb-8 pt-8 outline-none lg:px-10">
+        <h2 class="text-h3 font-semibold tracking-head lg:text-h2">{{ texts.film.title }}</h2>
+        <p class="mt-4 text-lead text-ink2">{{ texts.film.lead }}</p>
+        <nav class="mt-8 flex flex-col border-b border-hair">
+          <RowLink v-for="l in texts.film.closing_links" :key="l.href" :href="siteHref(l.href)">{{ l.label }}</RowLink>
+        </nav>
+        <p class="mt-6 text-note text-muted">{{ ui.voiceCredit }} <a :href="VOICE_LICENCE" class="ix underline decoration-hair underline-offset-4 hover:text-ink">{{ ui.voiceLicence }}</a></p>
+      </article>
+      <LegalLinks :ui="ui" class="mx-auto box-content max-w-prose px-6 pb-8 lg:px-10" />
+    </main>
+    <main v-else ref="scroller" class="scroll-quiet relative min-h-0 flex-1 overflow-y-auto overflow-x-clip wide:flex wide:overflow-hidden">
       <section class="sticky top-0 z-10 flex h-[42svh] flex-col border-b border-hair bg-paper md:h-[45svh] wide:static wide:h-auto wide:min-w-0 wide:flex-1 wide:border-b-0">
         <div class="relative min-h-0 flex-1">
           <p v-if="spreading && sp.result.value" class="caps tnum pointer-events-none absolute right-3 top-2 z-10 bg-paper/85 px-2 py-1 text-note font-semibold">
@@ -294,13 +313,9 @@ watchEffect(() => {
               <nav class="mt-8 flex flex-col border-b border-hair">
                 <RowLink :href="siteHref(spreadTexts.report_link)">{{ ui.report }}</RowLink>
                 <RowLink @click="go({ mode: 'structures', kind: route.kind })">{{ ui.structures }}</RowLink>
+                <RowLink @click="go({ mode: 'film' })">{{ spreadTexts.film_link }}</RowLink>
               </nav>
               <p class="mt-6 text-note text-muted">{{ ui.source }}: {{ spreadTexts.source }}</p>
-            </div>
-            <div v-else-if="film">
-              <h2 class="text-h3 font-semibold tracking-head lg:text-h2">{{ texts.film.title }}</h2>
-              <p class="mt-4 text-lead text-ink2">{{ texts.film.lead }}</p>
-              <div id="film" class="mt-6"></div>
             </div>
             <ExploreCard
               v-else

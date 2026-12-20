@@ -14,6 +14,7 @@ export function timeline(scenes, durations, pause = 1.2) {
 
 /** The scene playing at second `t` and the seconds into it. A pause holds the scene's last frame; past the end, the last scene's full length. */
 export function sceneAt(tl, t) {
+  if (!tl.length) throw new Error('sceneAt: empty timeline')
   let index = tl.findLastIndex((s) => s.start <= t)
   if (index < 0) index = 0
   const { start, end } = tl[index]

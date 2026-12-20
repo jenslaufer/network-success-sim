@@ -47,3 +47,7 @@ test('treeLayout: a lone root sits in the middle; parents sit over their childre
   const l = treeLayout([-1, 0, 0, 1, 1], 0)
   expect(l.get(1).x).toBeCloseTo((l.get(3).x + l.get(4).x) / 2)
 })
+
+test('sceneAt: an empty timeline throws instead of failing on undefined', () => {
+  expect(() => sceneAt([], 0)).toThrow(/empty timeline/)
+})

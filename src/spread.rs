@@ -217,6 +217,8 @@ pub struct Texts {
     pub source: String,
     /// The report in this language, relative to the site root.
     pub report_link: String,
+    /// Label of the link to the film.
+    pub film_link: String,
 }
 
 pub fn texts(lang: &str) -> Texts {

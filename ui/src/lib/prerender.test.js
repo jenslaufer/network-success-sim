@@ -99,7 +99,7 @@ test('a spreading page names its controls, the seed note, lead, takeaway, source
   for (const lang of LANGS) {
     const s = TEXTS[lang].spread
     const html = body(`/${lang}/spreading/scale-free/`)
-    for (const x of [s.title, s.lead, s.takeaway, s.source, s.p_label, s.theta_label, s.d_label, s.reach_label, s.seed_note, s.tap_hint, ...s.theta_help, ...Object.values(s.roles)]) expect(html).toContain(escape(x))
+    for (const x of [s.title, s.lead, s.takeaway, s.source, s.p_label, s.theta_label, s.d_label, s.reach_label, s.seed_note, s.tap_hint, s.film_link, ...s.theta_help, ...Object.values(s.roles)]) expect(html).toContain(escape(x))
     for (const k of KINDS) expect(html).toContain(`href="/${lang}/spreading/${k}/"`)
     expect(html).toContain('aria-current="page"')
     expect(html).not.toContain('<dt') // no term without a description

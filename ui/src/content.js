@@ -6,9 +6,9 @@ export const N = 400
 export const M = 2
 export const LANGS = ['de', 'en']
 export const MODEL_IDS = ['ba', 'er', 'fitness']
-/** The operator's imprint and privacy policy (German law: one click from every page). */
 /** Licence of the English voice "Alba" (CC BY 4.0). */
 export const VOICE_LICENCE = 'https://creativecommons.org/licenses/by/4.0/'
+/** The operator's imprint and privacy policy (German law: one click from every page). */
 export const LEGAL = { imprint: 'https://solytics.de/impressum/', privacy: 'https://solytics.de/datenschutz/' }
 
 /** Volume 2 of the series, opened at its tour in the same language. */
@@ -88,6 +88,13 @@ export const UI = {
     transcript: 'Transkript',
     voiceCredit: 'Stimmen: Deutsch „Thorsten“ (Thorsten Müller, CC0), Englisch „Alba“ (CSTR, University of Edinburgh, CC BY 4.0).',
     voiceLicence: 'Lizenz CC BY 4.0',
+    oneRun: 'ein Lauf',
+    runs: '{n} Läufe',
+    average: 'Durchschnitt',
+    measured: 'Gemessen',
+    insight: 'Erkenntnis',
+    sceneOf: 'Szene {n} von {total}',
+    treeDistance: 'Mittlerer Abstand im Baum',
     seedFrom: 'Start bei',
     pickHint: 'Wo startet die Idee? Tippe auf einen Punkt oder wähle „Start bei“.',
     contact: 'Kontakt',
@@ -187,6 +194,13 @@ export const UI = {
     transcript: 'Transcript',
     voiceCredit: 'Voices: German “Thorsten” (Thorsten Müller, CC0), English “Alba” (CSTR, University of Edinburgh, CC BY 4.0).',
     voiceLicence: 'Licence CC BY 4.0',
+    oneRun: 'one run',
+    runs: '{n} runs',
+    average: 'Average',
+    measured: 'Measured',
+    insight: 'Insight',
+    sceneOf: 'Scene {n} of {total}',
+    treeDistance: 'Mean distance in the tree',
     seedFrom: 'Start at',
     pickHint: 'Where does the idea start? Tap a dot or choose “Start at”.',
     contact: 'contact',

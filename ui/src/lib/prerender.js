@@ -172,6 +172,7 @@ ${takeaway(ui, s.takeaway)}
 <nav class="mt-8 flex flex-col border-b border-hair">
   ${row(siteHref(s.report_link), ui.report)}
   ${row(`/${p.lang}/structures/${k.id}/`, ui.structures)}
+  ${row(`/${p.lang}/film/`, s.film_link)}
 </nav>
 ${source(ui, s.source)}
 </article>`
