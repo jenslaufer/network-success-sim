@@ -1,5 +1,5 @@
-lang	file	url	sha256
-de	de_DE-thorsten-high.onnx	https://huggingface.co/rhasspy/piper-voices/resolve/c6f97394e50f7b497d4c739188a49a0f1b532767/de/de_DE/thorsten/high/de_DE-thorsten-high.onnx	9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1
-de	de_DE-thorsten-high.onnx.json	https://huggingface.co/rhasspy/piper-voices/resolve/c6f97394e50f7b497d4c739188a49a0f1b532767/de/de_DE/thorsten/high/de_DE-thorsten-high.onnx.json	6de734444e4c3f9e33b7ebe2746dbc19b71e85f613e79c65acf623200b99a76a
-en	en_GB-alba-medium.onnx	https://huggingface.co/rhasspy/piper-voices/resolve/c6f97394e50f7b497d4c739188a49a0f1b532767/en/en_GB/alba/medium/en_GB-alba-medium.onnx	1f9da809b6da1ef4190bb5dd6cce4f4af803274539e9cf9e0693085150bac3d7
-en	en_GB-alba-medium.onnx.json	https://huggingface.co/rhasspy/piper-voices/resolve/c6f97394e50f7b497d4c739188a49a0f1b532767/en/en_GB/alba/medium/en_GB-alba-medium.onnx.json	ed4b1f015a8aae5eb26d4bdeed7b712c660f5698a0dd954aa6df9c8be60b900b
+lang	file	url	sha256	licence
+de	de_DE-thorsten-high.onnx	https://huggingface.co/rhasspy/piper-voices/resolve/c6f97394e50f7b497d4c739188a49a0f1b532767/de/de_DE/thorsten/high/de_DE-thorsten-high.onnx	9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1	CC0-1.0
+de	de_DE-thorsten-high.onnx.json	https://huggingface.co/rhasspy/piper-voices/resolve/c6f97394e50f7b497d4c739188a49a0f1b532767/de/de_DE/thorsten/high/de_DE-thorsten-high.onnx.json	6de734444e4c3f9e33b7ebe2746dbc19b71e85f613e79c65acf623200b99a76a	CC0-1.0
+en	en_GB-alba-medium.onnx	https://huggingface.co/rhasspy/piper-voices/resolve/c6f97394e50f7b497d4c739188a49a0f1b532767/en/en_GB/alba/medium/en_GB-alba-medium.onnx	1f9da809b6da1ef4190bb5dd6cce4f4af803274539e9cf9e0693085150bac3d7	CC-BY-4.0
+en	en_GB-alba-medium.onnx.json	https://huggingface.co/rhasspy/piper-voices/resolve/c6f97394e50f7b497d4c739188a49a0f1b532767/en/en_GB/alba/medium/en_GB-alba-medium.onnx.json	ed4b1f015a8aae5eb26d4bdeed7b712c660f5698a0dd954aa6df9c8be60b900b	CC-BY-4.0
