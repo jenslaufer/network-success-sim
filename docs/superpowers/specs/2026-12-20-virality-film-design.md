@@ -20,19 +20,18 @@ The film explains how virality works. It is not a "how to go viral" guide. Each 
 - **Links to the film:** from the spreading page ("Als Film ansehen" / "Watch as a film") and from the header nav next to "Ausbreitung".
 - DE and EN change together, as everywhere in the project.
 
-## Scenes (draft order; the builder may merge or reorder once the runs are in)
+## Scenes (from the runs, agreed with Jens 2026-12-20; settings in `2026-12-20-virality-film-findings.md`)
 
 Each model scene states its setting on screen: structure, start, p, θ, d.
 
-1. **Hook: same idea, two fates.** Two runs side by side that differ in one setting. One reaches most of the network; the other dies after a few dots.
-2. **The tipping point.** θ = 1. Raise p in small steps across the critical value. Below it the idea dies out; above it, it suddenly reaches a large share. The reach-vs-p curve from the report appears next to the network.
-3. **Hubs lower the bar.** The same weak idea in a random network and in a scale-free one. With hubs it already spreads at a lower p (Pastor-Satorras & Vespignani 2001; in finite networks a lower threshold, not zero).
-4. **Duration beats strength.** Three rounds at 10 % carry further than one round at 20 %, in every network (report finding).
-5. **Luck.** The same settings, 50 runs with different seeds, shown as a strip of outcomes or a histogram. Most runs stay small and a few explode. Success is not predictable from the product alone. Reality card: Salganik, Dodds & Watts 2006 (MusicLab): the same songs ranked very differently across independent worlds.
-6. **Complex contagion.** θ = 2 and θ = 3. Word of mouth collapses: the random network never spreads at θ = 2. Clustering, or a hub in a scale-free market, rescues it (report finding). Reality card: Centola 2010.
-7. **Broadcast or chain.** Two runs that reach about the same number of dots. One spreads from a hub in one big step (a broadcast): a flat, star-shaped tree. The other spreads person to person: a deep chain. The film draws the two "who told whom" trees and their structural virality. Reality card: Goel, Anderson, Hofman & Watts 2016. Most large online cascades are broadcast-like, and true chains are rare. A further card: Goel, Watts & Goldstein 2012, most cascades stop after one step.
-8. **Novelty travels.** Reality card: Vosoughi, Roy & Aral 2018. False news spread farther, faster and deeper than true news; the authors link this to novelty. Back in the model this means a higher p, so scene 2's curve explains the effect.
-9. **What remains.** Three or four sentences that sum up the film, then links to the spreading page (to try it yourself) and the report.
+1. **Same idea, two fates.** Scale-free, random start, p = 25 %, d = 1: run 3 dies at once, run 0 reaches 61 %. Only chance differs (the caption says the random start is part of that chance).
+2. **Hubs lower the bar.** p = 20 %: scale-free and hierarchical spread, random barely, small world not at all.
+3. **Duration beats strength.** 10 % for three rounds beats 20 % for one round, in every network.
+4. **Luck and the tipping point.** 200 runs at the top of the steep range: almost all end at "nobody" or "more than half". In 625 dots the average rises gently; the switch sits in each run. Reality card: Salganik, Dodds & Watts 2006 (MusicLab).
+5. **Complex contagion.** θ = 2: the random network never spreads, the small world reaches everyone at p = 100 %, the scale-free hub carries it. θ = 3: almost nothing. Reality card: Centola 2010.
+6. **The network shapes the wave.** Who-told-whom trees: flat in the hierarchical network, a long chain in the small world; the start barely matters. A real broadcast (one account, millions of followers) is beyond 625 dots, so the scene says so. Reality cards: Goel et al. 2016; Goel, Watts & Goldstein 2012.
+7. **Novelty travels.** Reality card: Vosoughi, Roy & Aral 2018; back in the model, novelty means a higher p.
+8. **What remains.** Three or four sentences, then links to the spreading page and the report (`#kipppunkt`, `#glueck`, `#sender-oder-kette`; the English report uses the same anchors).
 
 ## Model changes
 
