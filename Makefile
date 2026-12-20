@@ -18,7 +18,8 @@ sim:
 	  && for s in $(SEEDS); do cargo run -q --release -- --model fitness --seed $$s --out data/fitness/nodes_seed$$s.csv; done \
 	  && for m in ba er fitness; do for s in $(SEEDS); do cargo run -q --release -- --model $$m --n 10000 --m 3 --seed $$s \
 	       --out data/robust/$${m}_nodes_seed$$s.csv --attack data/robust/$${m}_attack_seed$$s.csv; done; done \
-	  && cargo run -q --release --bin spread'
+	  && cargo run -q --release --bin spread \
+	  && cargo run -q --release --bin film'
 
 # Reports in German (analysis/*.qmd) and English (analysis/en/*.qmd); code in analysis/R/
 # Only these reports are published; a stale or renamed one in analysis/ never reaches web/.

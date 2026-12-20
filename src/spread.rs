@@ -181,7 +181,7 @@ pub fn structural_virality(s: &Spread) -> Option<f64> {
             children[*p as usize].push(v);
         }
     }
-    // Preorder by DFS; reversed, every child precedes its parent.
+    // Preorder in queue (BFS) order; reversed, every child precedes its parent.
     let mut order = vec![root];
     let mut i = 0;
     while i < order.len() {
