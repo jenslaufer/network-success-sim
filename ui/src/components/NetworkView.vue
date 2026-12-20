@@ -6,7 +6,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { forceSimulation, forceLink, forceManyBody, forceX, forceY } from 'd3-force'
 import { format } from '../content.js'
 import { hubLabel, marks } from '../lib/marks.js'
-import { centring, fitView } from '../lib/fit.js'
+import { centring, easeView, fitView } from '../lib/fit.js'
 import { paintNetwork, palette, qualityScale } from '../lib/draw.js'
 import { needsDraw, settled } from '../lib/frames.js'
 
@@ -34,6 +34,7 @@ let mk = { outline: new Set(), hub: null }
 let dirty = true
 let fadingUntil = 0 // newest link still fading until then
 let easing = true // the view still eases towards its fit
+let snap = true // a new run: the first frame shows its fit, not the default view
 const layout = forceSimulation()
   .force('link', forceLink().distance(18))
   .force('charge', forceManyBody().strength(-35).distanceMax(250))
@@ -50,6 +51,7 @@ function sync(g) {
     seen = new Map()
     newest = { node: null, edges: [] }
     tip.value = null
+    snap = true
   }
   const e = g.edges
   const anchor = new Map() // newcomer -> a neighbour that already has a position
@@ -90,7 +92,7 @@ const scale = () => Math.min(1.6, Math.max(1, Math.min(box.value.clientWidth, bo
 
 /** Fill the box: shape the cloud like it, then fit; ease so growth and resizes do not jump. */
 function fit(w, h, f) {
-  if (!nodes.length) return
+  if (!nodes.length || !w || !h) return
   if (w !== box0[0] || h !== box0[1]) {
     box0 = [w, h]
     const k = centring(w, h)
@@ -104,7 +106,8 @@ function fit(w, h, f) {
     y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y)
   }
   const target = fitView({ x0, y0, x1, y1 }, w, h, { pad: 14 * f, top: 28 })
-  for (const k of ['sx', 'sy', 'x', 'y']) view[k] = reduced ? target[k] : view[k] + (target[k] - view[k]) * 0.15
+  view = easeView(view, target, reduced || snap)
+  snap = false
   easing = !settled(view, target)
 }
 

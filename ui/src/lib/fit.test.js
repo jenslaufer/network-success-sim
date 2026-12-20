@@ -51,3 +51,12 @@ test('centring forces shape the cloud like the box: weaker sideways when wide', 
   const extreme = centring(2000, 100)
   expect(extreme.x / extreme.y).toBeCloseTo(1 / 6.25) // aspect capped at 2.5
 })
+
+test('easeView: a new run starts on its fit (no frame from the default view); later frames ease 15 % of the way', async () => {
+  const { easeView } = await import('./fit.js')
+  const target = { sx: 2, sy: 3, x: 400, y: 300 }
+  expect(easeView({ sx: 1, sy: 1, x: 0, y: 0 }, target, true)).toEqual(target)
+  const v = easeView({ sx: 1, sy: 1, x: 0, y: 0 }, target, false)
+  expect(v.sx).toBeCloseTo(1.15)
+  expect(v.x).toBeCloseTo(60)
+})
