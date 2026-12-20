@@ -330,11 +330,16 @@ share reached, upward the structural virality.
 | 90% or more reached, hub | `r vs("random", "all", "hub")` | `r vs("small-world", "all", "hub")` | `r vs("scale-free", "all", "hub")` | `r vs("hierarchical", "all", "hub")` |
 | 90% or more reached, edge | `r vs("random", "all", "edge")` | `r vs("small-world", "all", "edge")` | `r vs("scale-free", "all", "edge")` | `r vs("hierarchical", "all", "edge")` |
 
-**What it means.** The hub makes the tree hardly flatter. Only in the scale-free network, and
-only for runs that reach 90% or more, is it clearly lower: `r vs("scale-free", "all", "hub")`
-against `r vs("scale-free", "all", "edge")`. With three rounds of conversation it is the same.
-Otherwise hub and edge differ by less than a tenth. Both reach these ranges at the same median
-contagion strength, so the comparison is fair.
+**What it means.** The hub makes the tree hardly flatter. For a fair comparison, hub and edge
+are set side by side here per network, range and conversation length (one or three rounds) at
+the *same* contagion strength, wherever both have at least 10 runs. Only in the scale-free
+network, and only for runs that reach 90% or more, is the hub's tree clearly flatter at every
+$p$, by `r g_range("scale-free", "all")` (one round, median over all $p$: `r vs("scale-free", "all", "hub")`
+against `r vs("scale-free", "all", "edge")`). For 50% to 90% it is
+`r g_range("scale-free", "most")` there. In the random and the hierarchical network hub and edge
+differ by at most `r pct(max(abs(g_of(c("random", "hierarchical")))))` per $p$, mostly in the
+hub's favour. In the
+small world there is no difference worth naming.
 
 The network matters far more than the start. In each range and from both starts, the trees are
 flattest in the hierarchical network, followed by scale-free and random; in the small world they
@@ -358,8 +363,8 @@ the chain.
 - **Needs three friends:** almost nothing spreads, except a very strong product from the
   scale-free hub, and then only in about every other run.
 - **A single starting dot:** no network tips at one fixed $p$; the mean climbs over a range,
-  most sharply in the small world (`r range_of("small-world")`). In the steep range luck decides:
-  a run reaches almost nobody or more than half. Whether the idea spreads like a broadcast or
+  most sharply in the small world (`r range_of("small-world")`). At the top of the steep range luck
+  decides: a run reaches almost nobody or more than half. Whether the idea spreads like a broadcast or
   like a chain depends on the network, hardly on the start.
 
 **What this means for a product.** A simple product needs something to talk about that lasts;

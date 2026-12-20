@@ -339,11 +339,16 @@ erreichte Anteil, nach oben die strukturelle Viralität.
 | 90 % und mehr erreicht, Hub | `r vs("random", "all", "hub")` | `r vs("small-world", "all", "hub")` | `r vs("scale-free", "all", "hub")` | `r vs("hierarchical", "all", "hub")` |
 | 90 % und mehr erreicht, Rand | `r vs("random", "all", "edge")` | `r vs("small-world", "all", "edge")` | `r vs("scale-free", "all", "edge")` | `r vs("hierarchical", "all", "edge")` |
 
-**Was das heißt.** Der Hub macht den Baum kaum flacher. Nur im skalenfreien Netz und nur bei
-Läufen, die 90 % und mehr erreichen, liegt er deutlich darunter: `r vs("scale-free", "all", "hub")`
-gegen `r vs("scale-free", "all", "edge")`. Mit drei Runden Gespräch ist es ebenso. Sonst
-unterscheiden sich Hub und Rand um weniger als ein Zehntel. Beide erreichen diese Bereiche im
-Median bei derselben Ansteckungskraft, der Vergleich ist also fair.
+**Was das heißt.** Der Hub macht den Baum kaum flacher. Damit der Vergleich fair ist, stehen
+Hub und Rand hier je Netz, Bereich und Gesprächsdauer (eine oder drei Runden) bei *derselben*
+Ansteckungskraft nebeneinander, wo beide mindestens 10 Läufe haben. Nur im skalenfreien Netz und
+nur bei Läufen, die 90 % und mehr erreichen, ist der Baum des Hubs bei jedem $p$ deutlich flacher,
+um `r g_range("scale-free", "all")` (eine Runde, Median über alle $p$: `r vs("scale-free", "all", "hub")`
+gegen `r vs("scale-free", "all", "edge")`). Bei 50 % bis 90 % sind es dort
+`r g_range("scale-free", "most")`. Im Zufallsnetz und im hierarchischen Netz unterscheiden sich Hub
+und Rand je $p$ um höchstens `r pct(max(abs(g_of(c("random", "hierarchical")))))`, meist zugunsten
+des Hubs.
+In der kleinen Welt gibt es keinen nennenswerten Unterschied.
 
 Das Netz zählt weit mehr als der Start. In jedem Bereich und von beiden Startpunkten aus sind die
 Bäume im hierarchischen Netz am flachsten, dann folgen skalenfrei und Zufall; in der kleinen Welt
@@ -367,8 +372,8 @@ liegt näher am Stern als an der Kette.
 - **Braucht drei Bekannte:** Fast nichts verbreitet sich, außer ein sehr starkes Produkt vom
   skalenfreien Hub aus, und dann nur in etwa jedem zweiten Lauf.
 - **Ein einzelner Startpunkt:** Kein Netz kippt bei einem festen $p$; das Mittel steigt über
-  eine Spanne, am schärfsten in der kleinen Welt (`r range_of("small-world")`). Im steilen
-  Bereich entscheidet Glück: Ein Lauf erreicht fast niemanden oder mehr als die Hälfte. Ob sich
+  eine Spanne, am schärfsten in der kleinen Welt (`r range_of("small-world")`). Oben im
+  steilen Bereich entscheidet Glück: Ein Lauf erreicht fast niemanden oder mehr als die Hälfte. Ob sich
   die Idee wie eine Sendung oder wie eine Kette ausbreitet, hängt am Netz, kaum am Start.
 
 **Was das für ein Produkt heißt.** Ein einfaches Produkt braucht Gesprächsstoff, der lange

@@ -229,6 +229,18 @@ vir <- one |>
 vmed <- vir |> summarise(v = median(virality), p = median(p), n = n(), .by = c(kind, band, role))
 vm <- \(k, b, r) vmed$v[vmed$kind == k & vmed$band == b & vmed$role == r]
 vs <- \(k, b, r) fmt(vm(k, b, r), 1)
+# fair comparison: hub against edge within the same kind, d, band and p (at least 10 runs each);
+# g = how much flatter the hub's tree is, as a share of the edge's median
+strat <- one |>
+  filter(role %in% c("hub", "edge"), !is.na(virality), reach >= 0.5) |>
+  mutate(band = if_else(reach >= 0.9, "all", "most")) |>
+  summarise(v = median(virality), n = n(), .by = c(kind, d, band, p, role)) |>
+  pivot_wider(names_from = role, values_from = c(v, n)) |>
+  filter(n_hub >= 10, n_edge >= 10) |>
+  mutate(g = (v_edge - v_hub) / v_edge)
+g_of <- \(k, b = c("most", "all")) strat$g[strat$kind %in% k & strat$band %in% b]
+# "11–19 %" for a set of strata
+g_range <- \(k, b = c("most", "all")) str_glue("{pct(min(g_of(k, b)))}–{pct(max(g_of(k, b)))}")
 # reference trees with n dots: a star (one tells everyone) and a chain (each tells one)
 star <- 2 * (n - 1) / n
 chain <- (n + 1) / 3
@@ -256,7 +268,7 @@ for (k in ks) with(lk(k, "b"), stopifnot(lo >= 0.15, hi >= 0.5, 1 - lo - hi < 0.
 # they stay under half
 for (k in c("scale-free", "hierarchical")) {
   x <- took[took$kind == k, ] |> arrange(at)
-  stopifnot(all(x$q90 - x$q10 < 0.1), !is.unsorted(x$q10), all(diff(x$q10) > 0))
+  stopifnot(all(x$q90 - x$q10 < 0.1), all(diff(x$q10) > 0))
 }
 stopifnot(tk("scale-free", "a")$q90 < 0.5)
 # random network and small world: at the low end of the steepest step they spread wider
@@ -271,17 +283,15 @@ for (k in c("random", "scale-free", "hierarchical")) stopifnot(n_distinct(one$do
 stopifnot(all(luck$hub_lo[luck$kind %in% c("scale-free", "hierarchical")] == 0), lk("random", "b")$hub_lo > 0.1)
 # in the small world many dots share the highest degree: the hub varies between runs
 stopifnot(n_distinct(one$dot[one$kind == "small-world" & one$role == "hub"]) > 1)
-# hub and edge runs in each band come from the same median p
-stopifnot(vmed |> summarise(same = n_distinct(p) == 1, .by = c(kind, band)) |> pull(same) |> all())
-# the hub's tree is clearly flatter (by more than a tenth) only in the scale-free network for
-# runs that reach almost all; everywhere else hub and edge differ by less than a tenth
-gap <- vmed |> summarise(g = (v[role == "edge"] - v[role == "hub"]) / v[role == "edge"], .by = c(kind, band))
-stopifnot(gap$g[gap$kind == "scale-free" & gap$band == "all"] > 0.1,
-          all(abs(gap$g[!(gap$kind == "scale-free" & gap$band == "all")]) < 0.1))
-# … and the same holds with three rounds of talk
-v3 <- one |> filter(d == 3, kind == "scale-free", reach >= 0.9, !is.na(virality)) |>
-  summarise(v = median(virality), .by = role)
-stopifnot(v3$v[v3$role == "hub"] < 0.9 * v3$v[v3$role == "edge"])
+# stratified by p, for d = 1 and d = 3: every kind and band has strata to compare
+stopifnot(nrow(distinct(strat, kind, d, band)) == length(ks) * 2 * 2)
+# scale-free: the hub's tree is flatter at every p, by more than a tenth for runs reaching 90 % or
+# more; random and hierarchical: hub and edge differ by little (at most about a tenth), mostly in the
+# hub's favour; small world: no difference worth naming (under 5 %)
+stopifnot(all(g_of("scale-free", "all") > 0.1), all(g_of("scale-free", "most") > 0),
+          all(abs(g_of(c("random", "hierarchical"))) < 0.11),
+          mean(g_of(c("random", "hierarchical")) > 0) > 0.8,
+          all(abs(g_of("small-world")) < 0.05))
 # the network matters more than the start: in both bands and from both starts the order is
 # hierarchical < scale-free < random < small world, and the small world's trees are at least
 # twice as deep as the scale-free ones
