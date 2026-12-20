@@ -43,13 +43,14 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test('start plays scene 1 from 0 and the clock follows performance.now()', () => {
+test('start plays scene 1 from 0 and the clock follows performance.now() from the start call', () => {
   film.start()
   expect(made.map((a) => a.src)).toEqual(['/audio/a.mp3'])
   expect(made[0].paused).toBe(false)
   tick(1000)
+  expect(film.t.value).toBeCloseTo(1)
   tick(3500)
-  expect(film.t.value).toBeCloseTo(2.5)
+  expect(film.t.value).toBeCloseTo(3.5)
 })
 
 test('seek(i) pauses the current audio and starts scene i at 0', () => {
@@ -151,6 +152,14 @@ test('start muted (recording) plays muted from the first frame', () => {
   tick(0)
   tick(1000)
   expect(film.t.value).toBeCloseTo(1)
+})
+
+test('start marks the clock start on globalThis.__filmStart (the recorder aligns the audio with it)', () => {
+  tick(0)
+  clock = 750
+  film.start({ muted: true })
+  expect(globalThis.__filmStart).toBe(750)
+  delete globalThis.__filmStart
 })
 
 test('captionAt: entries share the audio by length, the insight comes last and stays through the pause', () => {

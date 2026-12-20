@@ -209,7 +209,10 @@ watchEffect(() => {
 </script>
 
 <template>
-  <FilmView v-if="film && RECORD && durations" :key="lang" record :lang="lang" :ui="ui" :texts="texts" :durations="durations[lang]" />
+  <!-- record mode never shows the site: a blank page until durations.json is in -->
+  <template v-if="film && RECORD">
+    <FilmView v-if="durations" :key="lang" record :lang="lang" :ui="ui" :texts="texts" :durations="durations[lang]" />
+  </template>
   <div v-else class="flex h-dvh flex-col overflow-x-clip">
     <button class="ix sr-only z-50 bg-ink px-4 py-2 text-paper focus:not-sr-only focus:absolute focus:left-2 focus:top-2" @click="card?.focus()">
       {{ ui.skip }}

@@ -2,7 +2,7 @@
 // The film: a 1920×1080 stage scaled to fit its box, scene title, the caption band (the current narration entry, then the
 // insight), and a control bar that shows on pointer move and hides after 2 s. On small stages (phones) title and caption move
 // below the stage in page type. `record` (?record=1): no controls, starts muted without a click, `data-film-done="1"` at the end,
-// the timeline on `window.__filmTimeline`.
+// the timeline on `window.__filmTimeline`, the clock start (performance.now()) on `window.__filmStart`.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { fill, siteHref } from '../content.js'
 import { captionAt, useFilm } from '../composables/useFilm.js'

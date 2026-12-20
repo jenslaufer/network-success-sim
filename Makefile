@@ -4,7 +4,7 @@ SEEDS := 1 2 3 4 5
 # Public site repo: receives only web/, served by GitHub Pages at https://network.solytics.de
 SITE_REPO ?= git@github.com:Solytics/network-success-sim-site.git
 
-.PHONY: image test sim report voice web publish up url down
+.PHONY: image test sim report voice web film publish up url down
 
 image:
 	docker compose --profile dev build
@@ -44,6 +44,12 @@ web:
 	  && wasm-opt -Oz --strip-debug --strip-producers -o ../ui/src/wasm/webcore_bg.wasm ../ui/src/wasm/webcore_bg.wasm'
 	cd ui && npm ci && npm test && rm -rf ../web/assets ../web/mathjax && npm run build && node scripts/prerender.mjs \
 	  && cp -r node_modules/mathjax/es5 ../web/mathjax && node scripts/check-site.mjs
+
+# The film as MP4 (1920×1080, 30 fps): records the built web/ in Chromium and lays the voice under it → film/virality.<lang>.mp4.
+# Needs `make voice` and `make web` first; takes about the film's length per language.
+film:
+	docker compose --profile dev build film
+	docker compose run --rm film de en
 
 # Clean main at origin/main only; builds reports and app from an empty web/, then replaces the site
 # repo's content with web/. Commits as Jens (GitHub noreply address), never the machine identity.

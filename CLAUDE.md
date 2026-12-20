@@ -6,6 +6,7 @@ Barabási's network findings as agent-based simulation (krABMaga), watched in a 
 
 - `make test` – Rust tests (Docker). `make sim` – headless runs → `data/ba/`. `make report` – Quarto/R on the host; renders German and English, copies HTML to `web/reports/` and `web/reports/en/` (served with the web app).
 - `make web` – wasm core (`webcore/`, Docker) + UI tests, build, prerender and site check (`ui/`, Node on the host) → `web/`. `make up` – nginx on 127.0.0.1:8788 + Cloudflare quick tunnel; `make url` – phone address; `make down`.
+- `make film` – after `make voice` and `make web`: MP4s in `film/` (Docker, Playwright + ffmpeg, ~11 min for both languages).
 
 ## Rules
 

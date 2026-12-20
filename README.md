@@ -59,6 +59,7 @@ make sim      # BA and fitness, N=100,000, m=3, seeds 1–5 → data/ba/, data/f
               # BA + ER edge lists, N=10,000 → data/metrics/; attack runs, 3 models × 5 seeds → data/robust/
 make report   # analysis/*.html and analysis/en/*.html → web/reports/ and web/reports/en/
 make web      # web app → web/ (wasm core in Docker, UI tests + build with Node on the host)
+make film     # after voice + web: the film recorded to film/virality.{de,en}.mp4 (Docker, ~6 min per language)
 make publish  # clean main only: report + web → the public site repo (see Deploy)
 make up       # web app: http://127.0.0.1:8788 + HTTPS tunnel
 make url      # tunnel address for the phone (new on every restart)
@@ -162,6 +163,8 @@ The more concentrated the hubs, the faster an attack breaks the network. Molloy�
 ## Film voice-over
 
 `make voice` writes the film's narration texts (`film/narration/`), renders them with Piper in Docker (`voice/`) and encodes `web/film/audio/<lang>/<scene>.mp3` (mono, 96 kbit/s) plus `durations.json`. Models are downloaded into `voice/models/` (git-ignored) at a pinned `piper-voices` revision and checked against the sha256 in `voice/voices.tsv`; a mismatch fails.
+
+`make film` records the built film page (`/<lang>/film/?record=1`) at 1920×1080 with Playwright's Chromium in Docker (`film/Dockerfile`, served by `ui/scripts/serve.mjs`), then `ui/scripts/record-film.mjs` cuts the lead-in up to the film clock's start (`window.__filmStart`), lays each scene's mp3 at its timeline start and encodes `film/virality.<lang>.mp4` (H.264 30 fps + AAC; git-ignored). The npm `playwright` version in the Dockerfile must equal the image tag.
 
 | Language | Voice | Licence | Source |
 |---|---|---|---|

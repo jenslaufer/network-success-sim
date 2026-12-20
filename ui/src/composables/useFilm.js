@@ -97,6 +97,8 @@ export function useFilm({ scenes, durations, src, audio = (s) => new Audio(s), p
     started.value = true
     muted.value = m
     play()
+    // the clock runs from here; the recorder places the audio by this instant
+    last = globalThis.__filmStart = performance.now()
     frame ??= requestAnimationFrame(tick)
   }
   function play() {
