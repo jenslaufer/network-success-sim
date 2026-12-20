@@ -40,6 +40,10 @@ watched in a browser app in German and English.
 | `content/laws.{de,en}.toml` | Barabási's five laws of success, and what each model shows of them live |
 | `content/story.{de,en}.toml` | the six tour chapters: rule, question, network mark, laws, title, lead, takeaway, source |
 | `content/spread.{de,en}.toml` | spreading page: controls, run labels, lead and takeaway (rounded report findings; update them when the runs change) |
+| `src/film.rs`, `src/bin/film.rs` | film runs: settings grid, one run per setting and seed, narration texts; headless sweep → `data/film/runs.csv` (also run by `make sim`); `--narration DIR` writes the texts for `make voice` |
+| `content/film.{de,en}.toml` | film scenes, captions and narration (rounded report findings; update them when the runs change) |
+| `voice/` | Piper in Docker: pinned voices (`voices.tsv`, sha256) → `web/film/audio/` |
+| `film/` | `Dockerfile` (Playwright + ffmpeg), narration texts, recorded `virality.{de,en}.mp4` (git-ignored) |
 | `analysis/references.bib` | bibliography shared by all reports |
 | `tests/` | model, metric and text tests |
 | `analysis/ba_powerlaw.qmd` | step 1 report: power-law fit |
@@ -47,7 +51,7 @@ watched in a browser app in German and English.
 | `analysis/fitness.qmd` | step 2 report: growth exponent per fitness, who becomes a hub, overtaking |
 | `analysis/robustness.qmd` | step 2 report: failure vs. attack for BA, ER and fitness |
 | `analysis/spread.qmd` | spreading report: reach by structure, start place, p, θ and d |
-| `analysis/en/` | the same five reports in English |
+| `analysis/en/` | the same five reports in English (they use the German section anchors, e.g. `#kipppunkt`, `#glueck`, `#sender-oder-kette`) |
 | `analysis/R/` | report code, one `## ---- label` section per chunk; `common.R` holds the language helpers (`tr`, `fmt`, `num`, `pct`) |
 
 ## Usage
@@ -59,8 +63,9 @@ make sim      # BA and fitness, N=100,000, m=3, seeds 1–5 → data/ba/, data/f
               # BA + ER edge lists, N=10,000 → data/metrics/; attack runs, 3 models × 5 seeds → data/robust/
 make report   # analysis/*.html and analysis/en/*.html → web/reports/ and web/reports/en/
 make web      # web app → web/ (wasm core in Docker, UI tests + build with Node on the host)
-make film     # after voice + web: the film recorded to film/virality.{de,en}.mp4 (Docker, ~6 min per language)
-make publish  # clean main only: report + web → the public site repo (see Deploy)
+make voice    # narration → web/film/audio/ (Piper in Docker)
+make film     # after voice + web: the film recorded to film/virality.{de,en}.mp4 (Docker, real time, ~5 min per language)
+make publish  # clean main only: report + voice + web → the public site repo (see Deploy)
 make up       # web app: http://127.0.0.1:8788 + HTTPS tunnel
 make url      # tunnel address for the phone (new on every restart)
 make down
@@ -96,6 +101,7 @@ model in `src/`, run `make sim` before publishing, or the site shows numbers fro
 | `/en/explore/`, `/de/explore/` | Explore; rule and question in the hash (`#ba/distance`) |
 | `/en/structures/<kind>/`, `/de/structures/<kind>/` | the four structures |
 | `/en/spreading/<kind>/`, `/de/spreading/<kind>/` | spreading of an idea on each structure |
+| `/en/film/`, `/de/film/` | the virality film: player with voice-over and a credit line for the voices |
 | `/reports/<r>.html`, `/reports/en/<r>.html` | the five reports in German and English |
 
 Every page URL is a prerendered `index.html` (status 200): `ui/scripts/prerender.mjs` runs one fixed-seed
@@ -162,11 +168,13 @@ The more concentrated the hubs, the faster an attack breaks the network. Molloy�
 
 ## Film voice-over
 
-`make voice` writes the film's narration texts (`film/narration/`), renders them with Piper in Docker (`voice/`) and encodes `web/film/audio/<lang>/<scene>.mp3` (mono, 96 kbit/s) plus `durations.json`. Models are downloaded into `voice/models/` (git-ignored) at a pinned `piper-voices` revision and checked against the sha256 in `voice/voices.tsv`; a mismatch fails.
+`make voice` writes the film's narration texts (`film/narration/`), renders them with Piper in Docker (`voice/`) and encodes `web/film/audio/<lang>/<scene>.mp3` (mono, 96 kbit/s) plus `durations.json`. Models are downloaded into `voice/models/` (git-ignored) at a pinned `piper-voices` revision and checked against the sha256 in `voice/voices.tsv`; a mismatch fails. Piper output varies slightly per render, so every `make voice` regenerates `durations.json`.
 
 `make film` records the built film page (`/<lang>/film/?record=1`) at 1920×1080 with Playwright's Chromium in Docker (`film/Dockerfile`, served by `ui/scripts/serve.mjs`), then `ui/scripts/record-film.mjs` cuts the lead-in up to the film clock's start (`window.__filmStart`), lays each scene's mp3 at its timeline start and encodes `film/virality.<lang>.mp4` (H.264 30 fps + AAC; git-ignored). The npm `playwright` version in the Dockerfile must equal the image tag.
 
 | Language | Voice | Licence | Source |
 |---|---|---|---|
 | de | `de_DE-thorsten-high` | CC0 | https://github.com/thorstenMueller/Thorsten-Voice |
-| en | `en_GB-alba-medium` | CC BY 4.0 (credit the Alba voice, CSTR, University of Edinburgh) | https://datashare.ed.ac.uk/handle/10283/3270 |
+| en | `en_GB-alba-medium` | CC BY 4.0 (credit: Alba voice, CSTR, University of Edinburgh) | https://datashare.ed.ac.uk/handle/10283/3270 |
+
+The film page shows this credit under the player.
