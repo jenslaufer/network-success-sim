@@ -54,17 +54,19 @@ panels = [
 
 [[scenes]]
 id = "duration"
-title = "Dauer schlägt Stärke"
+title = "Dauer wirkt wie Stärke"
 narration = [
-  "Zwei Ideen im Zufallsnetz. Die erste überzeugt mit zwanzig Prozent, aber man redet nur eine Runde darüber.",
-  "Die zweite überzeugt mit zehn Prozent, bleibt aber drei Runden im Gespräch.",
-  "Im Modell erreicht die erste im Mittel zehn Prozent der Punkte, die zweite vierundvierzig.",
+  "Drei Ideen im Zufallsnetz. Die erste überzeugt nur mit zehn Prozent, bleibt aber drei Runden im Gespräch.",
+  "Die anderen werden eine Runde lang erzählt, mit fünfundzwanzig und mit dreißig Prozent.",
+  "Drei Runden zu zehn Prozent geben jedem Bekannten zusammen etwa siebenundzwanzig Prozent Chance.",
+  "Im Modell landet die schwache Idee dazwischen: im Mittel vierundvierzig Prozent Reichweite, gegen fünfunddreißig und fünfundfünfzig.",
   "Das gilt in allen vier Netzen.",
 ]
-insight = "Gesprächsstoff, der lange hält, trägt weiter als ein kurzer starker Eindruck."
+insight = "Langes Gerede ersetzt Überzeugungskraft: Es zählt die Gesamtchance pro Bekanntem."
 panels = [
-  { kind = "random", role = "random", p = 0.2, theta = 1, d = 1, mode = "dot", run = 113 },
   { kind = "random", role = "random", p = 0.1, theta = 1, d = 3, mode = "dot", run = 11 },
+  { kind = "random", role = "random", p = 0.25, theta = 1, d = 1, mode = "dot", run = 143 },
+  { kind = "random", role = "random", p = 0.3, theta = 1, d = 1, mode = "dot", run = 8 },
 ]
 
 [[scenes]]
@@ -186,7 +188,7 @@ id = "remains"
 title = "Was bleibt"
 narration = [
   "Eine Idee breitet sich aus, wenn Gespräche sie weitertragen. Ob sie zündet, ist oft Glück.",
-  "Hubs senken die Hürde. Lange Gespräche tragen weiter als kurze starke.",
+  "Hubs senken die Hürde. Langes Gerede wirkt wie eine stärkere Idee.",
   "Braucht eine Idee mehrere Fürsprecher, zählen dichte Bekanntenkreise. Die Form der Welle bestimmt vor allem das Netz.",
 ]
 insight = "Ob etwas viral geht, liegt nicht an der Idee allein, sondern an Idee, Netz und Zufall zusammen."
