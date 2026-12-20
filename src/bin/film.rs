@@ -2,10 +2,10 @@
 //! neighbourhood (θ = 2, 3). Writes `runs.csv` with reach and structural virality per run.
 use clap::Parser;
 use network_success_sim::film::{
-    FILM_DS, FILM_NET_SEED, FILM_PS, FILM_RUNS, FILM_THETAS, run_seed,
+    FILM_DS, FILM_NET_SEED, FILM_PS, FILM_RUNS, FILM_THETAS, film_run, run_seed,
 };
 use network_success_sim::spread::{
-    ROLES, Role, SeedMode, cascade, reach, role_dot, start_set, structural_virality,
+    ROLES, Role, SeedMode, reach, structural_virality,
 };
 use network_success_sim::structures::{KINDS, build};
 use std::io::{BufWriter, Write};
@@ -40,9 +40,8 @@ fn main() -> std::io::Result<()> {
                     for d in FILM_DS {
                         for run in 0..FILM_RUNS {
                             let seed = run_seed(FILM_NET_SEED, run);
-                            let dot = role_dot(&g, role, seed);
-                            let start = start_set(&g, dot, mode, seed);
-                            let s = cascade(&g, &start, p, theta, d, seed);
+                            let (dot, start, s) =
+                                film_run(&g, role, p, theta, d, mode, FILM_NET_SEED, run);
                             let adopters = s.adopted_at.iter().flatten().count();
                             let virality = structural_virality(&s)
                                 .map(|v| v.to_string())

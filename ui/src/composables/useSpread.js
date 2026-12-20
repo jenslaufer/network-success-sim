@@ -51,7 +51,7 @@ export function useSpread() {
     stop()
     const seed = 1 + Math.floor(Math.random() * 1e9)
     if (dot.value === null) dot.value = spread_role_dot(kind.value, 1, role.value, seed)
-    result.value = JSON.parse(spread(kind.value, 1, dot.value, p.value, theta.value, d.value, seed))
+    result.value = JSON.parse(spread(kind.value, 1, dot.value, p.value, theta.value, d.value, seed, 'neighbourhood'))
     const seedOf = byRole.value ? { role: role.value } : { dot: dot.value }
     const snap = { kind: kind.value, p: p.value, theta: theta.value, d: d.value, seed: seedOf, curve: cumulative(result.value.per_round) }
     current.value = snap

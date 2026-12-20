@@ -1,12 +1,14 @@
-use network_success_sim::spread::{ROLES, cascade, reach, role_dot, seed_set, Role};
+use network_success_sim::spread::{ROLES, Role, cascade, reach, role_dot, seed_set};
 use network_success_sim::structures::build;
-use webcore::{spread, spread_role_dot, spread_roles};
+use network_success_sim::film::{self, run_seed};
+use network_success_sim::spread::{SeedMode, structural_virality};
+use webcore::{film_texts, spread, spread_reaches, spread_role_dot, spread_roles};
 
 #[test]
 fn spread_matches_core() {
     let g = build("small-world", 1).graph;
     let j: serde_json::Value =
-        serde_json::from_str(&spread("small-world", 1, 5, 0.3, 2, 3, 9)).unwrap();
+        serde_json::from_str(&spread("small-world", 1, 5, 0.3, 2, 3, 9, "neighbourhood")).unwrap();
     let seeds = seed_set(&g, 5, 9);
     let s = cascade(&g, &seeds, 0.3, 2, 3, 9);
     let at: Vec<i64> = s.adopted_at.iter().map(|a| a.map_or(-1, i64::from)).collect();
@@ -35,4 +37,47 @@ fn roles_as_json() {
 #[should_panic(expected = "unknown role")]
 fn rejects_unknown_roles() {
     spread_role_dot("random", 1, "king", 1);
+}
+
+#[test]
+fn reaches_match_library_runs() {
+    let g = build("scale-free", 1).graph;
+    let got: Vec<f64> =
+        serde_json::from_str(&spread_reaches("scale-free", 1, "hub", 0.1, 1, 1, "dot", 200)).unwrap();
+    assert_eq!(got.len(), 200);
+    for (r, v) in got.iter().enumerate() {
+        let seed = run_seed(1, r as u64);
+        let dot = role_dot(&g, Role::Hub, seed);
+        let s = cascade(&g, &[dot], 0.1, 1, 1, seed);
+        // serde_json parses floats without exact round trip.
+        assert!((*v - reach(&s, 1)).abs() < 1e-12, "run {r}");
+    }
+}
+
+#[test]
+fn spread_dot_mode_has_parents() {
+    let j: serde_json::Value =
+        serde_json::from_str(&spread("scale-free", 1, 5, 0.3, 1, 1, 9, "dot")).unwrap();
+    assert_eq!(j["parent"].as_array().unwrap().len(), 625);
+    let at = j["adopted_at"].as_array().unwrap();
+    assert_eq!(at.iter().filter(|a| a.as_i64() == Some(0)).count(), 1);
+    assert_eq!(j["seeds"].as_array().unwrap().len(), 1);
+    let (_, _, s) = film::film_run(&g_of("scale-free"), Role::Hub, 0.3, 1, 1, SeedMode::Dot, 1, 0);
+    let _ = structural_virality(&s);
+}
+
+#[test]
+fn film_texts_as_json() {
+    let j: serde_json::Value = serde_json::from_str(&film_texts("en")).unwrap();
+    assert!(!j["scenes"].as_array().unwrap().is_empty());
+}
+
+#[test]
+#[should_panic(expected = "unknown mode")]
+fn rejects_unknown_modes() {
+    spread("random", 1, 1, 0.1, 1, 1, 1, "king");
+}
+
+fn g_of(kind: &str) -> network_success_sim::graph::Graph {
+    build(kind, 1).graph
 }

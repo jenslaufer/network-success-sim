@@ -1,6 +1,7 @@
 //! The film's headless grid (`src/bin/film.rs`), its seed formula and its texts
 //! (`content/film.<lang>.toml`).
-use crate::spread::SeedMode;
+use crate::graph::Graph;
+use crate::spread::{Role, SeedMode, Spread, cascade, role_dot, start_set};
 use serde::{Deserialize, Serialize};
 
 /// The one network per kind that the film shows.
@@ -23,6 +24,26 @@ pub const FILM_THETAS: [(u32, SeedMode); 3] = [
 /// Seed of one run, as in the spread sweep.
 pub fn run_seed(net_seed: u64, run: u64) -> u64 {
     net_seed * 1_000_003 + run
+}
+
+/// One film run: the role's dot, the start set and the cascade, all seeded by
+/// `run_seed(net_seed, run)`. Returns (dot, start set, cascade).
+#[allow(clippy::too_many_arguments)]
+pub fn film_run(
+    g: &Graph,
+    role: Role,
+    p: f64,
+    theta: u32,
+    d: u32,
+    mode: SeedMode,
+    net_seed: u64,
+    run: u64,
+) -> (u32, Vec<u32>, Spread) {
+    let seed = run_seed(net_seed, run);
+    let dot = role_dot(g, role, seed);
+    let start = start_set(g, dot, mode, seed);
+    let s = cascade(g, &start, p, theta, d, seed);
+    (dot, start, s)
 }
 
 /// The film in one language: page texts, scenes, and the links after the last scene.
