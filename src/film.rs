@@ -1,5 +1,7 @@
-//! The film's headless grid (`src/bin/film.rs`) and its seed formula.
+//! The film's headless grid (`src/bin/film.rs`), its seed formula and its texts
+//! (`content/film.<lang>.toml`).
 use crate::spread::SeedMode;
+use serde::{Deserialize, Serialize};
 
 /// The one network per kind that the film shows.
 pub const FILM_NET_SEED: u64 = 1;
@@ -21,4 +23,82 @@ pub const FILM_THETAS: [(u32, SeedMode); 3] = [
 /// Seed of one run, as in the spread sweep.
 pub fn run_seed(net_seed: u64, run: u64) -> u64 {
     net_seed * 1_000_003 + run
+}
+
+/// The film in one language: page texts, scenes, and the links after the last scene.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Film {
+    pub title: String,
+    pub lead: String,
+    pub play: String,
+    pub mute: String,
+    pub unmute: String,
+    pub replay: String,
+    pub scenes: Vec<Scene>,
+    pub closing_links: Vec<Link>,
+}
+
+/// One scene. The voice reads `narration` (one caption per entry), then `insight`.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Scene {
+    pub id: String,
+    pub title: String,
+    pub narration: Vec<String>,
+    pub insight: String,
+    /// One run on the stage.
+    pub model: Option<ModelSetting>,
+    /// Several runs side by side.
+    pub panels: Option<Vec<ModelSetting>>,
+    /// Many runs of one setting as dots (θ = 1, single-dot start).
+    pub luck: Option<LuckSetting>,
+    /// Findings from published studies, in order of appearance.
+    #[serde(default)]
+    pub reality: Vec<Reality>,
+}
+
+/// One run of the film grid: `kind` in KINDS, `role` in ROLES, `mode` "dot" or "neighbourhood".
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ModelSetting {
+    pub kind: String,
+    pub role: String,
+    pub p: f64,
+    pub theta: u32,
+    pub d: u32,
+    pub mode: String,
+    pub run: u64,
+}
+
+/// Runs 0..runs of one θ = 1, single-dot setting.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct LuckSetting {
+    pub kind: String,
+    pub role: String,
+    pub p: f64,
+    pub d: u32,
+    pub runs: u32,
+}
+
+/// A reality card. `figure` is empty when the paper's text gives no number to show.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Reality {
+    pub figure: String,
+    pub label: String,
+    pub source: String,
+    pub doi: String,
+    pub url: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Link {
+    pub label: String,
+    pub href: String,
+}
+
+pub fn texts(lang: &str) -> Film {
+    let src = match lang {
+        "de" => include_str!("../content/film.de.toml"),
+        "en" => include_str!("../content/film.en.toml"),
+        _ => panic!("unknown language {lang}"),
+    };
+    toml::from_str(src).unwrap_or_else(|e| panic!("content/film.{lang}.toml: {e}"))
 }
