@@ -31,8 +31,7 @@ Barabási's network findings as agent-based simulation (krABMaga), watched in a 
 - Report code lives in `analysis/R/<report>.R`, read with `knitr::read_chunk`; the `.qmd` files hold prose and empty labelled chunks only. Change German and English prose together; `tests/reports.rs` checks anchors, chunks and app links. Cite with `[@key]` from `analysis/references.bib`; add only references you can verify.
 - `content/film.*.toml` repeats report numbers by hand. No test compares them to `data/film/` (git-ignored). Update them after `make sim`.
 - Film settings must lie on the grid in `src/film.rs`; `tests/film.rs` checks it. Else the report and the film show runs that do not exist.
-- `REALITY_CAPTIONS` in `ui/src/lib/film.js` maps captions to study cards. German and English narration need equal line counts; `film.test.js` checks it.
+- `REALITY_CAPTIONS` in `ui/src/lib/film.js` maps narration lines to study cards by index. `tests/film.rs` keeps German and English line counts equal; `film.test.js` checks every index is a line.
 - Piper and the voices are pinned; `make voice` checks voice sha256. Piper output varies slightly per render, so `durations.json` changes on every run. Do not diff it.
 - `make publish` runs `report voice web`, so the film audio ships with the site.
-- `make film` needs `make web` and `make voice` first. It records in real time.
 - The English report keeps the German section anchors (shared ids); `tests/reports.rs` checks it.
