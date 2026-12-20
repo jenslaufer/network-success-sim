@@ -1,6 +1,6 @@
 use network_success_sim::graph::Graph;
 use network_success_sim::metrics::coreness;
-use network_success_sim::spread::{MAX_SEED_NEIGHBOURS, ROLES, Role, cascade, reach, role_dot, seed_set, texts};
+use network_success_sim::spread::{MAX_SEED_NEIGHBOURS, ROLES, Role, cascade, reach, role_dot, seed_set, texts, SeedMode, start_set, structural_virality};
 use network_success_sim::structures::{build, watts_strogatz};
 
 /// Centre 0 with leaves 1..=10.
@@ -226,4 +226,59 @@ fn bare_ring_carries_three_friends() {
     assert_eq!(seeds.len(), 7);
     let s = cascade(&g, &seeds, 1.0, 3, 1, 1);
     assert_eq!(reach(&s, seeds.len()), 1.0);
+}
+
+#[test]
+fn parents_form_a_tree() {
+    let g = star();
+    let s = cascade(&g, &[0], 1.0, 1, 1, 1);
+    assert_eq!(s.parent[0], None);
+    for l in 1..=10 {
+        assert_eq!(s.parent[l], Some(0));
+    }
+}
+
+#[test]
+fn star_virality() {
+    let s = cascade(&star(), &[0], 1.0, 1, 1, 1);
+    let v = structural_virality(&s).expect("one root");
+    assert!((v - 100.0 / 55.0).abs() < 1e-9);
+}
+
+#[test]
+fn path_virality() {
+    let s = cascade(&path(10), &[0], 1.0, 1, 1, 1);
+    let v = structural_virality(&s).expect("one root");
+    assert!((v - 11.0 / 3.0).abs() < 1e-9);
+}
+
+#[test]
+fn virality_needs_one_root() {
+    let g = star();
+    let seeds = seed_set(&g, 0, 1);
+    let s = cascade(&g, &seeds, 1.0, 1, 1, 1);
+    assert_eq!(structural_virality(&s), None);
+}
+
+#[test]
+fn dot_mode_is_one_seed() {
+    let g = watts_strogatz(100, 6, 0.05, 1);
+    assert_eq!(start_set(&g, 5, SeedMode::Dot, 1), vec![5]);
+    assert_eq!(start_set(&g, 5, SeedMode::Neighbourhood, 1), seed_set(&g, 5, 1));
+    assert_eq!(SeedMode::parse("dot"), Some(SeedMode::Dot));
+    assert_eq!(SeedMode::parse("neighbourhood"), Some(SeedMode::Neighbourhood));
+    assert_eq!(SeedMode::parse("x"), None);
+}
+
+#[test]
+fn parent_is_theta_th_teller() {
+    let mut g = Graph::default();
+    for _ in 0..4 {
+        g.add_node();
+    }
+    for u in 0..3 {
+        g.add_edge(u, 3);
+    }
+    let s = cascade(&g, &[0, 1, 2], 1.0, 2, 1, 1);
+    assert!(matches!(s.parent[3], Some(0..=2)));
 }
