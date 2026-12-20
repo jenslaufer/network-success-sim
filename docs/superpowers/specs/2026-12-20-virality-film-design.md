@@ -26,7 +26,7 @@ Each model scene states its setting on screen: structure, start, p, θ, d.
 
 1. **Same idea, two fates.** Scale-free, random start, p = 25 %, d = 1: run 3 dies at once, run 0 reaches 61 %. Only chance differs (the caption says the random start is part of that chance).
 2. **Hubs lower the bar.** p = 20 %: scale-free and hierarchical spread, random barely, small world not at all.
-3. **Duration beats strength.** 10 % for three rounds beats 20 % for one round, in every network.
+3. **Talking longer works like a stronger idea.** Three rounds at 10 % give each friend about 27 % in total; the reach lands between one round at 25 % and one at 30 %. What counts is the total chance per friend.
 4. **Luck and the tipping point.** 200 runs at the top of the steep range: almost all end at "nobody" or "more than half". In 625 dots the average rises gently; the switch sits in each run. Reality card: Salganik, Dodds & Watts 2006 (MusicLab).
 5. **Complex contagion.** θ = 2: the random network never spreads, the small world reaches everyone at p = 100 %, the scale-free hub carries it. θ = 3: almost nothing. Reality card: Centola 2010.
 6. **The network shapes the wave.** Who-told-whom trees: flat in the hierarchical network, a long chain in the small world; the start barely matters. A real broadcast (one account, millions of followers) is beyond 625 dots, so the scene says so. Reality cards: Goel et al. 2016; Goel, Watts & Goldstein 2012.
