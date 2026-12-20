@@ -49,9 +49,31 @@ test('starts with p 50 %, two friends needed, three rounds of talk, at the hub',
   expect([sp.p.value, sp.theta.value, sp.d.value, sp.role.value]).toEqual([0.5, 2, 3, 'hub'])
 })
 
+test('opening a structure waits for a start: no run, every dot untouched, nothing pressed', () => {
+  sp.start('random')
+  expect(sp.result.value).toBeNull()
+  expect(pending()).toHaveLength(0)
+  expect(Array.from(sp.states.value)).toEqual(new Array(10).fill(0))
+  expect(sp.byRole.value).toBe(false)
+  sp.theta.value = 1 // controls set before the start do not run it
+  return Promise.resolve().then(() => {
+    expect(sp.result.value).toBeNull()
+    expect(sp.history.value).toHaveLength(0)
+  })
+})
+
+test('a tapped dot starts the run there', () => {
+  perRound = [3, 2, 1, 0]
+  sp.start('random')
+  sp.seedAt(4)
+  expect(sp.dot.value).toBe(4)
+  expect(sp.result.value).not.toBeNull()
+})
+
 test('a restart mid-run cancels the pending frame; the interrupted run is not filed', () => {
   perRound = [3, 2, 1, 0, 0, 0]
   sp.start('random')
+  sp.seedRole('hub')
   tick(0)
   tick(700) // round 1 of 5: still playing
   expect(sp.round.value).toBe(1)
@@ -70,6 +92,7 @@ test('a restart mid-run cancels the pending frame; the interrupted run is not fi
 test('a dead run ends at its last round, is filed once, and reached 0 %', () => {
   perRound = [7, 0, 0, 0]
   sp.start('random')
+  sp.seedRole('hub')
   let now = 0
   while (pending().length) tick((now += 10000))
   expect(sp.round.value).toBe(3)
@@ -83,6 +106,7 @@ test('a dead run ends at its last round, is filed once, and reached 0 %', () => 
 test('the live reach grows with the round and ends at the core\'s reach', () => {
   perRound = [3, 2, 1, 0]
   sp.start('random')
+  sp.seedRole('hub')
   expect(sp.reach.value).toBe(0)
   tick(0)
   tick(700)

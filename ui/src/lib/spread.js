@@ -37,3 +37,13 @@ export function runLabel(run, { kinds, roles, ui }) {
 
 /** Newest run first, at most `max` kept. */
 export const addRun = (history, run, max = 6) => [run, ...history].slice(0, max)
+
+/** The start dot's character: contacts, its rank if among the top half (rounded up, at least 1 %), the network's mean. */
+export function startInfo(degrees, dot, ui) {
+  const k = degrees[dot]
+  const top = Math.ceil((100 * degrees.filter((x) => x >= k).length) / degrees.length)
+  const mean = new Intl.NumberFormat(ui.locale, { maximumFractionDigits: 1 }).format(degrees.reduce((a, b) => a + b, 0) / degrees.length)
+  const parts = [`${ui.seedFrom}: ${k} ${k === 1 ? ui.contact : ui.contacts}`]
+  if (top <= 50) parts.push(`${ui.top} ${top}\u00a0%`)
+  return [...parts, `${ui.mean} ${mean}`].join(' · ')
+}
