@@ -15,7 +15,7 @@ function buildGraph(kind, run) {
 
 export function useSpread() {
   const kind = ref('random')
-  // defaults where the start place shows (report: scale-free hub 96 % vs edge 44 %)
+  // defaults where the start place matters (sweep θ 2, d 3, p 0.5, scale-free: hub 96 %, edge 44 %); role is only the preset of the role buttons
   const p = ref(0.5)
   const theta = ref(2)
   const d = ref(3)

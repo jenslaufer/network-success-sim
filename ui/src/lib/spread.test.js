@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest'
 import { addRun, startInfo, cumulative, dotStates, reachCurve, reachShare, roundSeconds, runLabel } from './spread.js'
 
-test('dotStates: 0 untouched, 1 adopted by this round, 2 seed', () => {
-  expect(Array.from(dotStates([0, 1, -1, 2], [0], 1))).toEqual([2, 1, 0, 0])
-  expect(Array.from(dotStates([0, 1, -1, 2], [0], 2))).toEqual([2, 1, 0, 1])
+test('dotStates: 0 untouched, 1 adopted by this round, 2 seed, 3 the chosen start dot (first seed)', () => {
+  expect(Array.from(dotStates([0, 1, -1, 2, 0], [0, 4], 1))).toEqual([3, 1, 0, 0, 2])
+  expect(Array.from(dotStates([0, 1, -1, 2, 0], [0, 4], 2))).toEqual([3, 1, 0, 1, 2])
 })
 
 test('cumulative sums the rounds', () => {

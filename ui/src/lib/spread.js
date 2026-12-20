@@ -1,9 +1,10 @@
 // Pure helpers for the spreading page (see composables/useSpread.js).
 
-/** Per dot: 0 untouched, 1 adopted by `round`, 2 seed. */
+/** Per dot: 0 untouched, 1 adopted by `round`, 2 seed, 3 the chosen start dot (the core lists it first). */
 export function dotStates(adoptedAt, seeds, round) {
   const s = Uint8Array.from(adoptedAt, (a) => (a >= 0 && a <= round ? 1 : 0))
   for (const id of seeds) s[id] = 2
+  if (seeds.length) s[seeds[0]] = 3
   return s
 }
 
