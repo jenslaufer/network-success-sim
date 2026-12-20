@@ -4,7 +4,7 @@ SEEDS := 1 2 3 4 5
 # Public site repo: receives only web/, served by GitHub Pages at https://network.solytics.de
 SITE_REPO ?= git@github.com:Solytics/network-success-sim-site.git
 
-.PHONY: image test sim report web publish up url down
+.PHONY: image test sim report voice web publish up url down
 
 image:
 	docker compose --profile dev build
@@ -30,6 +30,12 @@ report:
 	  quarto render analysis/$$r.qmd && quarto render analysis/en/$$r.qmd || exit 1; done
 	mkdir -p web/reports/en && for r in $(REPORTS); do cp analysis/$$r.html web/reports/ && cp analysis/en/$$r.html web/reports/en/ || exit 1; done
 
+# Voice-over: narration texts from the film TOMLs, then Piper → web/film/audio/<lang>/<scene>.mp3 + durations.json.
+# `make web` leaves web/film/ alone; run `make voice` before the site check.
+voice:
+	$(RUN) cargo run -q --release --bin film -- --narration film/narration
+	docker compose run --rm voice
+
 # Web app → web/: Rust core as wasm (webcore/), UI in ui/ (Vue, Vite, Tailwind, KaTeX); Node on the host.
 # Then one prerendered index.html per URL + sitemap.xml, self-hosted MathJax for the reports, and the post-build check.
 web:
@@ -48,7 +54,7 @@ publish:
 	git fetch -q origin main
 	@test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || { echo "publish: HEAD is not origin/main" >&2; exit 1; }
 	find web -mindepth 1 ! -name .gitkeep -delete
-	$(MAKE) report web
+	$(MAKE) report voice web
 	cd ui && node scripts/check-site.mjs --strict
 	set -e; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
 	  git clone --depth 1 $(SITE_REPO) "$$tmp"; \

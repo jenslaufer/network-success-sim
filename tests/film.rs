@@ -2,7 +2,7 @@
 //! setting lies on the headless film grid, and every reality card cites a reference in the bib.
 use network_success_sim::explain::LANGS;
 use network_success_sim::film::{
-    FILM_DS, FILM_PS, FILM_RUNS, FILM_THETAS, Film, ModelSetting, Scene, texts,
+    FILM_DS, FILM_PS, FILM_RUNS, FILM_THETAS, Film, ModelSetting, Scene, texts, write_narration,
 };
 use network_success_sim::spread::{ROLES, SeedMode};
 use network_success_sim::structures::KINDS;
@@ -157,4 +157,19 @@ fn closing_links_land() {
             }
         }
     }
+}
+
+#[test]
+fn narration_export_writes_one_file_per_scene() {
+    let dir = std::env::temp_dir().join(format!("film-narration-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    write_narration(&dir).unwrap();
+    for (lang, film) in films() {
+        for s in &film.scenes {
+            let got = fs::read_to_string(dir.join(lang).join(format!("{}.txt", s.id))).unwrap();
+            assert_eq!(got, format!("{} {}\n", s.narration.join(" "), s.insight), "{lang}/{}", s.id);
+        }
+        assert_eq!(fs::read_dir(dir.join(lang)).unwrap().count(), film.scenes.len());
+    }
+    fs::remove_dir_all(&dir).unwrap();
 }

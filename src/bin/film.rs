@@ -16,10 +16,16 @@ use std::{fs, fs::File, path::PathBuf};
 struct Args {
     #[arg(long, default_value = "data/film")]
     out_dir: PathBuf,
+    /// Write the voice texts to DIR (`<lang>/<scene-id>.txt`) instead of sweeping.
+    #[arg(long)]
+    narration: Option<PathBuf>,
 }
 
 fn main() -> std::io::Result<()> {
     let a = Args::parse();
+    if let Some(dir) = &a.narration {
+        return network_success_sim::film::write_narration(dir);
+    }
     fs::create_dir_all(&a.out_dir)?;
     let mut out = BufWriter::new(File::create(a.out_dir.join("runs.csv"))?);
     writeln!(

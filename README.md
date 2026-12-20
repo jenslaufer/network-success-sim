@@ -158,3 +158,12 @@ The more concentrated the hubs, the faster an attack breaks the network. Molloyâ
 - Attack mode for watching: remove nodes live, at random or hubs first.
 - Step 3: laws of success as scenarios with parameter sweeps (krABMaga `explore`).
 - Art market (research question 5): starting at the centre vs. the periphery of an institution network.
+
+## Film voice-over
+
+`make voice` writes the film's narration texts (`film/narration/`), renders them with Piper in Docker (`voice/`) and encodes `web/film/audio/<lang>/<scene>.mp3` (mono, 96 kbit/s) plus `durations.json`. Models are downloaded into `voice/models/` (git-ignored) at a pinned `piper-voices` revision and checked against the sha256 in `voice/voices.tsv`; a mismatch fails.
+
+| Language | Voice | Licence | Source |
+|---|---|---|---|
+| de | `de_DE-thorsten-high` | CC0 | https://github.com/thorstenMueller/Thorsten-Voice |
+| en | `en_GB-alba-medium` | CC BY 4.0 (credit the Alba voice, CSTR, University of Edinburgh) | https://datashare.ed.ac.uk/handle/10283/3270 |

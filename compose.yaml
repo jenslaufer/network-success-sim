@@ -28,6 +28,14 @@ services:
       - cargo:/cargo
       - target:/target
 
+  # Voice-over: Piper + ffmpeg. `make voice`
+  voice:
+    build: voice
+    profiles: [dev]
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes: [".:/app"]
+    entrypoint: ["sh", "voice/render.sh"]
+
 volumes:
   cargo:
   target:

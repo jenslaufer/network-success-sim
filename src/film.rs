@@ -123,3 +123,17 @@ pub fn texts(lang: &str) -> Film {
     };
     toml::from_str(src).unwrap_or_else(|e| panic!("content/film.{lang}.toml: {e}"))
 }
+
+/// Write what the voice reads: `<dir>/<lang>/<scene-id>.txt` holds the scene's narration joined
+/// with spaces, then its insight.
+pub fn write_narration(dir: &std::path::Path) -> std::io::Result<()> {
+    for lang in crate::explain::LANGS {
+        let out = dir.join(lang);
+        std::fs::create_dir_all(&out)?;
+        for s in texts(lang).scenes {
+            let text = format!("{} {}\n", s.narration.join(" "), s.insight);
+            std::fs::write(out.join(format!("{}.txt", s.id)), text)?;
+        }
+    }
+    Ok(())
+}
