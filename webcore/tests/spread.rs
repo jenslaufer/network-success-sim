@@ -1,9 +1,9 @@
-use network_success_sim::film::run_seed;
+use network_success_sim::film::{FILM_NET_SEED, film_run, run_seed};
 use network_success_sim::spread::{
     ROLES, Role, SeedMode, cascade, reach, role_dot, seed_set, start_set, structural_virality,
 };
 use network_success_sim::structures::build;
-use webcore::{film_texts, spread, spread_reaches, spread_role_dot, spread_roles};
+use webcore::{film_spread, film_texts, spread, spread_reaches, spread_role_dot, spread_roles};
 
 #[test]
 fn spread_matches_core() {
@@ -64,10 +64,9 @@ fn rejects_unknown_roles() {
 
 #[test]
 fn reaches_match_library_runs() {
-    let g = build("scale-free", 1).graph;
+    let g = build("scale-free", FILM_NET_SEED).graph;
     let got: Vec<f64> = serde_json::from_str(&spread_reaches(
         "scale-free",
-        1,
         "hub",
         0.1,
         1,
@@ -78,7 +77,7 @@ fn reaches_match_library_runs() {
     .unwrap();
     assert_eq!(got.len(), 200);
     for (r, v) in got.iter().enumerate() {
-        let seed = run_seed(1, r as u64);
+        let seed = run_seed(FILM_NET_SEED, r as u64);
         let dot = role_dot(&g, Role::Hub, seed);
         let s = cascade(&g, &[dot], 0.1, 1, 1, seed);
         // serde_json parses floats without exact round trip.
@@ -105,10 +104,9 @@ fn spread_dot_mode_has_parents() {
 
 #[test]
 fn reaches_match_library_runs_neighbourhood() {
-    let g = build("small-world", 1).graph;
+    let g = build("small-world", FILM_NET_SEED).graph;
     let got: Vec<f64> = serde_json::from_str(&spread_reaches(
         "small-world",
-        1,
         "edge",
         0.2,
         2,
@@ -119,7 +117,7 @@ fn reaches_match_library_runs_neighbourhood() {
     .unwrap();
     assert_eq!(got.len(), 20);
     for (r, v) in got.iter().enumerate() {
-        let seed = run_seed(1, r as u64);
+        let seed = run_seed(FILM_NET_SEED, r as u64);
         let dot = role_dot(&g, Role::Edge, seed);
         let start = start_set(&g, dot, SeedMode::Neighbourhood, seed);
         let s = cascade(&g, &start, 0.2, 2, 3, seed);
@@ -137,4 +135,35 @@ fn film_texts_as_json() {
 #[should_panic(expected = "unknown mode")]
 fn rejects_unknown_modes() {
     spread("random", 1, 1, 0.1, 1, 1, 1, "king");
+}
+
+fn ints(v: &serde_json::Value) -> Vec<i64> {
+    v.as_array().unwrap().iter().map(|x| x.as_i64().unwrap()).collect()
+}
+
+#[test]
+fn film_spread_matches_film_run() {
+    let cases = [
+        ("scale-free", "hub", 0.1, 1, 1, SeedMode::Dot, "dot", 3),
+        ("small-world", "edge", 0.5, 2, 3, SeedMode::Neighbourhood, "neighbourhood", 7),
+    ];
+    for (kind, role, p, theta, d, mode, mode_name, run) in cases {
+        let j: serde_json::Value =
+            serde_json::from_str(&film_spread(kind, role, p, theta, d, mode_name, run)).unwrap();
+        let g = build(kind, FILM_NET_SEED).graph;
+        let (dot, start, s) =
+            film_run(&g, Role::parse(role).unwrap(), p, theta, d, mode, FILM_NET_SEED, run.into());
+        let opt = |v: &[Option<u32>]| v.iter().map(|a| a.map_or(-1, i64::from)).collect::<Vec<_>>();
+        assert_eq!(j["dot"].as_u64(), Some(dot.into()), "{kind}");
+        assert_eq!(j["net_seed"].as_u64(), Some(FILM_NET_SEED), "{kind}");
+        assert_eq!(ints(&j["seeds"]), start.iter().map(|&x| i64::from(x)).collect::<Vec<_>>(), "{kind}");
+        assert_eq!(ints(&j["adopted_at"]), opt(&s.adopted_at), "{kind}");
+        assert_eq!(ints(&j["parent"]), opt(&s.parent), "{kind}");
+        assert_eq!(ints(&j["per_round"]), s.per_round.iter().map(|&x| i64::from(x)).collect::<Vec<_>>(), "{kind}");
+        assert!((j["reach"].as_f64().unwrap() - reach(&s, start.len())).abs() < 1e-12, "{kind}");
+        match structural_virality(&s) {
+            Some(v) => assert!((j["virality"].as_f64().unwrap() - v).abs() < 1e-12, "{kind}"),
+            None => assert!(j["virality"].is_null(), "{kind}"),
+        }
+    }
 }

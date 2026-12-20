@@ -5,9 +5,9 @@ import { spread, spread_role_dot, structure } from '../wasm/webcore.js'
 import { nextRun } from '../lib/runs.js'
 import { addRun, cumulative, dotStates, reachShare, roundSeconds } from '../lib/spread.js'
 
-/** A finished structure in the shape NetworkView reads; `run` tells NetworkView to lay it out anew. */
-export function buildGraph(kind, run) {
-  const { n, edges } = JSON.parse(structure(kind, 1))
+/** A finished structure (network `netSeed`) in the shape NetworkView reads; `run` tells NetworkView to lay it out anew. */
+export function buildGraph(kind, run, netSeed = 1) {
+  const { n, edges } = JSON.parse(structure(kind, netSeed))
   const degrees = new Array(n).fill(0)
   for (const id of edges) degrees[id]++
   const ids = Array.from({ length: n }, (_, i) => i)

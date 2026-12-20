@@ -3,7 +3,7 @@
 // 200 runs as dots (luck), or the reality cards while the voice speaks about a study. Driven only by `offset`,
 // so pause, back and skip show the same frame for the same second.
 import { computed } from 'vue'
-import { spread, spread_reaches, spread_role_dot } from '../wasm/webcore.js'
+import { film_spread, spread_reaches } from '../wasm/webcore.js'
 import { fill } from '../content.js'
 import { REALITY_CAPTIONS, treeLayout } from '../lib/film.js'
 import { nextRun } from '../lib/runs.js'
@@ -14,8 +14,6 @@ import NetworkView from './NetworkView.vue'
 
 // Scenes about the shape of a wave draw the who-told-whom tree instead of the network.
 const TREES = ['shape']
-const NET_SEED = 1
-const runSeed = (run) => NET_SEED * 1_000_003 + run // src/film.rs run_seed
 
 const props = defineProps({ scene: Object, offset: Number, duration: Number, caption: Number, ui: Object, texts: Object })
 
@@ -25,13 +23,11 @@ const label = (s) => runLabel({ ...s, seed: { role: s.role } }, { kinds: props.t
 const reality = computed(() => props.scene.reality.length > 0 && (REALITY_CAPTIONS[props.scene.id] ?? []).includes(props.caption))
 const tree = computed(() => TREES.includes(props.scene.id))
 
-// one run per panel, computed once per scene
+// one run per panel, computed once per scene: the same run as the film sweep (src/film.rs film_run)
 const runs = computed(() =>
   (props.scene.panels ?? (props.scene.model ? [props.scene.model] : [])).map((s) => {
-    const seed = runSeed(s.run)
-    const dot = spread_role_dot(s.kind, NET_SEED, s.role, seed)
-    const r = JSON.parse(spread(s.kind, NET_SEED, dot, s.p, s.theta, s.d, seed, s.mode))
-    const run = { s, r, last: r.per_round.length - 1, graph: buildGraph(s.kind, nextRun()), round: -1, states: null }
+    const r = JSON.parse(film_spread(s.kind, s.role, s.p, s.theta, s.d, s.mode, s.run))
+    const run = { s, r, last: r.per_round.length - 1, graph: buildGraph(s.kind, nextRun(), r.net_seed), round: -1, states: null }
     if (tree.value) run.layout = treeLayout(r.parent, r.seeds[0])
     return run
   }),
@@ -71,7 +67,7 @@ const LBASE = 470
 const luck = computed(() => {
   const l = props.scene.luck
   if (!l) return null
-  const reaches = JSON.parse(spread_reaches(l.kind, NET_SEED, l.role, l.p, 1, l.d, 'dot', l.runs))
+  const reaches = JSON.parse(spread_reaches(l.kind, l.role, l.p, 1, l.d, 'dot', l.runs))
   const bins = 40
   const height = new Array(bins).fill(0)
   const dots = reaches.map((x) => {
@@ -82,7 +78,7 @@ const luck = computed(() => {
   const mean = reaches.reduce((a, b) => a + b, 0) / reaches.length
   return { l, dots, mean }
 })
-// dots appear one by one during the first caption; the average from the third caption on
+// dots appear one by one over the first 6 s; the average from the third caption on
 const luckShown = computed(() => Math.min(luck.value.dots.length, Math.floor((luck.value.dots.length * props.offset) / 6)))
 </script>
 

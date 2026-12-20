@@ -1,6 +1,7 @@
 //! Headless sweep for "spreading an idea": kind × role × θ × p × d × net seed × run.
 //! Writes `runs.csv` (one row per run) and `curves.csv` (adopters per round, a subset).
 use clap::Parser;
+use network_success_sim::film::run_seed;
 use network_success_sim::spread::{ROLES, Role, cascade, reach, role_dot, seed_set};
 use network_success_sim::structures::{KINDS, build};
 use std::io::{BufWriter, Write};
@@ -42,7 +43,7 @@ fn main() -> std::io::Result<()> {
             for name in ROLES {
                 let role = Role::parse(name).expect("role");
                 for run in 0..a.runs {
-                    let seed = net_seed * 1_000_003 + run;
+                    let seed = run_seed(net_seed, run);
                     let dot = role_dot(&g, role, seed);
                     let seeds = seed_set(&g, dot, seed);
                     for theta in THETAS {
