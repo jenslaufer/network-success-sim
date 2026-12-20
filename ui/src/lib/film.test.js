@@ -51,3 +51,19 @@ test('treeLayout: a lone root sits in the middle; parents sit over their childre
 test('sceneAt: an empty timeline throws instead of failing on undefined', () => {
   expect(() => sceneAt([], 0)).toThrow(/empty timeline/)
 })
+
+test('REALITY_CAPTIONS: every study scene has an entry, each index names a narration line in both languages', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { initSync, film_texts } = await import('../wasm/webcore.js')
+  const { REALITY_CAPTIONS } = await import('./film.js')
+  initSync({ module: readFileSync(new URL('../wasm/webcore_bg.wasm', import.meta.url)) })
+  for (const lang of ['de', 'en']) {
+    const scenes = JSON.parse(film_texts(lang)).scenes
+    for (const s of scenes) {
+      const idx = REALITY_CAPTIONS[s.id]
+      expect(Boolean(idx), `${lang} ${s.id}`).toBe(s.reality.length > 0)
+      for (const i of idx ?? []) expect(i, `${lang} ${s.id}`).toBeLessThan(s.narration.length)
+    }
+    for (const id of Object.keys(REALITY_CAPTIONS)) expect(scenes.map((s) => s.id), lang).toContain(id)
+  }
+})

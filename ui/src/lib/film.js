@@ -1,5 +1,11 @@
 // The film's clock and tree layout. Pure; scene durations come only from web/film/audio/durations.json.
 
+/**
+ * Narration lines (by index) during which the voice speaks about a study: the stage shows the scene's cards instead of the model.
+ * tests/film.rs keeps the narration counts equal in both languages; film.test.js checks every index against them.
+ */
+export const REALITY_CAPTIONS = { luck: [4], complex: [5], shape: [3, 4], novelty: [0, 1] }
+
 /** Scenes in order: [{ id, start, end }] in seconds. A pause follows every scene but the last. `durations`: { <scene id>: seconds }. */
 export function timeline(scenes, durations, pause = 1.2) {
   let t = 0

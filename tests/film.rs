@@ -46,6 +46,8 @@ fn same_scenes_both_languages() {
         assert_eq!(a.model, b.model, "{}", a.id);
         assert_eq!(a.panels, b.panels, "{}", a.id);
         assert_eq!(a.luck, b.luck, "{}", a.id);
+        // ui/src/lib/film.js REALITY_CAPTIONS picks narration lines by index
+        assert_eq!(a.narration.len(), b.narration.len(), "{}", a.id);
         let cards = |s: &Scene| {
             s.reality.iter().map(|r| (r.doi.clone(), r.figure.clone(), r.url.clone())).collect::<Vec<_>>()
         };

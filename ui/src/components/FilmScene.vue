@@ -5,15 +5,13 @@
 import { computed } from 'vue'
 import { spread, spread_reaches, spread_role_dot } from '../wasm/webcore.js'
 import { fill } from '../content.js'
-import { treeLayout } from '../lib/film.js'
+import { REALITY_CAPTIONS, treeLayout } from '../lib/film.js'
 import { nextRun } from '../lib/runs.js'
 import { dotStates, reachShare, runLabel } from '../lib/spread.js'
 import { buildGraph } from '../composables/useSpread.js'
 import { roundAt, runOffset, runWindow } from '../composables/useFilm.js'
 import NetworkView from './NetworkView.vue'
 
-// Captions (by index) during which the voice speaks about a study: the stage shows its cards. Same in both languages (tests/film.rs).
-const REALITY = { luck: [4], complex: [5], shape: [3, 4], novelty: [0, 1] }
 // Scenes about the shape of a wave draw the who-told-whom tree instead of the network.
 const TREES = ['shape']
 const NET_SEED = 1
@@ -24,7 +22,7 @@ const props = defineProps({ scene: Object, offset: Number, duration: Number, cap
 const pct = (x) => new Intl.NumberFormat(props.ui.locale, { style: 'percent', maximumFractionDigits: 0 }).format(x)
 const label = (s) => runLabel({ ...s, seed: { role: s.role } }, { kinds: props.texts.structures, roles: props.texts.spread.roles, ui: props.ui })
 
-const reality = computed(() => props.scene.reality.length > 0 && (REALITY[props.scene.id] ?? []).includes(props.caption))
+const reality = computed(() => props.scene.reality.length > 0 && (REALITY_CAPTIONS[props.scene.id] ?? []).includes(props.caption))
 const tree = computed(() => TREES.includes(props.scene.id))
 
 // one run per panel, computed once per scene
@@ -38,9 +36,9 @@ const runs = computed(() =>
     return run
   }),
 )
-const span = computed(() => runWindow(props.scene, props.duration, REALITY[props.scene.id] ?? []))
+const span = computed(() => runWindow(props.scene, props.duration, REALITY_CAPTIONS[props.scene.id] ?? []))
 const round = computed(() => {
-  const sec = runOffset(props.scene, props.duration, props.offset, REALITY[props.scene.id] ?? [])
+  const sec = runOffset(props.scene, props.duration, props.offset, REALITY_CAPTIONS[props.scene.id] ?? [])
   return runs.value.map((run) => roundAt(sec, run.last, span.value))
 })
 /** Dot states at the panel's round, kept while the round stands so the canvas redraws only on change. */
