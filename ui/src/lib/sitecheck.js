@@ -100,3 +100,20 @@ export function checkSite(pages, sitemapXml, origin = ORIGIN) {
 
 /** Legal links (imprint, privacy) a public page lacks; German law wants both one click away. */
 export const missingLegal = (html) => Object.keys(LEGAL).filter((k) => !html.includes(`href="${LEGAL[k]}"`))
+
+/**
+ * The film's voice in web/: `durations` (parsed durations.json, null if missing) holds every scene of each language,
+ * and `exists(path)` finds its mp3. `scenes`: { <lang>: [scene ids] }. Paths are relative to web/.
+ */
+export function filmAudioErrors(durations, scenes, exists) {
+  const J = 'film/audio/durations.json'
+  if (!durations) return [`${J}: missing in web/ (make voice)`]
+  const errors = []
+  for (const [lang, ids] of Object.entries(scenes))
+    for (const id of ids) {
+      if (!(durations[lang]?.[id] > 0)) errors.push(`${J}: no duration for ${lang}/${id} (make voice)`)
+      const mp3 = `film/audio/${lang}/${id}.mp3`
+      if (!exists(mp3)) errors.push(`${mp3}: missing in web/ (make voice)`)
+    }
+  return errors
+}

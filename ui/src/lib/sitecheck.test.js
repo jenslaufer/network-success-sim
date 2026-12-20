@@ -103,3 +103,16 @@ test('legal links: every public page links imprint and privacy', () => {
   expect(missingLegal('<footer><a href="https://solytics.de/impressum/">Impressum</a></footer>')).toEqual(['privacy'])
   expect(missingLegal('<p>https://solytics.de/impressum/ https://solytics.de/datenschutz/</p>')).toEqual(['imprint', 'privacy'])
 })
+
+test('film audio: durations.json and one mp3 per scene in each language', async () => {
+  const { filmAudioErrors } = await import('./sitecheck.js')
+  const scenes = { de: ['a', 'b'], en: ['a', 'b'] }
+  const all = new Set(['film/audio/de/a.mp3', 'film/audio/de/b.mp3', 'film/audio/en/a.mp3', 'film/audio/en/b.mp3'])
+  const durations = { de: { a: 1, b: 2 }, en: { a: 1, b: 2 } }
+  expect(filmAudioErrors(durations, scenes, (f) => all.has(f))).toEqual([])
+  expect(filmAudioErrors(null, scenes, (f) => all.has(f))).toEqual(['film/audio/durations.json: missing in web/ (make voice)'])
+  const short = { de: { a: 1 }, en: { a: 1, b: 2 } }
+  expect(filmAudioErrors(short, scenes, (f) => all.has(f))).toEqual(['film/audio/durations.json: no duration for de/b (make voice)'])
+  const gone = new Set([...all].filter((f) => f !== 'film/audio/en/b.mp3'))
+  expect(filmAudioErrors(durations, scenes, (f) => gone.has(f))).toEqual(['film/audio/en/b.mp3: missing in web/ (make voice)'])
+})

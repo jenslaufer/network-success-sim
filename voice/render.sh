@@ -18,6 +18,7 @@ tail -n +2 voice/voices.tsv | while IFS="$(printf '\t')" read -r lang file url s
   fi
 done
 
+# start empty: a scene without a narration text (removed or renamed) leaves no mp3 and no duration
 rm -rf "$OUT"
 mkdir -p "$OUT"
 J="$OUT/durations.json"

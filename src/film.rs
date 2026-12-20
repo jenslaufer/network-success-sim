@@ -125,11 +125,18 @@ pub fn texts(lang: &str) -> Film {
 }
 
 /// Write what the voice reads: `<dir>/<lang>/<scene-id>.txt` holds the scene's narration joined
-/// with spaces, then its insight.
+/// with spaces, then its insight. Older `.txt` files go first, so a removed scene leaves no text
+/// (and `make voice` no mp3) behind.
 pub fn write_narration(dir: &std::path::Path) -> std::io::Result<()> {
     for lang in crate::explain::LANGS {
         let out = dir.join(lang);
         std::fs::create_dir_all(&out)?;
+        for e in std::fs::read_dir(&out)? {
+            let path = e?.path();
+            if path.extension().is_some_and(|x| x == "txt") {
+                std::fs::remove_file(path)?;
+            }
+        }
         for s in texts(lang).scenes {
             let text = format!("{} {}\n", s.narration.join(" "), s.insight);
             std::fs::write(out.join(format!("{}.txt", s.id)), text)?;

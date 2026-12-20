@@ -175,3 +175,21 @@ fn narration_export_writes_one_file_per_scene() {
     }
     fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn narration_export_drops_stale_texts_only() {
+    let dir = std::env::temp_dir().join(format!("film-narration-stale-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    for lang in LANGS {
+        fs::create_dir_all(dir.join(lang)).unwrap();
+        fs::write(dir.join(lang).join("removed-scene.txt"), "old\n").unwrap();
+        fs::write(dir.join(lang).join("notes.md"), "keep\n").unwrap();
+    }
+    write_narration(&dir).unwrap();
+    for (lang, film) in films() {
+        assert!(!dir.join(lang).join("removed-scene.txt").exists(), "{lang}: stale text left");
+        assert!(dir.join(lang).join("notes.md").exists(), "{lang}: non-text file removed");
+        assert_eq!(fs::read_dir(dir.join(lang)).unwrap().count(), film.scenes.len() + 1);
+    }
+    fs::remove_dir_all(&dir).unwrap();
+}

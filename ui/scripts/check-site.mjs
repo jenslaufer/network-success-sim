@@ -1,9 +1,11 @@
 // Post-build check of web/: every page indexable on its own, no page loads anything from another
-// host (rules: src/lib/sitecheck.js).
+// host, and the film's voice is there for every scene (rules: src/lib/sitecheck.js).
 // --strict: every sitemap URL must exist as a file (reports included), as before publishing.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { checkSite, missingLegal, thirdParty } from '../src/lib/sitecheck.js'
+import { checkSite, filmAudioErrors, missingLegal, thirdParty } from '../src/lib/sitecheck.js'
 import { ORIGIN } from '../src/lib/site.js'
+import { LANGS, loadTexts } from '../src/content.js'
+import { initSync } from '../src/wasm/webcore.js'
 
 const web = new URL('../../web/', import.meta.url)
 const strict = process.argv.includes('--strict')
@@ -28,6 +30,14 @@ for (const p of missing) {
   if (strict) errors.push(`${p}: in the sitemap, missing in web/`)
   else console.warn(`warning: ${p} in the sitemap, missing in web/ (make report)`)
 }
+// the film's voice (make voice): durations.json and one mp3 per scene and language
+initSync({ module: readFileSync(new URL('../src/wasm/webcore_bg.wasm', import.meta.url)) })
+const texts = loadTexts()
+const scenes = Object.fromEntries(LANGS.map((l) => [l, texts[l].film.scenes.map((s) => s.id)]))
+const durationsFile = new URL('film/audio/durations.json', web)
+const durations = existsSync(durationsFile) ? JSON.parse(readFileSync(durationsFile, 'utf8')) : null
+errors.push(...filmAudioErrors(durations, scenes, (f) => existsSync(new URL(f, web))))
+
 for (const name of ['robots.txt', 'CNAME', '404.html', 'og.png', '.nojekyll'])
   if (!existsSync(new URL(name, web))) errors.push(`${name}: missing in web/`)
 
