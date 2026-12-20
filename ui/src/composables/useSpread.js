@@ -21,7 +21,7 @@ export function useSpread() {
   const d = ref(3)
   const role = ref('hub')
   const dot = ref(null)
-  const byRole = ref(true) // the seed came from a role button, not from a tapped dot
+  const byRole = ref(false) // the seed came from a role button, not from a tapped dot
   const graph = shallowRef(null)
   const result = shallowRef(null)
   const round = ref(0)
@@ -81,10 +81,12 @@ export function useSpread() {
     run()
   }
 
+  /** Shows the structure, every dot untouched; a tap or a role button starts the run. */
   function start(k) {
+    reset()
     kind.value = k
     graph.value = buildGraph(k, nextRun())
-    launch(null)
+    states.value = new Uint8Array(graph.value.n)
   }
   function seedAt(id) {
     launch(id)
@@ -99,6 +101,7 @@ export function useSpread() {
     states.value = new Uint8Array(0)
     round.value = 0
     dot.value = null
+    byRole.value = false
     started = false
   }
 

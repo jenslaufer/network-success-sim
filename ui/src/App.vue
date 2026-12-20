@@ -10,7 +10,7 @@ import { parseUrl, toPath } from './lib/route.js'
 import { pageTitle } from './lib/site.js'
 import { compareEntry, compareRows } from './lib/compare.js'
 import { lawChapters } from './lib/story.js'
-import { cumulative, runLabel } from './lib/spread.js'
+import { cumulative, runLabel, startInfo } from './lib/spread.js'
 import { useGrowth } from './composables/useGrowth.js'
 import { usePersisted } from './composables/usePersisted.js'
 import { useSpread } from './composables/useSpread.js'
@@ -214,6 +214,8 @@ watchEffect(() => {
           <p v-if="spreading && sp.result.value" class="caps tnum pointer-events-none absolute right-3 top-2 z-10 bg-paper/85 px-2 py-1 text-note font-semibold">
             {{ spreadTexts.reach_label }}<span class="ml-2 text-ink">{{ new Intl.NumberFormat(ui.locale, { style: 'percent', maximumFractionDigits: 0 }).format(sp.reach.value) }}</span>
           </p>
+          <p v-if="spreading && !sp.result.value" class="pointer-events-none absolute inset-x-3 top-2 z-10 bg-paper/85 px-2 py-1 text-center text-ui font-semibold">{{ ui.pickHint }}</p>
+          <p v-if="spreading && sp.result.value && sp.graph.value" class="tnum pointer-events-none absolute bottom-2 left-3 z-10 bg-paper/85 px-2 py-1 text-note font-medium">{{ startInfo(sp.graph.value.degrees, sp.dot.value, ui) }}</p>
           <NetworkView :graph="net.graph" :mark="mark" :complete="net.complete" :ui="ui" :label="netLabel" :states="spreading ? sp.states.value : null" @pick="spreading && sp.seedAt($event)" />
         </div>
         <NetworkBar
