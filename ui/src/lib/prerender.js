@@ -1,9 +1,10 @@
 // Static HTML per URL: the chapter's real text inside the mount element, read by crawlers and
 // readers without JavaScript; the app mounts over it. Pure; scripts/prerender.mjs writes web/.
-import { LANGS, LEGAL, M, MODEL_IDS, N, UI, VOICE_LICENCE, escape as e, fill, paragraphs, rich, siteHref, volume2Href } from '../content.js'
+import { LANGS, LEGAL, LINK, M, MODEL_IDS, N, UI, VOICE_LICENCE, escape as e, fill, paragraphs, rich, siteHref, volume2Href } from '../content.js'
 import { lawChapters } from './story.js'
 import { headTags, pageMeta, pages, reportPaths, sitemap } from './site.js'
 import { tableRows } from './structures.js'
+import { filmTranscript } from './transcript.js'
 export { structureFacts } from './structures.js'
 
 export const SEED = 1
@@ -21,7 +22,6 @@ export function siteFacts(Sim, metrics, seed = SEED) {
   return out
 }
 
-const LINK = 'ix underline decoration-hair underline-offset-4 hover:decoration-ink'
 const ROW = 'ix -mx-2 flex h-12 items-center justify-between border-t border-hair px-2 text-ui font-medium hover:bg-surface'
 const a = (href, text, cls = LINK, extra = '') => `<a href="${e(href)}"${extra} class="${cls}">${text}</a>`
 const row = (href, text) => a(href, `<span>${e(text)}</span><span aria-hidden="true">›</span>`, ROW)
@@ -181,19 +181,10 @@ ${source(ui, s.source)}
 /** Film: the transcript of every scene (title, narration, insight, sources with DOI links), the closing links and the voice credit. */
 function filmBody(p, { ui, t }) {
   const f = t.film
-  const reality = (r) => `<li>${r.figure ? `<span class="tnum font-semibold">${e(r.figure)}</span> ` : ''}${e(r.label)} – ${a(`https://doi.org/${r.doi}`, e(r.source))}</li>`
-  const scene = (s) => `<section id="scene-${e(s.id)}" class="mt-8 border-t border-ink pt-4">
-<h3 class="text-lead font-semibold leading-snug tracking-tight">${e(s.title)}</h3>
-${s.narration.map((x) => `<p class="mt-3 text-body">${e(x)}</p>`).join('\n')}
-<p class="mt-3 text-body font-semibold">${e(s.insight)}</p>
-${s.reality.length ? `<ul class="mt-3 flex flex-col gap-1 text-note text-ink2">${s.reality.map(reality).join('')}</ul>` : ''}
-</section>`
   return `<article class="pt-8">
 <h1 class="text-h3 font-semibold tracking-head lg:text-h2">${e(f.title)}</h1>
 <p class="mt-4 text-lead text-ink2">${e(f.lead)}</p>
-<div id="film" class="mt-6"></div>
-<h2 class="caps mt-8 border-t border-ink pt-4 text-note font-semibold">${e(ui.transcript)}</h2>
-${f.scenes.map(scene).join('\n')}
+${filmTranscript(f, ui)}
 <nav class="mt-8 flex flex-col border-b border-hair">
   ${f.closing_links.map((l) => row(siteHref(l.href), l.label)).join('\n  ')}
 </nav>

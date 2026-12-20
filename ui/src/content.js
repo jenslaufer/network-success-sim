@@ -8,6 +8,8 @@ export const LANGS = ['de', 'en']
 export const MODEL_IDS = ['ba', 'er', 'fitness']
 /** Licence of the English voice "Alba" (CC BY 4.0). */
 export const VOICE_LICENCE = 'https://creativecommons.org/licenses/by/4.0/'
+/** Inline link style, shared by the prerendered pages and HTML the app renders from them. */
+export const LINK = 'ix underline decoration-hair underline-offset-4 hover:decoration-ink'
 /** The operator's imprint and privacy policy (German law: one click from every page). */
 export const LEGAL = { imprint: 'https://solytics.de/impressum/', privacy: 'https://solytics.de/datenschutz/' }
 

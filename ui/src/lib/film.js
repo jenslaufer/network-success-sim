@@ -51,3 +51,29 @@ export function treeLayout(parent, root) {
   for (const u of order.toReversed()) if (!x.has(u)) x.set(u, children.get(u).reduce((s, c) => s + x.get(c), 0) / children.get(u).length)
   return new Map(order.map((u) => [u, { x: x.get(u), y: maxDepth ? depth.get(u) / maxDepth : 0 }]))
 }
+
+/** Scene lengths of the rendered voice: web/film/audio/durations.json. Rejects with the URL and the cause (status or network). */
+export async function loadDurations(get = fetch, url = '/film/audio/durations.json') {
+  let r
+  try {
+    r = await get(url)
+  } catch (err) {
+    throw new Error(`${url}: ${err.message}`)
+  }
+  if (!r.ok) throw new Error(`${url}: HTTP ${r.status} (run make voice)`)
+  return r.json()
+}
+
+const KEYS = { ' ': 'toggle', ArrowLeft: 'back', ArrowRight: 'skip', m: 'mute', M: 'mute' }
+/**
+ * The player action for a keydown, or null to leave the key to the page. Keys act when focus is in the player (`inside`),
+ * or anywhere but on a link or button while the stage is at least half in view (`visible`); scrolled to the transcript,
+ * Space and arrows scroll the page.
+ * Before the start only Space acts ('start').
+ */
+export function keyAction(e, { inside, visible, started }) {
+  if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return null
+  if (!inside && !(visible && !/^(A|BUTTON|SUMMARY)$/.test(e.target.tagName))) return null
+  if (!started) return e.key === ' ' ? 'start' : null
+  return KEYS[e.key] ?? null
+}

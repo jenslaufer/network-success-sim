@@ -11,6 +11,7 @@ import { pageTitle } from './lib/site.js'
 import { compareEntry, compareRows } from './lib/compare.js'
 import { lawChapters } from './lib/story.js'
 import { cumulative, runLabel, startInfo } from './lib/spread.js'
+import { loadDurations } from './lib/film.js'
 import { useGrowth } from './composables/useGrowth.js'
 import { usePersisted } from './composables/usePersisted.js'
 import { useSpread } from './composables/useSpread.js'
@@ -27,6 +28,7 @@ import TourNav from './components/TourNav.vue'
 import LegalLinks from './components/LegalLinks.vue'
 import RowLink from './components/RowLink.vue'
 import FilmView from './components/FilmView.vue'
+import FilmTranscript from './components/FilmTranscript.vue'
 
 const TEXTS = loadTexts()
 const METRICS = loadMetrics()
@@ -85,9 +87,14 @@ const model = computed(() => (tour.value ? chapter.value.model : (route.value.mo
 const metric = computed(() => (tour.value ? chapter.value.metric : (route.value.metric ?? null))) // null: laws chapter, structures
 const t = computed(() => metric.value && texts.value.metrics[metric.value])
 const film = computed(() => route.value.mode === 'film')
-// scene lengths come from the rendered audio (make voice)
+// scene lengths come from the rendered audio (make voice); without them the page keeps the transcript, no player
 const durations = shallowRef(null)
-watch(film, (on) => on && !durations.value && fetch('/film/audio/durations.json').then((r) => r.json()).then((d) => (durations.value = d)), { immediate: true })
+let asked = false
+watch(film, (on) => {
+  if (!on || asked) return
+  asked = true
+  loadDurations().then((d) => (durations.value = d), (err) => console.error(`film: no player, ${err.message}`))
+}, { immediate: true })
 const mark = computed(() => (tour.value ? chapter.value.mark : shapes.value ? kind.value.mark : spreading.value || film.value ? 'none' : (t.value.everyday.mark ?? 'none')))
 
 function switchMode(m) {
@@ -224,6 +231,7 @@ watchEffect(() => {
       <article ref="card" tabindex="-1" class="mx-auto box-content max-w-prose px-6 pb-8 pt-8 outline-none lg:px-10">
         <h2 class="text-h3 font-semibold tracking-head lg:text-h2">{{ texts.film.title }}</h2>
         <p class="mt-4 text-lead text-ink2">{{ texts.film.lead }}</p>
+        <FilmTranscript :film="texts.film" :ui="ui" />
         <nav class="mt-8 flex flex-col border-b border-hair">
           <RowLink v-for="l in texts.film.closing_links" :key="l.href" :href="siteHref(l.href)">{{ l.label }}</RowLink>
         </nav>

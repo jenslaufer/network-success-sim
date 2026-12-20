@@ -5,6 +5,7 @@ import { Sim, initSync, structure } from '../wasm/webcore.js'
 import { LANGS, LEGAL, MODEL_IDS, UI, escape, fill, loadKinds, loadMetrics, loadTexts, paragraphs, rich } from '../content.js'
 import { buildSite, pageBody, renderPage, siteFacts, structureFacts } from './prerender.js'
 import { tableRows } from './structures.js'
+import { filmTranscript } from './transcript.js'
 import { ORIGIN, pages, reportPaths } from './site.js'
 import { checkSite } from './sitecheck.js'
 
@@ -114,6 +115,8 @@ test('every page links the film from its header; the film page holds every scene
   for (const lang of LANGS) {
     const f = TEXTS[lang].film
     const html = body(`/${lang}/film/`)
+    expect(html).toContain(filmTranscript(f, UI[lang])) // the same markup as in the app
+    expect(html).not.toContain('id="film"') // nothing mounts into the page; the app replaces #app
     expect(html).toContain(escape(f.title))
     expect(html).toContain(escape(f.lead))
     for (const s of f.scenes) {

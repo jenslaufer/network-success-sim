@@ -6,6 +6,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { fill, siteHref } from '../content.js'
 import { captionAt, useFilm } from '../composables/useFilm.js'
+import { keyAction } from '../lib/film.js'
 import FilmScene from './FilmScene.vue'
 
 const W = 1920
@@ -43,12 +44,14 @@ function wake() {
 }
 const controls = computed(() => !props.record && started.value && (active.value || !playing.value))
 
+// keys: only while focus is in the player or the stage is at least half in view (lib/film.js keyAction)
+const visible = ref(true)
+let seen
 function onKey(e) {
-  if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return
-  const act = { ' ': () => (started.value ? film.toggle() : film.start()), ArrowLeft: film.back, ArrowRight: film.skip, m: film.toggleMute, M: film.toggleMute }[e.key]
-  if (!act || (!started.value && e.key !== ' ')) return
+  const act = keyAction(e, { inside: box.value.contains(e.target), visible: visible.value, started: started.value })
+  if (!act) return
   e.preventDefault()
-  act()
+  ;({ start: () => film.start(), toggle: film.toggle, back: film.back, skip: film.skip, mute: film.toggleMute })[act]()
   wake()
 }
 
@@ -56,6 +59,8 @@ onMounted(() => {
   resize = new ResizeObserver(measure)
   resize.observe(box.value)
   measure()
+  seen = new IntersectionObserver(([e]) => (visible.value = e.intersectionRatio >= 0.5), { threshold: [0, 0.5, 1] })
+  seen.observe(box.value)
   addEventListener('keydown', onKey)
   if (props.record) {
     window.__filmTimeline = tl
@@ -64,6 +69,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   resize?.disconnect()
+  seen?.disconnect()
   clearTimeout(hide)
   removeEventListener('keydown', onKey)
 })
@@ -112,7 +118,7 @@ const btn = 'ix inline-flex h-12 min-w-12 items-center justify-center px-3 text-
       <!-- start screen, in page type -->
       <div v-if="!started && !record" class="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-paper/85 px-6 text-center">
         <p class="max-w-prose text-h3 font-semibold tracking-head lg:text-h2">{{ f.title }}</p>
-        <button class="ix h-12 bg-ink px-6 text-btn font-semibold text-paper hover:bg-press" autofocus @click="film.start()">{{ f.play }}</button>
+        <button class="ix h-12 bg-ink px-6 text-btn font-semibold text-paper hover:bg-press" @click="film.start()">{{ f.play }}</button>
       </div>
 
       <!-- control bar, in page type -->

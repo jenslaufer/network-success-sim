@@ -67,3 +67,41 @@ test('REALITY_CAPTIONS: every study scene has an entry, each index names a narra
     for (const id of Object.keys(REALITY_CAPTIONS)) expect(scenes.map((s) => s.id), lang).toContain(id)
   }
 })
+
+test('loadDurations: the parsed JSON on 200; a clear error on a bad status or a network failure', async () => {
+  const { loadDurations } = await import('./film.js')
+  const ok = async () => ({ ok: true, status: 200, json: async () => ({ de: { a: 1 } }) })
+  await expect(loadDurations(ok)).resolves.toEqual({ de: { a: 1 } })
+  const missing = async () => ({ ok: false, status: 404, json: async () => ({}) })
+  await expect(loadDurations(missing)).rejects.toThrow(/durations\.json.*404.*make voice/)
+  const offline = async () => { throw new TypeError('Failed to fetch') }
+  await expect(loadDurations(offline)).rejects.toThrow(/durations\.json.*Failed to fetch/)
+})
+
+test('keyAction: player keys act inside the player, or on the page while the stage is in view; never in fields or with modifiers', async () => {
+  const { keyAction } = await import('./film.js')
+  const body = { tagName: 'BODY' }
+  const k = (key, target = body, mods = {}) => ({ key, target, altKey: false, ctrlKey: false, metaKey: false, ...mods })
+  const on = { inside: false, visible: true, started: true }
+  expect(keyAction(k(' '), on)).toBe('toggle')
+  expect(keyAction(k('ArrowLeft'), on)).toBe('back')
+  expect(keyAction(k('ArrowRight'), on)).toBe('skip')
+  expect(keyAction(k('m'), on)).toBe('mute')
+  expect(keyAction(k('M'), on)).toBe('mute')
+  expect(keyAction(k('x'), on)).toBe(null)
+  // scrolled to the transcript: Space and arrows scroll the page
+  const away = { ...on, visible: false }
+  for (const key of [' ', 'ArrowLeft', 'ArrowRight', 'm']) expect(keyAction(k(key), away)).toBe(null)
+  // focus in the player: keys act even when the stage is half out of view
+  expect(keyAction(k(' ', { tagName: 'BUTTON' }), { ...away, inside: true })).toBe('toggle')
+  // focus on a link or button outside the player: the page's own keys; on the transcript text with the stage in view: the player's
+  expect(keyAction(k(' ', { tagName: 'A' }), on)).toBe(null)
+  expect(keyAction(k(' ', { tagName: 'BUTTON' }), on)).toBe(null)
+  expect(keyAction(k(' ', { tagName: 'ARTICLE' }), on)).toBe('toggle')
+  expect(keyAction(k(' ', { tagName: 'ARTICLE' }), away)).toBe(null)
+  expect(keyAction(k(' ', { tagName: 'INPUT' }), { ...on, inside: true })).toBe(null)
+  expect(keyAction(k(' ', body, { ctrlKey: true }), on)).toBe(null)
+  // before the start only Space starts
+  expect(keyAction(k(' '), { ...on, started: false })).toBe('start')
+  expect(keyAction(k('ArrowRight'), { ...on, started: false })).toBe(null)
+})

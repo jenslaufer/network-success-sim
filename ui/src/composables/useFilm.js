@@ -1,5 +1,6 @@
 // The film's clock, audio and seek. The clock leads (performance.now(), paused while the tab is hidden);
-// each scene's audio follows it. Muted, the film runs on the same timings.
+// each scene's audio follows it: on every scene change and control, and about once a second while playing
+// (a buffering mp3 is put back on the clock if it is more than 0.3 s off). Muted, the film runs on the same timings.
 import { computed, onScopeDispose, ref } from 'vue'
 import { sceneAt, timeline } from '../lib/film.js'
 
@@ -7,6 +8,10 @@ import { sceneAt, timeline } from '../lib/film.js'
 const LEAD = 1.5
 /** Within this many seconds of a scene's start, ← goes to the previous scene instead of restarting. */
 const RESTART = 2
+/** Milliseconds between drift checks while playing. */
+const SYNC_MS = 1000
+/** Seconds the audio may be off the clock before it is moved. */
+const DRIFT = 0.3
 
 /** Start second of each caption (narration entries, then the insight), sharing `duration` by text length. */
 function captionStarts(scene, duration) {
@@ -62,9 +67,11 @@ export function useFilm({ scenes, durations, src, audio = (s) => new Audio(s), p
   let elIndex = -1
   let last = null
   let frame = null
+  let synced = 0 // performance.now() of the last follow()
 
   /** Audio follows the clock: the scene's element, at its offset, playing only while the clock runs inside the scene. */
   function follow() {
+    synced = performance.now()
     const { index: i, offset: o } = pos.value
     if (i !== elIndex) {
       el?.pause()
@@ -75,7 +82,7 @@ export function useFilm({ scenes, durations, src, audio = (s) => new Audio(s), p
     el.muted = muted.value
     const speaking = playing.value && !document.hidden && t.value < tl[i].end
     if (!speaking) return el.pause()
-    if (Math.abs(el.currentTime - o) > 0.3) el.currentTime = o
+    if (Math.abs(el.currentTime - o) > DRIFT) el.currentTime = o
     // a refused play() only costs the sound; the clock goes on
     el.play()?.catch?.(() => {})
   }
@@ -89,7 +96,7 @@ export function useFilm({ scenes, durations, src, audio = (s) => new Audio(s), p
       done.value = true
       follow()
     }
-    if (pos.value.index !== elIndex) follow()
+    if (pos.value.index !== elIndex || (playing.value && now - synced >= SYNC_MS)) follow()
     frame = requestAnimationFrame(tick)
   }
 

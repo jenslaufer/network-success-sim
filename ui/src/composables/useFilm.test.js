@@ -193,3 +193,17 @@ test('roundAt: seeds alone for the lead-in, then round by round, ending on the l
   // long runs are squeezed into half the scene
   expect(roundAt(1.5 + 15, 100, 30)).toBe(100)
 })
+
+test('playing, the audio is put back on the clock about once a second when it drifts more than 0.3 s', () => {
+  film.start()
+  tick(0)
+  made[0].currentTime = 0 // a buffering mp3: the element stands still while the clock runs
+  tick(500)
+  expect(made[0].currentTime).toBe(0) // not yet: at most one check per second
+  tick(1000)
+  expect(made[0].currentTime).toBeCloseTo(1)
+  made[0].currentTime = 1.8 // within 0.3 s of the clock at the next check: left alone
+  tick(2000)
+  expect(made[0].currentTime).toBe(1.8)
+  expect(made).toHaveLength(1)
+})
