@@ -109,6 +109,29 @@ test('a spreading page names its controls, the seed note, lead, takeaway, source
   expect(body('/en/tour/1/')).toContain('href="/en/spreading/random/"')
 })
 
+test('every page links the film from its header; the film page holds every scene, its sources by DOI and the voice credit', () => {
+  for (const p of pages(OPTS)) expect(body(p.path), p.path).toContain(`href="/${p.lang}/film/"`)
+  for (const lang of LANGS) {
+    const f = TEXTS[lang].film
+    const html = body(`/${lang}/film/`)
+    expect(html).toContain(escape(f.title))
+    expect(html).toContain(escape(f.lead))
+    for (const s of f.scenes) {
+      for (const x of [s.title, ...s.narration, s.insight]) expect(html).toContain(escape(x))
+      for (const r of s.reality) {
+        expect(html).toContain(`href="https://doi.org/${r.doi}"`)
+        expect(html).toContain(escape(r.source))
+      }
+    }
+    for (const l of f.closing_links) expect(html).toContain(`href="/${l.href}"`)
+    expect(html).toContain(escape(UI[lang].voiceCredit))
+    expect(html).toContain('Thorsten')
+    expect(html).toContain('Alba')
+    expect(html).toContain('href="https://creativecommons.org/licenses/by/4.0/"')
+    expect(html).not.toMatch(/\{\w+\}/)
+  }
+})
+
 test('every page links the structures from its header', () => {
   expect(body('/en/tour/1/')).toContain('href="/en/structures/random/"')
 })
@@ -148,7 +171,8 @@ test('the built site: one page per URL plus sitemap, and it passes the post-buil
   expect(names).toContain('sitemap.xml')
   expect(names).toContain('de/structures/hierarchical/index.html')
   expect(names).toContain('en/spreading/scale-free/index.html')
-  expect(names).toHaveLength(1 + 2 * (7 + 4 + 4) + 1)
+  expect(names).toContain('de/film/index.html')
+  expect(names).toHaveLength(1 + 2 * (7 + 4 + 4 + 1) + 1)
   const xml = files.find((f) => f.file === 'sitemap.xml').content
   for (const r of reportPaths()) expect(xml).toContain(`<loc>${ORIGIN}${r}</loc>`)
   expect(reportPaths()).toContain('/reports/en/spread.html')

@@ -1,12 +1,14 @@
 // Interface strings in both languages; the long texts come from content/*.toml via the Rust core.
 import katex from 'katex'
-import { laws, metric_ids, spread_texts, story, structure_kinds, structure_texts, texts } from './wasm/webcore.js'
+import { film_texts, laws, metric_ids, spread_texts, story, structure_kinds, structure_texts, texts } from './wasm/webcore.js'
 
 export const N = 400
 export const M = 2
 export const LANGS = ['de', 'en']
 export const MODEL_IDS = ['ba', 'er', 'fitness']
 /** The operator's imprint and privacy policy (German law: one click from every page). */
+/** Licence of the English voice "Alba" (CC BY 4.0). */
+export const VOICE_LICENCE = 'https://creativecommons.org/licenses/by/4.0/'
 export const LEGAL = { imprint: 'https://solytics.de/impressum/', privacy: 'https://solytics.de/datenschutz/' }
 
 /** Volume 2 of the series, opened at its tour in the same language. */
@@ -82,6 +84,10 @@ export const UI = {
     network: 'Netz mit {n} Punkten.',
     structures: 'Strukturen',
     spreading: 'Ausbreitung',
+    film: 'Film',
+    transcript: 'Transkript',
+    voiceCredit: 'Stimmen: Deutsch „Thorsten“ (Thorsten Müller, CC0), Englisch „Alba“ (CSTR, University of Edinburgh, CC BY 4.0).',
+    voiceLicence: 'Lizenz CC BY 4.0',
     seedFrom: 'Start bei',
     pickHint: 'Wo startet die Idee? Tippe auf einen Punkt oder wähle „Start bei“.',
     contact: 'Kontakt',
@@ -177,6 +183,10 @@ export const UI = {
     network: 'Network with {n} dots.',
     structures: 'Structures',
     spreading: 'Spreading',
+    film: 'Film',
+    transcript: 'Transcript',
+    voiceCredit: 'Voices: German “Thorsten” (Thorsten Müller, CC0), English “Alba” (CSTR, University of Edinburgh, CC BY 4.0).',
+    voiceLicence: 'Licence CC BY 4.0',
     seedFrom: 'Start at',
     pickHint: 'Where does the idea start? Tap a dot or choose “Start at”.',
     contact: 'contact',
@@ -208,7 +218,7 @@ export const UI = {
 /** Texts per language; call after the wasm module is initialised. */
 export const loadTexts = () =>
   Object.fromEntries(
-    LANGS.map((l) => [l, { metrics: JSON.parse(texts(l)), laws: JSON.parse(laws(l)), story: JSON.parse(story(l)), structures: JSON.parse(structure_texts(l)), spread: JSON.parse(spread_texts(l)) }]),
+    LANGS.map((l) => [l, { metrics: JSON.parse(texts(l)), laws: JSON.parse(laws(l)), story: JSON.parse(story(l)), structures: JSON.parse(structure_texts(l)), spread: JSON.parse(spread_texts(l)), film: JSON.parse(film_texts(l)) }]),
   )
 export const loadMetrics = () => JSON.parse(metric_ids())
 export const loadKinds = () => JSON.parse(structure_kinds())

@@ -30,7 +30,7 @@ import RowLink from './components/RowLink.vue'
 const TEXTS = loadTexts()
 const METRICS = loadMetrics()
 const KINDS = loadKinds()
-const MODES = ['tour', 'explore', 'structures', 'spreading']
+const MODES = ['tour', 'explore', 'structures', 'spreading', 'film']
 const ROLES = JSON.parse(spread_roles())
 const TOTAL = TEXTS.en.story.length
 const SEEN = lawChapters(TEXTS.en.story)
@@ -44,7 +44,7 @@ const ui = computed(() => UI[lang.value])
 const texts = computed(() => TEXTS[lang.value])
 
 // --- route ---
-const FALLBACK = { tour: { mode: 'tour', chapter: 1 }, explore: { mode: 'explore', model: 'ba', metric: 'degree' }, structures: { mode: 'structures', kind: KINDS[0] }, spreading: { mode: 'spreading', kind: KINDS[0] } }
+const FALLBACK = { tour: { mode: 'tour', chapter: 1 }, explore: { mode: 'explore', model: 'ba', metric: 'degree' }, structures: { mode: 'structures', kind: KINDS[0] }, spreading: { mode: 'spreading', kind: KINDS[0] }, film: { mode: 'film' } }
 const fallback = () => FALLBACK[mode.value]
 // the path's language wins over the stored one; `/` and old hash links get the full path
 const route = ref(null)
@@ -67,7 +67,7 @@ const switchLang = () => {
   lang.value = lang.value === 'de' ? 'en' : 'de'
   writeUrl(true)
 }
-const last = { tour: FALLBACK.tour, explore: null, structures: FALLBACK.structures, spreading: FALLBACK.spreading }
+const last = { tour: FALLBACK.tour, explore: null, structures: FALLBACK.structures, spreading: FALLBACK.spreading, film: FALLBACK.film }
 watch(route, (r) => {
   mode.value = r.mode
   last[r.mode] = r
@@ -81,7 +81,8 @@ const kind = computed(() => (shapes.value ? texts.value.structures.find((k) => k
 const model = computed(() => (tour.value ? chapter.value.model : (route.value.model ?? null))) // null: structures
 const metric = computed(() => (tour.value ? chapter.value.metric : (route.value.metric ?? null))) // null: laws chapter, structures
 const t = computed(() => metric.value && texts.value.metrics[metric.value])
-const mark = computed(() => (tour.value ? chapter.value.mark : shapes.value ? kind.value.mark : spreading.value ? 'none' : (t.value.everyday.mark ?? 'none')))
+const film = computed(() => route.value.mode === 'film')
+const mark = computed(() => (tour.value ? chapter.value.mark : shapes.value ? kind.value.mark : spreading.value || film.value ? 'none' : (t.value.everyday.mark ?? 'none')))
 
 function switchMode(m) {
   if (m === route.value.mode) return
@@ -160,7 +161,7 @@ const rows = computed(() => {
   const stored = Object.fromEntries(Object.entries(results.value).map(([m, r]) => [m, compareEntry(e, r[lang.value][metric.value])]))
   return compareRows(stored, model.value, compareEntry(e, facts.value), MODEL_IDS)
 })
-const headline = computed(() => (spreading.value ? spreadTexts.value.title : shapes.value ? kind.value.lead : t.value ? fill(t.value.everyday.headline, facts.value) : chapter.value.title))
+const headline = computed(() => (film.value ? texts.value.film.title : spreading.value ? spreadTexts.value.title : shapes.value ? kind.value.lead : t.value ? fill(t.value.everyday.headline, facts.value) : chapter.value.title))
 const netLabel = computed(() => `${ui.value.network.replace('{n}', net.value.graph?.n ?? 0)} ${headline.value}`)
 const announce = ref('')
 watch(() => net.value.complete, (c) => (announce.value = c ? headline.value : ''))
@@ -295,6 +296,11 @@ watchEffect(() => {
                 <RowLink @click="go({ mode: 'structures', kind: route.kind })">{{ ui.structures }}</RowLink>
               </nav>
               <p class="mt-6 text-note text-muted">{{ ui.source }}: {{ spreadTexts.source }}</p>
+            </div>
+            <div v-else-if="film">
+              <h2 class="text-h3 font-semibold tracking-head lg:text-h2">{{ texts.film.title }}</h2>
+              <p class="mt-4 text-lead text-ink2">{{ texts.film.lead }}</p>
+              <div id="film" class="mt-6"></div>
             </div>
             <ExploreCard
               v-else
