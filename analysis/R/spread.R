@@ -179,3 +179,174 @@ ggplot(ex, aes(round, share, colour = product, group = interaction(product, net_
   guides(colour = guide_legend(override.aes = list(alpha = 1, linewidth = 1))) +
   scale_y_continuous(labels = scales::label_percent(decimal.mark = dec), limits = c(0, 1)) +
   labs(x = tr("Runde", "Round"), y = tr("Hat übernommen", "Adopted"))
+
+## ---- film-setup
+# Film runs (src/bin/film.rs): one network per kind (net seed 1), 200 runs per setting. At θ = 1
+# the idea starts at a single dot; reach is then the share of the other dots that adopt.
+film <- read_csv(here::here("data/film/runs.csv"), show_col_types = FALSE)
+one <- film |> filter(theta == 1, mode == "dot")
+stopifnot(all(one$seeds == 1), all(film$mode[film$theta == 1] == "dot"))
+
+# tipping point: random start, d = 1; mean reach and run shares per kind and p
+tip <- one |>
+  filter(role == "random", d == 1) |>
+  summarise(m = mean(reach), lo = mean(reach < 0.05), hi = mean(reach > 0.5), .by = c(kind, p)) |>
+  arrange(kind, p)
+ps <- sort(unique(tip$p))
+# steepest step between neighbouring p on the grid: reach points gained per point of p
+steep <- tip |>
+  mutate(p_to = lead(p), m_to = lead(m), slope = (m_to - m) / (p_to - p), .by = kind) |>
+  slice_max(slope, n = 1, by = kind)
+st <- \(k) steep[steep$kind == k, ]
+# the p at which the mean reach crosses y, linear between grid points
+cross <- \(k, y) with(tip[tip$kind == k, ], approx(m, p, y)$y)
+width <- tibble(kind = names(kinds)) |>
+  mutate(p10 = map_dbl(kind, cross, 0.1), p90 = map_dbl(kind, cross, 0.9), w = p90 - p10)
+wd <- \(k) width[width$kind == k, ]
+# "20–25 %" for the steepest step of a kind, "4,9" for its slope
+step_of <- \(k) str_glue("{pct(st(k)$p)}–{pct(st(k)$p_to)}")
+slope_of <- \(k) fmt(st(k)$slope, 1)
+range_of <- \(k) str_glue("{pct(wd(k)$p10)}–{pct(wd(k)$p90)}")
+
+# luck: three settings around each kind's steepest step (its two ends and the next p up)
+settings <- steep |>
+  transmute(kind, a = p, b = p_to, c = ps[match(p_to, ps) + 1]) |>
+  pivot_longer(-kind, names_to = "at", values_to = "p")
+hub_lo <- one |> filter(role == "hub", d == 1) |> summarise(hub_lo = mean(reach < 0.05), .by = c(kind, p))
+luck <- settings |> left_join(tip, by = c("kind", "p")) |> left_join(hub_lo, by = c("kind", "p"))
+lk <- \(k, a) luck[luck$kind == k & luck$at == a, ]
+# runs that take off (reach 5 % or more): where they land, 10th to 90th percentile
+took <- one |>
+  filter(role == "random", d == 1, reach >= 0.05) |>
+  inner_join(settings, by = c("kind", "p")) |>
+  summarise(q10 = quantile(reach, 0.1), q90 = quantile(reach, 0.9), .by = c(kind, at))
+tk <- \(k, a) took[took$kind == k & took$at == a, ]
+
+# broadcast or chain: structural virality of hub and edge runs, d = 1, in two reach bands
+vir <- one |>
+  filter(d == 1, role %in% c("hub", "edge"), !is.na(virality), reach >= 0.5) |>
+  mutate(band = if_else(reach >= 0.9, "all", "most"))
+vmed <- vir |> summarise(v = median(virality), p = median(p), n = n(), .by = c(kind, band, role))
+vm <- \(k, b, r) vmed$v[vmed$kind == k & vmed$band == b & vmed$role == r]
+vs <- \(k, b, r) fmt(vm(k, b, r), 1)
+# fair comparison: hub against edge within the same kind, d, band and p (at least 10 runs each);
+# g = how much flatter the hub's tree is, as a share of the edge's median
+strat <- one |>
+  filter(role %in% c("hub", "edge"), !is.na(virality), reach >= 0.5) |>
+  mutate(band = if_else(reach >= 0.9, "all", "most")) |>
+  summarise(v = median(virality), n = n(), .by = c(kind, d, band, p, role)) |>
+  pivot_wider(names_from = role, values_from = c(v, n)) |>
+  filter(n_hub >= 10, n_edge >= 10) |>
+  mutate(g = (v_edge - v_hub) / v_edge)
+g_of <- \(k, b = c("most", "all")) strat$g[strat$kind %in% k & strat$band %in% b]
+# "11–19 %" for a set of strata
+g_range <- \(k, b = c("most", "all")) str_glue("{pct(min(g_of(k, b)))}–{pct(max(g_of(k, b)))}")
+# reference trees with n dots: a star (one tells everyone) and a chain (each tells one)
+star <- 2 * (n - 1) / n
+chain <- (n + 1) / 3
+
+# Every typed claim of the three sections, checked against the runs.
+ks <- names(kinds)
+# the mean reach climbs with p in every kind (so the 10 % and 90 % crossings are unique)
+stopifnot(tip |> summarise(up = all(diff(m) >= 0), .by = kind) |> pull(up) |> all())
+# no kind jumps from under 10 % to over 90 % between two neighbouring p
+stopifnot(!any(steep$m < 0.1 & steep$m_to > 0.9), all(width$w > 0.1))
+# the small world has the narrowest rise, the two networks with hubs the widest
+stopifnot(wd("small-world")$w == min(width$w),
+          min(wd("scale-free")$w, wd("hierarchical")$w) > max(wd("random")$w, wd("small-world")$w))
+# random and small world rise steeper at their steepest step than the two networks with hubs
+stopifnot(min(st("random")$slope, st("small-world")$slope) > max(st("scale-free")$slope, st("hierarchical")$slope))
+# the random network rises earlier than the small world
+stopifnot(wd("random")$p10 < wd("small-world")$p10)
+# the networks with hubs start rising first
+stopifnot(max(wd("scale-free")$p10, wd("hierarchical")$p10) < min(wd("random")$p10, wd("small-world")$p10))
+# luck at the top of each steepest step: at least 15 % of runs die under 5 %, at least half
+# exceed 50 %, under 10 % land between
+for (k in ks) with(lk(k, "b"), stopifnot(lo >= 0.15, hi >= 0.5, 1 - lo - hi < 0.1))
+# in the two networks with hubs, runs that take off land within 10 points of each other at all
+# three settings, and higher with each step of p; in the scale-free network at the lowest setting
+# they stay under half
+for (k in c("scale-free", "hierarchical")) {
+  x <- took[took$kind == k, ] |> arrange(at)
+  stopifnot(all(x$q90 - x$q10 < 0.1), all(diff(x$q10) > 0))
+}
+stopifnot(tk("scale-free", "a")$q90 < 0.5)
+# random network and small world: at the low end of the steepest step they spread wider
+for (k in c("random", "small-world")) stopifnot(with(tk(k, "a"), q90 - q10 > 0.2))
+# … so in the random network hardly a run (under 5 %) lands within 10 points of the mean
+rb <- lk("random", "b")
+rb_runs <- one$reach[one$kind == "random" & one$role == "random" & one$d == 1 & near(one$p, rb$p)]
+stopifnot(mean(abs(rb_runs - rb$m) < 0.1) < 0.05)
+# from the one biggest hub of the scale-free and the hierarchical network no run dies at these
+# settings; from the random network's one hub some still do
+for (k in c("random", "scale-free", "hierarchical")) stopifnot(n_distinct(one$dot[one$kind == k & one$role == "hub"]) == 1)
+stopifnot(all(luck$hub_lo[luck$kind %in% c("scale-free", "hierarchical")] == 0), lk("random", "b")$hub_lo > 0.1)
+# in the small world many dots share the highest degree: the hub varies between runs
+stopifnot(n_distinct(one$dot[one$kind == "small-world" & one$role == "hub"]) > 1)
+# stratified by p, for d = 1 and d = 3: every kind and band has strata to compare
+stopifnot(nrow(distinct(strat, kind, d, band)) == length(ks) * 2 * 2)
+# scale-free: the hub's tree is flatter at every p, by more than a tenth for runs reaching 90 % or
+# more; random and hierarchical: hub and edge differ by little (at most about a tenth), mostly in the
+# hub's favour; small world: no difference worth naming (under 5 %)
+stopifnot(all(g_of("scale-free", "all") > 0.1), all(g_of("scale-free", "most") > 0),
+          all(abs(g_of(c("random", "hierarchical"))) < 0.11),
+          mean(g_of(c("random", "hierarchical")) > 0) > 0.8,
+          all(abs(g_of("small-world")) < 0.05))
+# the network matters more than the start: in both bands and from both starts the order is
+# hierarchical < scale-free < random < small world, and the small world's trees are at least
+# twice as deep as the scale-free ones
+for (b in c("most", "all")) for (r in c("hub", "edge")) {
+  stopifnot(!is.unsorted(map_dbl(c("hierarchical", "scale-free", "random", "small-world"), \(k) vm(k, b, r))),
+            vm("small-world", b, r) > 2 * vm("scale-free", b, r))
+}
+# runs that reach almost all have flatter trees than runs that reach most
+# (they come from a higher median p)
+pm <- \(k, b, r) vmed$p[vmed$kind == k & vmed$band == b & vmed$role == r]
+for (k in ks) for (r in c("hub", "edge")) stopifnot(vm(k, "all", r) < vm(k, "most", r), pm(k, "all", r) > pm(k, "most", r))
+# every tree lies closer to the star than to the chain
+stopifnot(max(vir$virality) < (star + chain) / 2)
+
+## ---- fig-tipping
+ggplot(tip, aes(p, m, colour = factor(kinds[kind], levels = kinds))) +
+  geom_segment(data = steep, aes(x = p, xend = p_to, y = m, yend = m_to), linewidth = 3, alpha = 0.3) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.2) +
+  scale_colour_manual(NULL, values = kind_col) +
+  scale_x_continuous(labels = scales::label_percent(decimal.mark = dec), breaks = seq(0, 1, 0.2)) +
+  scale_y_continuous(labels = scales::label_percent(decimal.mark = dec), limits = c(0, 1)) +
+  labs(x = tr("Ansteckungskraft p", "Contagion strength p"), y = tr("Erreicht (Mittel)", "Reached (mean)"))
+
+## ---- fig-luck
+luck_runs <- one |>
+  filter(role == "random", d == 1) |>
+  inner_join(settings, by = c("kind", "p")) |>
+  mutate(kind = factor(kinds[kind], levels = kinds), p = fct_reorder(pct(p), p))
+ggplot(luck_runs, aes(p, reach)) +
+  geom_hline(yintercept = c(0.05, 0.5), linetype = "dashed", colour = "grey60") +
+  geom_jitter(aes(colour = kind), width = 0.3, height = 0, size = 0.6, alpha = 0.4, show.legend = FALSE) +
+  facet_wrap(~kind, nrow = 1, scales = "free_x") +
+  scale_colour_manual(NULL, values = kind_col) +
+  scale_y_continuous(labels = scales::label_percent(decimal.mark = dec), limits = c(0, 1)) +
+  labs(x = tr("Ansteckungskraft p", "Contagion strength p"), y = tr("Erreicht (je Lauf)", "Reached (per run)"))
+
+## ---- tbl-film
+luck |>
+  mutate(kind = factor(kinds[kind], levels = kinds)) |>
+  arrange(kind, p) |>
+  transmute(kind, p = pct(p), m = pct(m), lo = pct(lo), hi = pct(hi), hub_lo = pct(hub_lo)) |>
+  knitr::kable(col.names = tr(c("Netz", "p", "erreicht (Mittel)", "Läufe unter 5 %", "Läufe über 50 %",
+                                "vom Hub: Läufe unter 5 %"),
+                              c("Network", "p", "reached (mean)", "runs under 5%", "runs over 50%",
+                                "from the hub: runs under 5%")),
+               align = "lrrrrr")
+
+## ---- fig-virality
+vir |>
+  mutate(kind = factor(kinds[kind], levels = kinds), role = factor(roles[role], levels = roles[1:2])) |>
+  ggplot(aes(reach, virality, colour = role)) +
+  geom_point(size = 0.5, alpha = 0.25) +
+  facet_wrap(~kind, nrow = 1) +
+  scale_colour_manual(NULL, values = role_col[1:2]) +
+  guides(colour = guide_legend(override.aes = list(alpha = 1, size = 2))) +
+  scale_x_continuous(labels = scales::label_percent(decimal.mark = dec), breaks = c(0.5, 0.75, 1)) +
+  labs(x = tr("Erreicht", "Reached"), y = tr("Strukturelle Viralität", "Structural virality"))

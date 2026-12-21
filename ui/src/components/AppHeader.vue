@@ -1,9 +1,9 @@
 <script setup>
-// Title, a link to volume 2, Tour/Explore/Structures/Spreading, the other language. One row, never wraps.
+// Title, a link to volume 2, Tour/Explore/Structures/Spreading/Film, the other language. One row, never wraps.
 import { ref } from 'vue'
 import { volume2Href } from '../content.js'
 
-const MODES = ['tour', 'explore', 'structures', 'spreading']
+const MODES = ['tour', 'explore', 'structures', 'spreading', 'film']
 
 defineProps({ ui: Object, lang: String, mode: String })
 const emit = defineEmits(['mode', 'lang'])

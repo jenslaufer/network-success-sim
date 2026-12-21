@@ -69,7 +69,36 @@ pub fn seed_set(g: &Graph, dot: u32, seed: u64) -> Vec<u32> {
     set
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SeedMode {
+    /// The dot and up to `MAX_SEED_NEIGHBOURS` of its neighbours.
+    Neighbourhood,
+    /// The dot alone.
+    Dot,
+}
+
+impl SeedMode {
+    pub fn parse(s: &str) -> Option<SeedMode> {
+        match s {
+            "neighbourhood" => Some(SeedMode::Neighbourhood),
+            "dot" => Some(SeedMode::Dot),
+            _ => None,
+        }
+    }
+}
+
+/// The dots that start the spread: the dot alone, or its seed neighbourhood.
+pub fn start_set(g: &Graph, dot: u32, mode: SeedMode, seed: u64) -> Vec<u32> {
+    match mode {
+        SeedMode::Dot => vec![dot],
+        SeedMode::Neighbourhood => seed_set(g, dot, seed),
+    }
+}
+
 pub struct Spread {
+    /// The teller whose success completed the adoption (the `theta`-th distinct teller);
+    /// seeds have `None`.
+    pub parent: Vec<Option<u32>>,
     /// Round of adoption per dot; seeds have round 0.
     pub adopted_at: Vec<Option<u32>>,
     /// New adopters per round, up to the last round in which any dot was active;
@@ -85,6 +114,7 @@ pub fn cascade(g: &Graph, seeds: &[u32], p: f64, theta: u32, d: u32, seed: u64) 
     let n = g.n_nodes();
     let mut rng = StdRng::seed_from_u64(seed);
     let mut adopted_at: Vec<Option<u32>> = vec![None; n];
+    let mut parent: Vec<Option<u32>> = vec![None; n];
     let mut tellers: Vec<Vec<u32>> = vec![Vec::new(); n];
     let mut adopters: Vec<u32> = seeds.to_vec();
     adopters.sort_unstable();
@@ -108,6 +138,7 @@ pub fn cascade(g: &Graph, seeds: &[u32], p: f64, theta: u32, d: u32, seed: u64) 
                     heard.push(u);
                     if heard.len() as u32 >= theta {
                         adopted_at[v as usize] = Some(round);
+                        parent[v as usize] = Some(u);
                         new.push(v);
                     }
                 }
@@ -119,6 +150,7 @@ pub fn cascade(g: &Graph, seeds: &[u32], p: f64, theta: u32, d: u32, seed: u64) 
         adopters.sort_unstable();
     }
     Spread {
+        parent,
         adopted_at,
         per_round,
     }
@@ -132,6 +164,37 @@ pub fn reach(s: &Spread, n_seeds: usize) -> f64 {
         return 0.0;
     }
     (adopted - n_seeds) as f64 / outside as f64
+}
+
+/// Structural virality: the mean shortest-path distance over all pairs of adopters in the
+/// parent tree. `None` unless exactly one dot has round 0, or if fewer than 2 dots adopted.
+pub fn structural_virality(s: &Spread) -> Option<f64> {
+    let n = s.adopted_at.iter().flatten().count();
+    let mut roots = (0..s.adopted_at.len()).filter(|&u| s.adopted_at[u] == Some(0));
+    let root = roots.next()?;
+    if roots.next().is_some() || n < 2 {
+        return None;
+    }
+    let mut children: Vec<Vec<usize>> = vec![Vec::new(); s.parent.len()];
+    for (v, p) in s.parent.iter().enumerate() {
+        if let Some(p) = p {
+            children[*p as usize].push(v);
+        }
+    }
+    // Preorder in queue (BFS) order; reversed, every child precedes its parent.
+    let mut order = vec![root];
+    let mut i = 0;
+    while i < order.len() {
+        order.extend_from_slice(&children[order[i]]);
+        i += 1;
+    }
+    let mut size = vec![1usize; s.parent.len()];
+    let mut sum = 0.0;
+    for &v in order.iter().skip(1).rev() {
+        sum += (size[v] * (n - size[v])) as f64;
+        size[s.parent[v].expect("non-root has a parent") as usize] += size[v];
+    }
+    Some(sum / (n * (n - 1) / 2) as f64)
 }
 
 /// Texts of the spreading page (content/spread.<lang>.toml): plain text.
@@ -154,6 +217,8 @@ pub struct Texts {
     pub source: String,
     /// The report in this language, relative to the site root.
     pub report_link: String,
+    /// Label of the link to the film.
+    pub film_link: String,
 }
 
 pub fn texts(lang: &str) -> Texts {

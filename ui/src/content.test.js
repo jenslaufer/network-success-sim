@@ -102,3 +102,16 @@ test('the header links to volume 2 in the same language', () => {
   expect(volume2Href('en')).toBe('https://scaling.solytics.de/en/tour/1/')
   for (const lang of LANGS) expect(UI[lang].volume2).toMatch(/^(Band|Volume) 2: /)
 })
+
+test('film: UI strings and credit in both languages; texts with scenes and report anchors', () => {
+  for (const lang of LANGS) {
+    expect(UI[lang].film).toBe('Film')
+    for (const k of ['transcript', 'voiceCredit', 'voiceLicence']) expect(UI[lang][k], `${lang}.${k}`).toBeTruthy()
+    expect(UI[lang].voiceCredit).toMatch(/Thorsten.*CC0.*Alba.*CC BY 4\.0/)
+    const f = TEXTS[lang].film
+    expect(f.scenes.length).toBeGreaterThan(0)
+    const hrefs = f.closing_links.map((l) => l.href).join(' ')
+    for (const a of ['#kipppunkt', '#glueck', '#sender-oder-kette']) expect(hrefs).toContain(a)
+  }
+  expect(TEXTS.de.film.scenes.map((s) => s.id)).toEqual(TEXTS.en.film.scenes.map((s) => s.id))
+})

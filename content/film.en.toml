@@ -1,0 +1,192 @@
+# The film about virality: page texts and scenes. German twin: film.de.toml; change both together.
+# Rounded numbers in narration and insight mirror the report (analysis/en/spread.qmd, #kipppunkt, #glueck,
+# #sender-oder-kette) and data/film/runs.csv for exactly the scene's setting. When the runs change,
+# update this file and film.de.toml. Numbers the voice must say are written as words.
+# The voice reads narration (one caption per entry), then insight (at most 140 characters).
+#
+# Model, run choice and reality cards: see the header of film.de.toml. Settings, figures, DOIs and
+# URLs are identical in both files (tests/film.rs).
+
+title = "How virality works"
+lead = "A film in eight scenes. Most scenes run live in the same model as the spreading page and change one thing. In between: what studies measured with real people."
+play = "▶ Play film"
+mute = "Mute"
+unmute = "Unmute"
+replay = "Play again"
+
+[[scenes]]
+id = "two-fates"
+title = "Same idea, two fates"
+narration = [
+  "Two runs in one scale-free network of six hundred and twenty-five dots, each from a random dot.",
+  "Whoever knows it tells all friends for one round; each conversation convinces with twenty-five percent.",
+  "On the left the idea dies at once. On the right it reaches sixty-one percent of the dots.",
+  "In the model only chance tells them apart: the starting dot and how the conversations go.",
+]
+insight = "The same idea can fizzle out or grow big. A single run says little about it."
+panels = [
+  { kind = "scale-free", role = "random", p = 0.25, theta = 1, d = 1, mode = "dot", run = 3 },
+  { kind = "scale-free", role = "random", p = 0.25, theta = 1, d = 1, mode = "dot", run = 0 },
+]
+
+[[scenes]]
+id = "hubs"
+title = "Hubs lower the bar"
+narration = [
+  "Now four networks. Each conversation convinces with twenty percent.",
+  "How often does the idea take off, reaching at least five percent?",
+  "In the model: every second run in the hierarchical network, almost every second in the scale-free, every third in the random, almost never in the small world.",
+  "The first two have hubs, dots with very many friends, from which the idea jumps to many places at once.",
+]
+insight = "Hubs lower the bar: with them, an idea gets going even when it is weakly contagious."
+panels = [
+  { kind = "hierarchical", role = "random", p = 0.2, theta = 1, d = 1, mode = "dot", run = 21 },
+  { kind = "scale-free", role = "random", p = 0.2, theta = 1, d = 1, mode = "dot", run = 23 },
+  { kind = "random", role = "random", p = 0.2, theta = 1, d = 1, mode = "dot", run = 113 },
+  { kind = "small-world", role = "random", p = 0.2, theta = 1, d = 1, mode = "dot", run = 45 },
+]
+
+[[scenes]]
+id = "duration"
+title = "Duration works like strength"
+narration = [
+  "Three ideas in the random network. The first convinces with only ten percent, but is talked about for three rounds.",
+  "The others are told for one round, at twenty-five and at thirty percent.",
+  "Three rounds at ten percent give each friend about twenty-seven percent chance in total.",
+  "In the model the weak idea lands in between: forty-four percent average reach, against thirty-five and fifty-five.",
+  "This holds in all four networks.",
+]
+insight = "Talking longer works like persuasiveness: what counts is the total chance per friend."
+panels = [
+  { kind = "random", role = "random", p = 0.1, theta = 1, d = 3, mode = "dot", run = 11 },
+  { kind = "random", role = "random", p = 0.25, theta = 1, d = 1, mode = "dot", run = 143 },
+  { kind = "random", role = "random", p = 0.3, theta = 1, d = 1, mode = "dot", run = 8 },
+]
+
+[[scenes]]
+id = "luck"
+title = "Luck and the tipping point"
+narration = [
+  "Two hundred runs with the first scene's setting. Each dot is one run.",
+  "In the model two in five reach almost nobody, almost all the others more than half.",
+  "The average is thirty-five percent. No run lands near it.",
+  "As contagiousness rises, the average climbs steadily. The tipping point sits in each single run.",
+  "An experiment with people: in an artificial music market with over fourteen thousand participants, social influence made success more unequal and less predictable.",
+]
+insight = "In the steep range, luck decides whether an idea takes off. The average hides that."
+luck = { kind = "scale-free", role = "random", p = 0.25, d = 1, runs = 200 }
+
+# Salganik, Dodds & Watts 2006, abstract: "14,341 participants downloaded previously unknown songs";
+# "Increasing the strength of social influence increased both inequality and unpredictability of success."
+[[scenes.reality]]
+figure = "14 341"
+label = "participants downloaded unknown songs. The more they saw what others chose, the more unequal and unpredictable success became."
+source = "Salganik, Dodds & Watts, Science 311 (2006)"
+doi = "10.1126/science.1121066"
+url = "https://doi.org/10.1126/science.1121066"
+
+[[scenes]]
+id = "complex"
+title = "When one friend is not enough"
+narration = [
+  "Some ideas people adopt only after two friends tell them. The start is a dot and its neighbours, for three rounds.",
+  "In the model the idea never spreads in the random network, even when every conversation convinces.",
+  "The small world then reaches everyone: its circles of friends overlap.",
+  "In the scale-free network the hub carries it: at fifty percent, to ninety-three on average.",
+  "With three friends needed, almost nothing spreads far, except at times from the scale-free hub.",
+  "In Centola's online experiment, a health behaviour likewise spread further and faster in clustered networks than in random ones.",
+]
+insight = "When an idea needs several advocates, close-knit circles or a big hub carry it; random shortcuts do not."
+panels = [
+  { kind = "random", role = "random", p = 1.0, theta = 2, d = 3, mode = "neighbourhood", run = 0 },
+  { kind = "small-world", role = "random", p = 1.0, theta = 2, d = 3, mode = "neighbourhood", run = 0 },
+  { kind = "scale-free", role = "hub", p = 0.5, theta = 2, d = 3, mode = "neighbourhood", run = 5 },
+]
+
+# Centola 2010, abstract: see film.de.toml. No number: figure stays empty.
+[[scenes.reality]]
+figure = ""
+label = "In an online experiment, people adopted a health behaviour more readily when several neighbours did. In clustered networks it spread further and faster than in random ones."
+source = "Centola, Science 329 (2010)"
+doi = "10.1126/science.1185231"
+url = "https://doi.org/10.1126/science.1185231"
+
+[[scenes]]
+id = "shape"
+title = "The network shapes the wave"
+narration = [
+  "Who convinced whom? Both runs start at the biggest hub, at fifty percent.",
+  "In the model the hierarchical tree is flat: two people in it are on average four and a half steps apart; in the small world, around twenty.",
+  "A star, one telling everyone, would have two. The starting dot changes the shape little.",
+  "On Twitter, Goel and colleagues studied a billion diffusion events: a wave's size depends mostly on its largest broadcast.",
+  "Such a broadcast does not fit into six hundred and twenty-five dots.",
+]
+insight = "The shape of a wave is set mainly by the network, not by where it starts."
+panels = [
+  { kind = "hierarchical", role = "hub", p = 0.5, theta = 1, d = 1, mode = "dot", run = 54 },
+  { kind = "small-world", role = "hub", p = 0.5, theta = 1, d = 1, mode = "dot", run = 25 },
+]
+
+# Goel, Anderson, Hofman & Watts 2016, abstract: see film.de.toml.
+[[scenes.reality]]
+figure = "10⁹"
+label = "diffusion events on Twitter: structural virality is typically low. How popular something gets depends mostly on its largest broadcast."
+source = "Goel, Anderson, Hofman & Watts, Management Science 62 (2016)"
+doi = "10.1287/mnsc.2015.2158"
+url = "https://doi.org/10.1287/mnsc.2015.2158"
+
+# Goel, Watts & Goldstein 2012, abstract (ACM DL): see film.de.toml. No share given: figure stays empty.
+[[scenes.reality]]
+figure = ""
+label = "Across seven online domains, nearly all cascades stay small and end one step from the seed. Long chains of referrals are extremely rare."
+source = "Goel, Watts & Goldstein, ACM EC (2012)"
+doi = "10.1145/2229012.2229058"
+url = "https://doi.org/10.1145/2229012.2229058"
+
+[[scenes]]
+id = "novelty"
+title = "Novelty travels"
+narration = [
+  "Vosoughi, Roy and Aral followed about one hundred and twenty-six thousand news stories on Twitter.",
+  "False news spread further, faster and deeper than true news, and was more novel. That suggests people more readily share what is new.",
+  "In the model, novelty would mean higher contagiousness. In the scale-free network, thirty instead of twenty percent brings forty-nine instead of twenty percent average reach.",
+]
+insight = "What seems new is shared more readily. On Twitter, false news seemed newer than true news."
+panels = [
+  { kind = "scale-free", role = "random", p = 0.2, theta = 1, d = 1, mode = "dot", run = 23 },
+  { kind = "scale-free", role = "random", p = 0.3, theta = 1, d = 1, mode = "dot", run = 5 },
+]
+
+# Vosoughi, Roy & Aral 2018, Science summary above the abstract and abstract: see film.de.toml.
+[[scenes.reality]]
+figure = "1 000 – 100 000"
+label = "people were reached by the top one percent of false news cascades. The truth rarely reached more than 1 000."
+source = "Vosoughi, Roy & Aral, Science 359 (2018)"
+doi = "10.1126/science.aap9559"
+url = "https://doi.org/10.1126/science.aap9559"
+
+[[scenes]]
+id = "remains"
+title = "What remains"
+narration = [
+  "An idea spreads when conversations carry it on. Whether it takes off is often luck.",
+  "Hubs lower the bar. Talking longer works like a stronger idea.",
+  "When an idea needs several advocates, close-knit circles or a big hub count. The shape of the wave is set mainly by the network.",
+]
+insight = "Going viral depends not on the idea alone, but on idea, network and chance together."
+
+[[closing_links]]
+label = "Try it yourself: the spreading page"
+href = "en/spreading/scale-free/"
+
+[[closing_links]]
+label = "Report: Is there a tipping point?"
+href = "reports/en/spread.html#kipppunkt"
+
+[[closing_links]]
+label = "Report: Luck"
+href = "reports/en/spread.html#glueck"
+
+[[closing_links]]
+label = "Report: Broadcast or chain"
+href = "reports/en/spread.html#sender-oder-kette"

@@ -1,9 +1,10 @@
 // Static HTML per URL: the chapter's real text inside the mount element, read by crawlers and
 // readers without JavaScript; the app mounts over it. Pure; scripts/prerender.mjs writes web/.
-import { LANGS, LEGAL, M, MODEL_IDS, N, UI, escape as e, fill, paragraphs, rich, siteHref, volume2Href } from '../content.js'
+import { LANGS, LEGAL, LINK, M, MODEL_IDS, N, UI, VOICE_LICENCE, escape as e, fill, paragraphs, rich, siteHref, volume2Href } from '../content.js'
 import { lawChapters } from './story.js'
 import { headTags, pageMeta, pages, reportPaths, sitemap } from './site.js'
 import { tableRows } from './structures.js'
+import { filmTranscript } from './transcript.js'
 export { structureFacts } from './structures.js'
 
 export const SEED = 1
@@ -21,7 +22,6 @@ export function siteFacts(Sim, metrics, seed = SEED) {
   return out
 }
 
-const LINK = 'ix underline decoration-hair underline-offset-4 hover:decoration-ink'
 const ROW = 'ix -mx-2 flex h-12 items-center justify-between border-t border-hair px-2 text-ui font-medium hover:bg-surface'
 const a = (href, text, cls = LINK, extra = '') => `<a href="${e(href)}"${extra} class="${cls}">${text}</a>`
 const row = (href, text) => a(href, `<span>${e(text)}</span><span aria-hidden="true">›</span>`, ROW)
@@ -37,6 +37,7 @@ function header(p, ui) {
     ${a(`/${p.lang}/explore/`, e(ui.explore))}
     ${a(`/${p.lang}/structures/random/`, e(ui.structures))}
     ${a(`/${p.lang}/spreading/random/`, e(ui.spreading))}
+    ${a(`/${p.lang}/film/`, e(ui.film))}
     ${a(volume2Href(p.lang), e(ui.volume2), LINK)}
     ${a(swap, e(ui.otherLang), LINK, ` hreflang="${other}" lang="${other}"`)}
   </nav>
@@ -171,15 +172,30 @@ ${takeaway(ui, s.takeaway)}
 <nav class="mt-8 flex flex-col border-b border-hair">
   ${row(siteHref(s.report_link), ui.report)}
   ${row(`/${p.lang}/structures/${k.id}/`, ui.structures)}
+  ${row(`/${p.lang}/film/`, s.film_link)}
 </nav>
 ${source(ui, s.source)}
+</article>`
+}
+
+/** Film: the transcript of every scene (title, narration, insight, sources with DOI links), the closing links and the voice credit. */
+function filmBody(p, { ui, t }) {
+  const f = t.film
+  return `<article class="pt-8">
+<h1 class="text-h3 font-semibold tracking-head lg:text-h2">${e(f.title)}</h1>
+<p class="mt-4 text-lead text-ink2">${e(f.lead)}</p>
+${filmTranscript(f, ui)}
+<nav class="mt-8 flex flex-col border-b border-hair">
+  ${f.closing_links.map((l) => row(siteHref(l.href), l.label)).join('\n  ')}
+</nav>
+<p class="mt-6 text-note text-muted">${e(ui.voiceCredit)} ${a(VOICE_LICENCE, e(ui.voiceLicence))}</p>
 </article>`
 }
 
 /** The mount element's content for one page. `texts`, `facts`: per language. */
 export function pageBody(p, { texts, facts, metrics, structures }) {
   const ctx = { ui: UI[p.lang], t: texts[p.lang], facts: facts[p.lang], metrics, structures, total: texts[p.lang].story.length, seen: lawChapters(texts[p.lang].story) }
-  const inner = { tour: chapterBody, explore: exploreBody, structures: structureBody, spreading: spreadingBody }[p.route.mode](p, ctx)
+  const inner = { tour: chapterBody, explore: exploreBody, structures: structureBody, spreading: spreadingBody, film: filmBody }[p.route.mode](p, ctx)
   const footer = `<footer class="mt-12 text-note text-muted">${a(LEGAL.imprint, e(ctx.ui.imprint))} <span aria-hidden="true">·</span> ${a(LEGAL.privacy, e(ctx.ui.privacy))}</footer>`
   return `<div class="mx-auto box-content max-w-prose px-6 pb-16 lg:px-10">\n${header(p, ctx.ui)}\n<main>\n${inner}\n</main>\n${footer}\n</div>`
 }

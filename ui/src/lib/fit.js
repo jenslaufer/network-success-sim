@@ -19,3 +19,9 @@ export function centring(w, h, base = 0.04) {
   const a = Math.min(Math.max(w / Math.max(h, 1), 0.4), 2.5)
   return { x: base / a, y: base * a }
 }
+
+/** The view one frame closer to `target`: all the way when `snap` (a new run, reduced motion), else 15 %, so growth and resizes do not jump. */
+export function easeView(view, target, snap) {
+  if (snap) return { ...target }
+  return Object.fromEntries(['sx', 'sy', 'x', 'y'].map((k) => [k, view[k] + (target[k] - view[k]) * 0.15]))
+}

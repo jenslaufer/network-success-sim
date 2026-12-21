@@ -5,6 +5,7 @@ import { Sim, initSync, structure } from '../wasm/webcore.js'
 import { LANGS, LEGAL, MODEL_IDS, UI, escape, fill, loadKinds, loadMetrics, loadTexts, paragraphs, rich } from '../content.js'
 import { buildSite, pageBody, renderPage, siteFacts, structureFacts } from './prerender.js'
 import { tableRows } from './structures.js'
+import { filmTranscript } from './transcript.js'
 import { ORIGIN, pages, reportPaths } from './site.js'
 import { checkSite } from './sitecheck.js'
 
@@ -99,7 +100,7 @@ test('a spreading page names its controls, the seed note, lead, takeaway, source
   for (const lang of LANGS) {
     const s = TEXTS[lang].spread
     const html = body(`/${lang}/spreading/scale-free/`)
-    for (const x of [s.title, s.lead, s.takeaway, s.source, s.p_label, s.theta_label, s.d_label, s.reach_label, s.seed_note, s.tap_hint, ...s.theta_help, ...Object.values(s.roles)]) expect(html).toContain(escape(x))
+    for (const x of [s.title, s.lead, s.takeaway, s.source, s.p_label, s.theta_label, s.d_label, s.reach_label, s.seed_note, s.tap_hint, s.film_link, ...s.theta_help, ...Object.values(s.roles)]) expect(html).toContain(escape(x))
     for (const k of KINDS) expect(html).toContain(`href="/${lang}/spreading/${k}/"`)
     expect(html).toContain('aria-current="page"')
     expect(html).not.toContain('<dt') // no term without a description
@@ -107,6 +108,31 @@ test('a spreading page names its controls, the seed note, lead, takeaway, source
     expect(html).not.toMatch(/\{\w+\}/)
   }
   expect(body('/en/tour/1/')).toContain('href="/en/spreading/random/"')
+})
+
+test('every page links the film from its header; the film page holds every scene, its sources by DOI and the voice credit', () => {
+  for (const p of pages(OPTS)) expect(body(p.path), p.path).toContain(`href="/${p.lang}/film/"`)
+  for (const lang of LANGS) {
+    const f = TEXTS[lang].film
+    const html = body(`/${lang}/film/`)
+    expect(html).toContain(filmTranscript(f, UI[lang])) // the same markup as in the app
+    expect(html).not.toContain('id="film"') // nothing mounts into the page; the app replaces #app
+    expect(html).toContain(escape(f.title))
+    expect(html).toContain(escape(f.lead))
+    for (const s of f.scenes) {
+      for (const x of [s.title, ...s.narration, s.insight]) expect(html).toContain(escape(x))
+      for (const r of s.reality) {
+        expect(html).toContain(`href="https://doi.org/${r.doi}"`)
+        expect(html).toContain(escape(r.source))
+      }
+    }
+    for (const l of f.closing_links) expect(html).toContain(`href="/${l.href}"`)
+    expect(html).toContain(escape(UI[lang].voiceCredit))
+    expect(html).toContain('Thorsten')
+    expect(html).toContain('Alba')
+    expect(html).toContain('href="https://creativecommons.org/licenses/by/4.0/"')
+    expect(html).not.toMatch(/\{\w+\}/)
+  }
 })
 
 test('every page links the structures from its header', () => {
@@ -148,7 +174,8 @@ test('the built site: one page per URL plus sitemap, and it passes the post-buil
   expect(names).toContain('sitemap.xml')
   expect(names).toContain('de/structures/hierarchical/index.html')
   expect(names).toContain('en/spreading/scale-free/index.html')
-  expect(names).toHaveLength(1 + 2 * (7 + 4 + 4) + 1)
+  expect(names).toContain('de/film/index.html')
+  expect(names).toHaveLength(1 + 2 * (7 + 4 + 4 + 1) + 1)
   const xml = files.find((f) => f.file === 'sitemap.xml').content
   for (const r of reportPaths()) expect(xml).toContain(`<loc>${ORIGIN}${r}</loc>`)
   expect(reportPaths()).toContain('/reports/en/spread.html')

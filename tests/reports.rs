@@ -110,3 +110,18 @@ fn spread_page_links_its_report() {
         assert_eq!(spread::texts(lang).report_link, want, "{lang}");
     }
 }
+
+/// The film's scenes rest on three sections of the spreading report, in both languages (both
+/// languages share the German anchor ids, like every report).
+#[test]
+fn spread_report_has_film_sections() {
+    for lang in LANGS {
+        let src = qmd(lang, "spread");
+        for a in ["kipppunkt", "glueck", "sender-oder-kette"] {
+            assert!(anchors(&src).contains(a), "{lang}: no anchor {a}");
+        }
+        for label in ["film-setup", "fig-tipping", "fig-luck", "tbl-film", "fig-virality"] {
+            assert!(chunk_labels(&src).iter().any(|l| l == label), "{lang}: no chunk {label}");
+        }
+    }
+}

@@ -28,6 +28,27 @@ services:
       - cargo:/cargo
       - target:/target
 
+  # Voice-over: Piper + ffmpeg. `make voice`
+  voice:
+    build: voice
+    profiles: [dev]
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes: [".:/app"]
+    entrypoint: ["sh", "voice/render.sh"]
+
+  # Film recording: Playwright (Chromium) + ffmpeg. `make film` → film/virality.<lang>.mp4
+  film:
+    build: film
+    profiles: [dev]
+    user: "${UID:-1000}:${GID:-1000}"
+    environment: { HOME: /tmp }
+    volumes:
+      - ./web:/app/web:ro
+      - ./ui/scripts:/app/ui/scripts:ro
+      - ./film:/app/film
+    working_dir: /app
+    entrypoint: ["node", "ui/scripts/record-film.mjs"]
+
 volumes:
   cargo:
   target:

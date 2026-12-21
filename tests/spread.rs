@@ -1,6 +1,10 @@
+use network_success_sim::film::{FILM_NET_SEED, run_seed};
 use network_success_sim::graph::Graph;
 use network_success_sim::metrics::coreness;
-use network_success_sim::spread::{MAX_SEED_NEIGHBOURS, ROLES, Role, cascade, reach, role_dot, seed_set, texts};
+use network_success_sim::spread::{
+    MAX_SEED_NEIGHBOURS, ROLES, Role, SeedMode, cascade, reach, role_dot, seed_set, start_set,
+    structural_virality, texts,
+};
 use network_success_sim::structures::{build, watts_strogatz};
 
 /// Centre 0 with leaves 1..=10.
@@ -174,7 +178,9 @@ fn seed_set_is_capped() {
     assert_eq!(s[0], hub);
     assert!(s[1..].iter().all(|v| g.neighbors(hub).contains(v)));
     assert_eq!(s, seed_set(&g, hub, 1));
-    let small = (0..g.n_nodes() as u32).find(|&u| deg[u as usize] <= 6).unwrap();
+    let small = (0..g.n_nodes() as u32)
+        .find(|&u| deg[u as usize] <= 6)
+        .unwrap();
     assert_eq!(seed_set(&g, small, 1).len(), 1 + g.degree(small));
 }
 
@@ -193,10 +199,29 @@ fn texts_match_across_languages() {
         assert_eq!(t.theta_help.len(), 3);
         assert_eq!(t.roles.len(), ROLES.len());
         for r in ROLES {
-            assert!(t.roles.get(r).is_some_and(|l| !l.is_empty()), "role {r} has no label");
+            assert!(
+                t.roles.get(r).is_some_and(|l| !l.is_empty()),
+                "role {r} has no label"
+            );
         }
-        for s in [&t.title, &t.lead, &t.p_label, &t.theta_label, &t.d_label, &t.seed_note, &t.reach_label, &t.tap_hint, &t.takeaway, &t.source, &t.report_link] {
-            assert!(!s.is_empty() && !s.contains('{') && !s.contains('$'), "plain text only: {s}");
+        for s in [
+            &t.title,
+            &t.lead,
+            &t.p_label,
+            &t.theta_label,
+            &t.d_label,
+            &t.seed_note,
+            &t.reach_label,
+            &t.tap_hint,
+            &t.takeaway,
+            &t.source,
+            &t.report_link,
+            &t.film_link,
+        ] {
+            assert!(
+                !s.is_empty() && !s.contains('{') && !s.contains('$'),
+                "plain text only: {s}"
+            );
         }
     }
 }
@@ -206,12 +231,20 @@ fn texts_match_across_languages() {
 #[test]
 fn core_coincides_with_the_hub() {
     for kind in network_success_sim::structures::KINDS {
-        let seeds: Vec<u64> = if kind == "hierarchical" { vec![1] } else { (1..=10).collect() };
+        let seeds: Vec<u64> = if kind == "hierarchical" {
+            vec![1]
+        } else {
+            (1..=10).collect()
+        };
         for s in seeds {
             let g = build(kind, s).graph;
             let (deg, core) = (g.degrees(), coreness(&g));
             let kmax = *core.iter().max().unwrap();
-            let core_deg = (0..g.n_nodes()).filter(|&u| core[u] == kmax).map(|u| deg[u]).max().unwrap();
+            let core_deg = (0..g.n_nodes())
+                .filter(|&u| core[u] == kmax)
+                .map(|u| deg[u])
+                .max()
+                .unwrap();
             assert_eq!(core_deg, *deg.iter().max().unwrap(), "{kind} seed {s}");
         }
     }
@@ -226,4 +259,85 @@ fn bare_ring_carries_three_friends() {
     assert_eq!(seeds.len(), 7);
     let s = cascade(&g, &seeds, 1.0, 3, 1, 1);
     assert_eq!(reach(&s, seeds.len()), 1.0);
+}
+
+#[test]
+fn parents_form_a_tree() {
+    let g = star();
+    let s = cascade(&g, &[0], 1.0, 1, 1, 1);
+    assert_eq!(s.parent[0], None);
+    for l in 1..=10 {
+        assert_eq!(s.parent[l], Some(0));
+    }
+}
+
+#[test]
+fn star_virality() {
+    let s = cascade(&star(), &[0], 1.0, 1, 1, 1);
+    let v = structural_virality(&s).expect("one root");
+    assert!((v - 100.0 / 55.0).abs() < 1e-9);
+}
+
+#[test]
+fn path_virality() {
+    let s = cascade(&path(10), &[0], 1.0, 1, 1, 1);
+    let v = structural_virality(&s).expect("one root");
+    assert!((v - 11.0 / 3.0).abs() < 1e-9);
+}
+
+#[test]
+fn virality_needs_one_root() {
+    let g = star();
+    let seeds = seed_set(&g, 0, 1);
+    let s = cascade(&g, &seeds, 1.0, 1, 1, 1);
+    assert_eq!(structural_virality(&s), None);
+}
+
+#[test]
+fn dot_mode_is_one_seed() {
+    let g = watts_strogatz(100, 6, 0.05, 1);
+    assert_eq!(start_set(&g, 5, SeedMode::Dot, 1), vec![5]);
+    assert_eq!(
+        start_set(&g, 5, SeedMode::Neighbourhood, 1),
+        seed_set(&g, 5, 1)
+    );
+    assert_eq!(SeedMode::parse("dot"), Some(SeedMode::Dot));
+    assert_eq!(
+        SeedMode::parse("neighbourhood"),
+        Some(SeedMode::Neighbourhood)
+    );
+    assert_eq!(SeedMode::parse("x"), None);
+}
+
+#[test]
+fn parent_is_theta_th_teller() {
+    let mut g = Graph::default();
+    for _ in 0..4 {
+        g.add_node();
+    }
+    for u in 0..3 {
+        g.add_edge(u, 3);
+    }
+    let s = cascade(&g, &[0, 1, 2], 1.0, 2, 1, 1);
+    assert_eq!(s.parent[3], Some(1));
+}
+
+#[test]
+fn virality_is_none_for_a_lone_seed() {
+    let g = star();
+    let s = cascade(&g, &[0], 0.0, 1, 1, 1);
+    assert_eq!(structural_virality(&s), None);
+}
+
+#[test]
+fn film_row_is_reproducible() {
+    let g = build("scale-free", FILM_NET_SEED).graph;
+    let row = || {
+        let seed = run_seed(FILM_NET_SEED, 7);
+        let dot = role_dot(&g, Role::parse("hub").unwrap(), seed);
+        let start = start_set(&g, dot, SeedMode::Dot, seed);
+        let s = cascade(&g, &start, 0.1, 1, 1, seed);
+        (dot, reach(&s, start.len()), structural_virality(&s))
+    };
+    assert_eq!(row(), row());
 }

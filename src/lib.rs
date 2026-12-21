@@ -1,6 +1,7 @@
 pub mod er;
 pub mod explain;
 pub mod export;
+pub mod film;
 pub mod graph;
 pub mod metrics;
 pub mod net;

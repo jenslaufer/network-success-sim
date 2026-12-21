@@ -60,9 +60,18 @@ test('paths round-trip', () => {
   }
 })
 
+test('film: /<lang>/film/ parses and round-trips; extra segments name no state', () => {
+  expect(parseUrl('/de/film/', '', opts)).toEqual({ lang: 'de', route: { mode: 'film' } })
+  expect(parseUrl('/en/film', '', opts)).toEqual({ lang: 'en', route: { mode: 'film' } })
+  expect(parseUrl('/en/film/x/', '', opts)).toEqual({ lang: 'en', route: null })
+  expect(toPath('de', { mode: 'film' })).toBe('/de/film/')
+  expect(parseUrl(toPath('en', { mode: 'film' }), '', opts).route).toEqual({ mode: 'film' })
+  expect(pagePaths(opts)).toEqual(expect.arrayContaining(['/de/film/', '/en/film/']))
+})
+
 test('indexable pages: every chapter, Explore and every structure in both languages, without hash', () => {
   const paths = pagePaths(opts)
-  expect(paths).toHaveLength(2 * (6 + 1 + 4 + 4))
+  expect(paths).toHaveLength(2 * (6 + 1 + 4 + 4 + 1))
   expect(paths).toContain('/de/structures/small-world/')
   expect(paths).toContain('/en/spreading/scale-free/')
   expect(paths).toContain('/de/tour/1/')

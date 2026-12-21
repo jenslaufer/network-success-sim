@@ -6,6 +6,7 @@ Barabási's network findings as agent-based simulation (krABMaga), watched in a 
 
 - `make test` – Rust tests (Docker). `make sim` – headless runs → `data/ba/`. `make report` – Quarto/R on the host; renders German and English, copies HTML to `web/reports/` and `web/reports/en/` (served with the web app).
 - `make web` – wasm core (`webcore/`, Docker) + UI tests, build, prerender and site check (`ui/`, Node on the host) → `web/`. `make up` – nginx on 127.0.0.1:8788 + Cloudflare quick tunnel; `make url` – phone address; `make down`.
+- `make film` – after `make voice` and `make web`: MP4s in `film/` (Docker, Playwright + ffmpeg, real time, ~5 min per language).
 
 ## Rules
 
@@ -28,3 +29,9 @@ Barabási's network findings as agent-based simulation (krABMaga), watched in a 
 - Texts live in `content/{explain,laws,story,structures}.{de,en}.toml`; change both languages together. A `{name}` must be computed in `facts` (`src/explain.rs`) and appear in both languages; `tests/explain.rs` fails otherwise.
 - TeX goes between `$…$` in literal strings (`'''`); placeholders inside TeX stay unfilled. `ui/src/content.test.js` typesets every formula.
 - Report code lives in `analysis/R/<report>.R`, read with `knitr::read_chunk`; the `.qmd` files hold prose and empty labelled chunks only. Change German and English prose together; `tests/reports.rs` checks anchors, chunks and app links. Cite with `[@key]` from `analysis/references.bib`; add only references you can verify.
+- `content/film.*.toml` repeats report numbers by hand. No test compares them to `data/film/` (git-ignored). Update them after `make sim`.
+- Film settings must lie on the grid in `src/film.rs`; `tests/film.rs` checks it. Else the report and the film show runs that do not exist.
+- `REALITY_CAPTIONS` in `ui/src/lib/film.js` maps narration lines to study cards by index. `tests/film.rs` keeps German and English line counts equal; `film.test.js` checks every index is a line.
+- Piper and the voices are pinned; `make voice` checks voice sha256. Piper output varies slightly per render, so `durations.json` changes on every run. Do not diff it.
+- `make publish` runs `report voice web`, so the film audio ships with the site.
+- The English report keeps the German section anchors (shared ids); `tests/reports.rs` checks it.

@@ -4,6 +4,7 @@
 
 use krabmaga::engine::{schedule::Schedule, state::State};
 use network_success_sim::explain::{self, METRICS};
+use network_success_sim::film;
 use network_success_sim::net::{Model, NetParams, NetState};
 use network_success_sim::series;
 use network_success_sim::spread::{self as sp, Role};
@@ -161,21 +162,85 @@ pub fn spread_role_dot(kind: &str, net_seed: u32, role: &str, seed: u32) -> u32 
     sp::role_dot(&b.graph, role, seed.into())
 }
 
-/// One cascade from `dot` and its neighbours:
-/// {seeds, adopted_at (-1 = never), per_round, reach}.
+fn parse_mode(mode: &str) -> sp::SeedMode {
+    sp::SeedMode::parse(mode).unwrap_or_else(|| panic!("unknown mode {mode}"))
+}
+
+/// One cascade from `dot` (alone, or with its neighbours; `mode` "dot" or "neighbourhood"):
+/// {seeds, adopted_at (-1 = never), parent (-1 = none), per_round, reach, virality (null = none)}.
 #[wasm_bindgen]
-pub fn spread(kind: &str, net_seed: u32, dot: u32, p: f64, theta: u32, d: u32, seed: u32) -> String {
+pub fn spread(
+    kind: &str,
+    net_seed: u32,
+    dot: u32,
+    p: f64,
+    theta: u32,
+    d: u32,
+    seed: u32,
+    mode: &str,
+) -> String {
+    let mode = parse_mode(mode);
     let g = structures::build(kind, net_seed.into()).graph;
-    let seeds = sp::seed_set(&g, dot, seed.into());
+    let seeds = sp::start_set(&g, dot, mode, seed.into());
     let s = sp::cascade(&g, &seeds, p, theta, d, seed.into());
-    let adopted_at: Vec<i64> = s.adopted_at.iter().map(|a| a.map_or(-1, i64::from)).collect();
+    cascade_json(&seeds, &s).to_string()
+}
+
+/// A cascade as {seeds, adopted_at (-1 = never), parent (-1 = none), per_round, reach, virality (null = none)}.
+fn cascade_json(seeds: &[u32], s: &sp::Spread) -> serde_json::Value {
+    let ids = |v: &[Option<u32>]| v.iter().map(|a| a.map_or(-1, i64::from)).collect::<Vec<_>>();
     serde_json::json!({
         "seeds": seeds,
-        "adopted_at": adopted_at,
+        "adopted_at": ids(&s.adopted_at),
+        "parent": ids(&s.parent),
         "per_round": s.per_round,
-        "reach": sp::reach(&s, seeds.len()),
+        "reach": sp::reach(s, seeds.len()),
+        "virality": sp::structural_virality(s),
     })
-    .to_string()
+}
+
+/// Run `run` of one film setting (`film::film_run` on the film's network): the JSON of `spread`
+/// plus `dot` (the role's dot) and `net_seed` (the network to draw: `structure(kind, net_seed)`).
+#[wasm_bindgen]
+pub fn film_spread(kind: &str, role: &str, p: f64, theta: u32, d: u32, mode: &str, run: u32) -> String {
+    let role = Role::parse(role).unwrap_or_else(|| panic!("unknown role {role}"));
+    let mode = parse_mode(mode);
+    let g = structures::build(kind, film::FILM_NET_SEED).graph;
+    let (dot, start, s) = film::film_run(&g, role, p, theta, d, mode, film::FILM_NET_SEED, run.into());
+    let mut j = cascade_json(&start, &s);
+    j["dot"] = dot.into();
+    j["net_seed"] = film::FILM_NET_SEED.into();
+    j.to_string()
+}
+
+/// Reaches of runs 0..`runs` of one film setting on the film's network, seeded as in `src/bin/film.rs`.
+#[wasm_bindgen]
+pub fn spread_reaches(
+    kind: &str,
+    role: &str,
+    p: f64,
+    theta: u32,
+    d: u32,
+    mode: &str,
+    runs: u32,
+) -> String {
+    let role = Role::parse(role).unwrap_or_else(|| panic!("unknown role {role}"));
+    let mode = parse_mode(mode);
+    let g = structures::build(kind, film::FILM_NET_SEED).graph;
+    let reaches: Vec<f64> = (0..runs)
+        .map(|r| {
+            let (_, start, s) =
+                film::film_run(&g, role, p, theta, d, mode, film::FILM_NET_SEED, r.into());
+            sp::reach(&s, start.len())
+        })
+        .collect();
+    serde_json::to_string(&reaches).expect("reaches json")
+}
+
+/// The film's texts (content/film.<lang>.toml) as JSON.
+#[wasm_bindgen]
+pub fn film_texts(lang: &str) -> String {
+    serde_json::to_string(&film::texts(lang)).expect("film texts json")
 }
 
 /// The spreading page's texts (content/spread.<lang>.toml) as JSON.

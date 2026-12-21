@@ -1,0 +1,210 @@
+# Der Film über Viralität: Seitentexte und Szenen. Englischer Zwilling: film.en.toml; beide zusammen ändern.
+# Gerundete Zahlen in narration und insight spiegeln den Report (analysis/spread.qmd, #kipppunkt, #glueck,
+# #sender-oder-kette) und data/film/runs.csv für genau die Einstellung der Szene. Ändern sich die Läufe,
+# hier und in film.en.toml nachziehen. Zahlen, die die Stimme sprechen soll, stehen als Wörter.
+# Sprecher: narration (je Eintrag eine Untertitelzeile), dann insight (höchstens 140 Zeichen).
+#
+# Modell (nur Werte aus src/film.rs: FILM_PS, FILM_DS, FILM_THETAS, run < FILM_RUNS):
+#   model  – ein Lauf; panels – mehrere Läufe nebeneinander; luck – Läufe 0..runs (θ = 1, ein Startpunkt).
+#   Wahl des Laufs je Bild (außer Szene 1 und 6): der Lauf, dessen Reichweite dem Median der zündenden
+#   Läufe (Reichweite ≥ 5 %) am nächsten liegt; zünden weniger als 10 % der Läufe, der Lauf am Median
+#   aller Läufe. „Zünden“ in der Sprache meint dieselbe Grenze von 5 %.
+#   Szene 6: je Netz der Lauf (Reichweite ≥ 50 %), dessen strukturelle Viralität dem Median am nächsten liegt.
+# Realität: figure nur aus dem Text der Arbeit, die Fundstelle steht im Kommentar darüber. Ohne
+#   prüfbare Zahl bleibt figure leer, die Karte zeigt nur Text und Quelle.
+
+title = "Wie Viralität funktioniert"
+lead = "Ein Film in acht Szenen. Die meisten Szenen laufen live im selben Modell wie die Ausbreitungs-Seite und ändern eine Sache. Zwischendurch: was Studien mit echten Menschen gemessen haben."
+play = "▶ Film starten"
+mute = "Ton aus"
+unmute = "Ton an"
+replay = "Noch einmal"
+
+[[scenes]]
+id = "two-fates"
+title = "Gleiche Idee, zwei Schicksale"
+narration = [
+  "Zwei Läufe im selben skalenfreien Netz aus sechshundertfünfundzwanzig Punkten, Start jeweils bei einem zufälligen Punkt.",
+  "Wer die Idee kennt, erzählt sie eine Runde lang allen Bekannten. Jedes Gespräch überzeugt mit fünfundzwanzig Prozent.",
+  "Links stirbt die Idee sofort. Rechts erreicht sie einundsechzig Prozent der Punkte.",
+  "Im Modell trennt die beiden nur der Zufall: der Startpunkt und der Ausgang der Gespräche.",
+]
+insight = "Dieselbe Idee kann verpuffen oder groß werden. Ein einzelner Lauf sagt wenig über sie."
+panels = [
+  { kind = "scale-free", role = "random", p = 0.25, theta = 1, d = 1, mode = "dot", run = 3 },
+  { kind = "scale-free", role = "random", p = 0.25, theta = 1, d = 1, mode = "dot", run = 0 },
+]
+
+[[scenes]]
+id = "hubs"
+title = "Hubs senken die Hürde"
+narration = [
+  "Jetzt vier Netze. Jedes Gespräch überzeugt mit zwanzig Prozent.",
+  "Wie oft zündet die Idee, erreicht also mindestens fünf Prozent?",
+  "Im Modell im hierarchischen Netz in jedem zweiten Lauf, im skalenfreien in fast jedem zweiten, im Zufallsnetz in jedem dritten, in der kleinen Welt fast nie.",
+  "Die ersten beiden haben Hubs, Punkte mit sehr vielen Bekannten. Von dort springt die Idee an vielen Stellen zugleich weiter.",
+]
+insight = "Hubs senken die Hürde: Mit ihnen kommt eine Idee schon bei schwacher Ansteckungskraft in Gang."
+panels = [
+  { kind = "hierarchical", role = "random", p = 0.2, theta = 1, d = 1, mode = "dot", run = 21 },
+  { kind = "scale-free", role = "random", p = 0.2, theta = 1, d = 1, mode = "dot", run = 23 },
+  { kind = "random", role = "random", p = 0.2, theta = 1, d = 1, mode = "dot", run = 113 },
+  { kind = "small-world", role = "random", p = 0.2, theta = 1, d = 1, mode = "dot", run = 45 },
+]
+
+[[scenes]]
+id = "duration"
+title = "Dauer wirkt wie Stärke"
+narration = [
+  "Drei Ideen im Zufallsnetz. Die erste überzeugt nur mit zehn Prozent, bleibt aber drei Runden im Gespräch.",
+  "Die anderen werden eine Runde lang erzählt, mit fünfundzwanzig und mit dreißig Prozent.",
+  "Drei Runden zu zehn Prozent geben jedem Bekannten zusammen etwa siebenundzwanzig Prozent Chance.",
+  "Im Modell landet die schwache Idee dazwischen: im Mittel vierundvierzig Prozent Reichweite, gegen fünfunddreißig und fünfundfünfzig.",
+  "Das gilt in allen vier Netzen.",
+]
+insight = "Langes Reden wirkt wie Überzeugungskraft: Es zählt die Gesamtchance pro Bekanntem."
+panels = [
+  { kind = "random", role = "random", p = 0.1, theta = 1, d = 3, mode = "dot", run = 11 },
+  { kind = "random", role = "random", p = 0.25, theta = 1, d = 1, mode = "dot", run = 143 },
+  { kind = "random", role = "random", p = 0.3, theta = 1, d = 1, mode = "dot", run = 8 },
+]
+
+[[scenes]]
+id = "luck"
+title = "Glück und Kipppunkt"
+narration = [
+  "Zweihundert Läufe mit der Einstellung der ersten Szene. Jeder Punkt ist ein Lauf.",
+  "Im Modell erreichen zwei von fünf fast niemanden, fast alle übrigen mehr als die Hälfte.",
+  "Der Durchschnitt liegt bei fünfunddreißig Prozent. In seiner Nähe landet kein Lauf.",
+  "Mit der Ansteckungskraft steigt der Durchschnitt stetig. Der Kipppunkt steckt im einzelnen Lauf.",
+  "Ein Experiment mit Menschen: In einem künstlichen Musikmarkt mit über vierzehntausend Teilnehmern machte sozialer Einfluss Erfolg ungleicher und schwerer vorherzusagen.",
+]
+insight = "Im steilen Bereich entscheidet Glück, ob eine Idee zündet. Der Durchschnitt verdeckt das."
+luck = { kind = "scale-free", role = "random", p = 0.25, d = 1, runs = 200 }
+
+# Salganik, Dodds & Watts 2006, Abstract: "14,341 participants downloaded previously unknown songs";
+# "Increasing the strength of social influence increased both inequality and unpredictability of success."
+[[scenes.reality]]
+figure = "14 341"
+label = "Teilnehmer luden unbekannte Songs. Je stärker sie sahen, was andere wählten, desto ungleicher und unvorhersehbarer wurde der Erfolg."
+source = "Salganik, Dodds & Watts, Science 311 (2006)"
+doi = "10.1126/science.1121066"
+url = "https://doi.org/10.1126/science.1121066"
+
+[[scenes]]
+id = "complex"
+title = "Wenn ein Bekannter nicht reicht"
+narration = [
+  "Manche Ideen übernimmt man erst, wenn zwei Bekannte davon erzählen. Start bei einem Punkt und seinen Nachbarn, drei Runden lang.",
+  "Im Modell verbreitet sich die Idee im Zufallsnetz nie, selbst wenn jedes Gespräch überzeugt.",
+  "Die kleine Welt erreicht dann alle: Ihre Bekanntenkreise überlappen.",
+  "Im skalenfreien Netz trägt der Hub sie, bei fünfzig Prozent im Mittel zu dreiundneunzig Prozent.",
+  "Braucht es drei Bekannte, kommt fast nichts mehr weit, außer manchmal vom skalenfreien Hub aus.",
+  "Centola fand Ähnliches im Online-Experiment: Ein Gesundheitsverhalten verbreitete sich in geclusterten Netzen weiter und schneller als in zufälligen.",
+]
+insight = "Braucht eine Idee mehrere Fürsprecher, tragen sie dichte Bekanntenkreise oder ein großer Hub, zufällige Abkürzungen nicht."
+panels = [
+  { kind = "random", role = "random", p = 1.0, theta = 2, d = 3, mode = "neighbourhood", run = 0 },
+  { kind = "small-world", role = "random", p = 1.0, theta = 2, d = 3, mode = "neighbourhood", run = 0 },
+  { kind = "scale-free", role = "hub", p = 0.5, theta = 2, d = 3, mode = "neighbourhood", run = 5 },
+]
+
+# Centola 2010, Abstract: "Individual adoption was much more likely when participants received social
+# reinforcement from multiple neighbors"; "The behavior spread farther and faster across clustered-lattice
+# networks than across corresponding random networks." The abstract gives no number: figure stays empty.
+[[scenes.reality]]
+figure = ""
+label = "Im Online-Experiment übernahmen Menschen ein Gesundheitsverhalten eher, wenn mehrere Nachbarn es taten. In geclusterten Netzen kam es weiter und schneller voran als in zufälligen."
+source = "Centola, Science 329 (2010)"
+doi = "10.1126/science.1185231"
+url = "https://doi.org/10.1126/science.1185231"
+
+[[scenes]]
+id = "shape"
+title = "Das Netz formt die Welle"
+narration = [
+  "Wer hat wen überzeugt? Beide Läufe starten beim größten Hub, mit fünfzig Prozent.",
+  "Im Modell ist der Baum im hierarchischen Netz flach: Zwei Beteiligte liegen im Mittel viereinhalb Schritte auseinander. In der kleinen Welt sind es rund zwanzig.",
+  "Ein Stern, in dem einer allen erzählt, hätte zwei. Der Startpunkt ändert an der Form wenig.",
+  "Goel und Kollegen untersuchten eine Milliarde Verbreitungen auf Twitter. Wie groß eine Welle wird, hängt dort vor allem an ihrer größten Sendung.",
+  "So eine Sendung passt nicht in sechshundertfünfundzwanzig Punkte.",
+]
+insight = "Die Form einer Welle bestimmt vor allem das Netz, nicht der Startpunkt."
+panels = [
+  { kind = "hierarchical", role = "hub", p = 0.5, theta = 1, d = 1, mode = "dot", run = 54 },
+  { kind = "small-world", role = "hub", p = 0.5, theta = 1, d = 1, mode = "dot", run = 25 },
+]
+
+# Goel, Anderson, Hofman & Watts 2016, Abstract: "a unique data set of a billion diffusion events on
+# Twitter"; "structural virality is typically low, and remains so independent of size, suggesting that
+# popularity is largely driven by the size of the largest broadcast."
+[[scenes.reality]]
+figure = "10⁹"
+label = "Verbreitungen auf Twitter: Die strukturelle Viralität ist meist niedrig. Wie groß etwas wird, hängt vor allem an der größten Sendung."
+source = "Goel, Anderson, Hofman & Watts, Management Science 62 (2016)"
+doi = "10.1287/mnsc.2015.2158"
+url = "https://doi.org/10.1287/mnsc.2015.2158"
+
+# Goel, Watts & Goldstein 2012, Abstract (ACM DL): "seven online domains"; "the vast majority of cascades
+# are small, and are described by a handful of simple tree structures that terminate within one degree of
+# an initial adopting seed"; "adoptions resulting from chains of referrals are extremely rare."
+# No share is given: figure stays empty.
+[[scenes.reality]]
+figure = ""
+label = "In sieben Online-Diensten bleiben fast alle Kaskaden klein und enden einen Schritt nach dem Start. Lange Ketten von Weiterempfehlungen sind äußerst selten."
+source = "Goel, Watts & Goldstein, ACM EC (2012)"
+doi = "10.1145/2229012.2229058"
+url = "https://doi.org/10.1145/2229012.2229058"
+
+[[scenes]]
+id = "novelty"
+title = "Neues verbreitet sich"
+narration = [
+  "Vosoughi, Roy und Aral verfolgten rund hundertsechsundzwanzigtausend Nachrichten auf Twitter.",
+  "Falschmeldungen verbreiteten sich weiter, schneller und tiefer als wahre. Sie waren auch neuer. Das deutet darauf hin, dass Menschen Neues eher teilen.",
+  "Im Modell entspräche Neuheit einer höheren Ansteckungskraft. Im skalenfreien Netz bringen dreißig statt zwanzig Prozent im Mittel neunundvierzig statt zwanzig Prozent Reichweite.",
+]
+insight = "Was neu wirkt, wird eher geteilt. Auf Twitter wirkten Falschmeldungen neuer als wahre."
+panels = [
+  { kind = "scale-free", role = "random", p = 0.2, theta = 1, d = 1, mode = "dot", run = 23 },
+  { kind = "scale-free", role = "random", p = 0.3, theta = 1, d = 1, mode = "dot", run = 5 },
+]
+
+# Vosoughi, Roy & Aral 2018, Science-Zusammenfassung über dem Abstract ("Lies spread faster than the
+# truth"): "the top 1% of false news cascades diffused to between 1000 and 100,000 people, whereas the
+# truth rarely diffused to more than 1000 people." Abstract: "~126,000 stories tweeted by ~3 million
+# people"; "Falsehood diffused significantly farther, faster, deeper, and more broadly than the truth";
+# "false news was more novel than true news, which suggests that people were more likely to share novel
+# information."
+[[scenes.reality]]
+figure = "1 000 – 100 000"
+label = "Menschen erreichte das oberste Prozent der Falschmeldungs-Kaskaden. Die Wahrheit erreichte selten mehr als 1 000."
+source = "Vosoughi, Roy & Aral, Science 359 (2018)"
+doi = "10.1126/science.aap9559"
+url = "https://doi.org/10.1126/science.aap9559"
+
+[[scenes]]
+id = "remains"
+title = "Was bleibt"
+narration = [
+  "Eine Idee breitet sich aus, wenn Gespräche sie weitertragen. Ob sie zündet, ist oft Glück.",
+  "Hubs senken die Hürde. Langes Reden wirkt wie eine stärkere Idee.",
+  "Braucht eine Idee mehrere Fürsprecher, zählen dichte Bekanntenkreise oder ein großer Hub. Die Form der Welle bestimmt vor allem das Netz.",
+]
+insight = "Ob etwas viral geht, liegt nicht an der Idee allein, sondern an Idee, Netz und Zufall zusammen."
+
+[[closing_links]]
+label = "Selbst ausprobieren: die Ausbreitungs-Seite"
+href = "de/spreading/scale-free/"
+
+[[closing_links]]
+label = "Report: Gibt es einen Kipppunkt?"
+href = "reports/spread.html#kipppunkt"
+
+[[closing_links]]
+label = "Report: Glück"
+href = "reports/spread.html#glueck"
+
+[[closing_links]]
+label = "Report: Sender oder Kette"
+href = "reports/spread.html#sender-oder-kette"

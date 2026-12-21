@@ -48,7 +48,8 @@ two, the network decides: from the biggest hub of a scale-free network the idea 
 takes three, almost nothing spreads.
 
 **What you will see.** First the experiment, then the reach for three conversation lengths,
-then the effect of the starting point, and last single runs round by round. You can try all of
+then the effect of the starting point, single runs round by round, and last three questions
+about a start at a single dot: tipping point, luck, broadcast or chain. You can try all of
 it on the [spreading page](/en/spreading/scale-free/).
 
 ## The experiment {#versuch}
@@ -231,6 +232,122 @@ small world only after `r num(round(rounds_of("small-world", 2)))`: the idea mov
 ring neighbourhood by neighbourhood instead of jumping via hubs. At 10% the simple product gets
 stuck early in the small world.
 
+## A single starting dot {#ein-punkt}
+
+```{r}
+#| label: film-setup
+```
+
+**The experiment.** For the next three questions the idea starts at a single dot, and one friend
+is enough ($\theta = 1$). Each network exists only once here; each setting gets
+`r n_distinct(film$run)` runs. *Reached* is here the share of the other `r n - 1` dots that join
+in by the end. Each run records who convinced whom.
+
+### Is there a tipping point? {#kipppunkt}
+
+**How to read the chart.** Start at a random dot, one round of conversation. Contagion strength
+rises to the right, this time on a linear scale. Upward is the share reached, averaged over the
+runs. The wide stroke marks each network's steepest step between two neighbouring values of $p$.
+
+```{r}
+#| label: fig-tipping
+#| fig-cap: "One starting dot, needs 1 friend, d = 1, random start: mean share reached against contagion strength. Wide stroke: steepest step."
+```
+
+| | Random | Small world | Scale-free | Hierarchical |
+|---|--:|--:|--:|--:|
+| mean rises from 10% to 90% at $p$ = | `r range_of("random")` | `r range_of("small-world")` | `r range_of("scale-free")` | `r range_of("hierarchical")` |
+| steepest step | `r step_of("random")` | `r step_of("small-world")` | `r step_of("scale-free")` | `r step_of("hierarchical")` |
+| there, percentage points of reach per percentage point of $p$ | `r slope_of("random")` | `r slope_of("small-world")` | `r slope_of("scale-free")` | `r slope_of("hierarchical")` |
+
+**What it means.** No network tips at a single value of $p$. In each, the mean climbs from 10%
+to 90% over a range of $p$ (estimated linearly between the grid values). The rise is sharpest in
+the small world, but it comes late: at `r pct(st("small-world")$p)` the idea reaches
+`r pct(st("small-world")$m)` there on average, at `r pct(st("small-world")$p_to)` already
+`r pct(st("small-world")$m_to)`. The grid has no value in between, so the jump cannot be placed
+more finely here. The random network rises almost as steeply, but earlier. The two networks
+with hubs start first and rise most gently. With `r n` dots the transition is a steep slope,
+not a step.
+
+### Luck {#glueck}
+
+**How to read the chart.** Three settings per network around its steepest step: both ends of
+the step and the next value up. Each point is one run, starting at a random dot, one round of
+conversation. Dashed: 5% and 50%.
+
+```{r}
+#| label: fig-luck
+#| fig-cap: "One starting dot, needs 1 friend, d = 1, random start: share reached per run around the steepest step."
+```
+
+```{r}
+#| label: tbl-film
+#| tbl-cap: "The same settings as shares of runs. Last column: start always at the biggest hub instead of a random dot."
+```
+
+**What it means.** In the steep range, chance decides. At the top of the steepest step the same
+product in the same network reaches almost nobody in some runs and more than half in the rest;
+hardly a run lands in between. In the random network at `r pct(lk("random", "b")$p)`,
+`r pct(lk("random", "b")$lo)` of runs stay under 5% and `r pct(lk("random", "b")$hi)` exceed
+50%. Hardly a run lands near the mean of `r pct(lk("random", "b")$m)`.
+
+Luck decides mainly *whether* the idea takes off, less how far it gets. In the two networks with
+hubs, the runs that take off land close together: in the scale-free network at
+`r pct(lk("scale-free", "b")$p)`, four in five of them lie between
+`r pct(tk("scale-free", "b")$q10)` and `r pct(tk("scale-free", "b")$q90)`. Where this cluster sits
+depends on $p$. At `r pct(lk("scale-free", "a")$p)` it sits just under half
+(`r pct(tk("scale-free", "a")$q10)` to `r pct(tk("scale-free", "a")$q90)`), which is why the table
+shows almost no run over 50% there. In the random network and the small world, the runs that
+take off spread more widely at the low end of the steepest step.
+
+Two kinds of luck are mixed here: which dot starts and how the conversations go. If the idea
+always starts at the same biggest hub, it dies in no run at these settings in the scale-free and
+the hierarchical network. There the luck lies in the starting dot. In the random network it
+still dies from the hub at `r pct(lk("random", "b")$p)` in `r pct(lk("random", "b")$hub_lo)` of
+runs: there the luck also lies in the conversations. In the small world many dots have the same
+number of contacts; the hub is one of them, varying from run to run.
+
+### Broadcast or chain {#sender-oder-kette}
+
+**The question.** Does an idea spread like a broadcast, where one tells many, or like a chain,
+where each tells one? @goel2016 measure this with *structural virality*: the mean distance
+between two participants in the tree of who convinced whom. With `r n` participants a star (one
+tells everyone) scores `r fmt(star, 1)`, a chain (each tells one) `r num(round(chain))`.
+
+**How to read the chart.** Each point is a run that reaches at least half, one round of
+conversation, all contagion strengths. Start at the biggest hub or at the edge. Rightward the
+share reached, upward the structural virality.
+
+```{r}
+#| label: fig-virality
+#| fig-cap: "One starting dot, needs 1 friend, d = 1: structural virality against share reached, start at the biggest hub or at the edge. One point per run."
+```
+
+| Median virality | Random | Small world | Scale-free | Hierarchical |
+|---|--:|--:|--:|--:|
+| 50% to 90% reached, hub | `r vs("random", "most", "hub")` | `r vs("small-world", "most", "hub")` | `r vs("scale-free", "most", "hub")` | `r vs("hierarchical", "most", "hub")` |
+| 50% to 90% reached, edge | `r vs("random", "most", "edge")` | `r vs("small-world", "most", "edge")` | `r vs("scale-free", "most", "edge")` | `r vs("hierarchical", "most", "edge")` |
+| 90% or more reached, hub | `r vs("random", "all", "hub")` | `r vs("small-world", "all", "hub")` | `r vs("scale-free", "all", "hub")` | `r vs("hierarchical", "all", "hub")` |
+| 90% or more reached, edge | `r vs("random", "all", "edge")` | `r vs("small-world", "all", "edge")` | `r vs("scale-free", "all", "edge")` | `r vs("hierarchical", "all", "edge")` |
+
+**What it means.** The hub makes the tree hardly flatter. For a fair comparison, hub and edge
+are set side by side here per network, range and conversation length (one or three rounds) at
+the *same* contagion strength, wherever both have at least 10 runs. Only in the scale-free
+network, and only for runs that reach 90% or more, is the hub's tree clearly flatter at every
+$p$, by `r g_range("scale-free", "all")` (one round, median over all $p$: `r vs("scale-free", "all", "hub")`
+against `r vs("scale-free", "all", "edge")`). For 50% to 90% it is
+`r g_range("scale-free", "most")` there. In the random and the hierarchical network hub and edge
+differ by at most `r pct(max(abs(g_of(c("random", "hierarchical")))))` per $p$, mostly in the
+hub's favour. In the
+small world there is no difference worth naming.
+
+The network matters far more than the start. In each range and from both starts, the trees are
+flattest in the hierarchical network, followed by scale-free and random; in the small world they
+are at least twice as deep as in the scale-free network. Runs that reach 90% or more have
+flatter trees than runs that reach half; they mostly come from higher contagion strength. No
+tree is a chain: the deepest scores `r fmt(max(vir$virality), 1)`, closer to the star than to
+the chain.
+
 ## Findings {#befund}
 
 - **Needs one friend:** conversation length beats contagion strength. Three rounds at 10% carry
@@ -245,6 +362,10 @@ stuck early in the small world.
   in the small world.
 - **Needs three friends:** almost nothing spreads, except a very strong product from the
   scale-free hub, and then only in about every other run.
+- **A single starting dot:** no network tips at one fixed $p$; the mean climbs over a range,
+  most sharply in the small world (`r range_of("small-world")`). At the top of the steep range luck
+  decides: a run reaches almost nobody or more than half. Whether the idea spreads like a broadcast or
+  like a chain depends on the network, hardly on the start.
 
 **What this means for a product.** A simple product needs something to talk about that lasts;
 where it starts is secondary (except at the edge of a random network, where the start is often cut off). A product that takes two friends needs either a hub in a market

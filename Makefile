@@ -4,7 +4,7 @@ SEEDS := 1 2 3 4 5
 # Public site repo: receives only web/, served by GitHub Pages at https://network.solytics.de
 SITE_REPO ?= git@github.com:Solytics/network-success-sim-site.git
 
-.PHONY: image test sim report web publish up url down
+.PHONY: image test sim report voice web film publish up url down
 
 image:
 	docker compose --profile dev build
@@ -18,7 +18,8 @@ sim:
 	  && for s in $(SEEDS); do cargo run -q --release -- --model fitness --seed $$s --out data/fitness/nodes_seed$$s.csv; done \
 	  && for m in ba er fitness; do for s in $(SEEDS); do cargo run -q --release -- --model $$m --n 10000 --m 3 --seed $$s \
 	       --out data/robust/$${m}_nodes_seed$$s.csv --attack data/robust/$${m}_attack_seed$$s.csv; done; done \
-	  && cargo run -q --release --bin spread'
+	  && cargo run -q --release --bin spread \
+	  && cargo run -q --release --bin film'
 
 # Reports in German (analysis/*.qmd) and English (analysis/en/*.qmd); code in analysis/R/
 # Only these reports are published; a stale or renamed one in analysis/ never reaches web/.
@@ -29,6 +30,12 @@ report:
 	  quarto render analysis/$$r.qmd && quarto render analysis/en/$$r.qmd || exit 1; done
 	mkdir -p web/reports/en && for r in $(REPORTS); do cp analysis/$$r.html web/reports/ && cp analysis/en/$$r.html web/reports/en/ || exit 1; done
 
+# Voice-over: narration texts from the film TOMLs, then Piper → web/film/audio/<lang>/<scene>.mp3 + durations.json.
+# `make web` leaves web/film/ alone; run `make voice` before the site check.
+voice:
+	$(RUN) cargo run -q --release --bin film -- --narration film/narration
+	docker compose run --rm voice
+
 # Web app → web/: Rust core as wasm (webcore/), UI in ui/ (Vue, Vite, Tailwind, KaTeX); Node on the host.
 # Then one prerendered index.html per URL + sitemap.xml, self-hosted MathJax for the reports, and the post-build check.
 web:
@@ -37,6 +44,12 @@ web:
 	  && wasm-opt -Oz --strip-debug --strip-producers -o ../ui/src/wasm/webcore_bg.wasm ../ui/src/wasm/webcore_bg.wasm'
 	cd ui && npm ci && npm test && rm -rf ../web/assets ../web/mathjax && npm run build && node scripts/prerender.mjs \
 	  && cp -r node_modules/mathjax/es5 ../web/mathjax && node scripts/check-site.mjs
+
+# The film as MP4 (1920×1080, 30 fps): records the built web/ in Chromium and lays the voice under it → film/virality.<lang>.mp4.
+# Needs `make voice` and `make web` first; takes about the film's length per language.
+film:
+	docker compose --profile dev build film
+	docker compose run --rm film de en
 
 # Clean main at origin/main only; builds reports and app from an empty web/, then replaces the site
 # repo's content with web/. Commits as Jens (GitHub noreply address), never the machine identity.
@@ -47,7 +60,7 @@ publish:
 	git fetch -q origin main
 	@test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || { echo "publish: HEAD is not origin/main" >&2; exit 1; }
 	find web -mindepth 1 ! -name .gitkeep -delete
-	$(MAKE) report web
+	$(MAKE) report voice web
 	cd ui && node scripts/check-site.mjs --strict
 	set -e; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
 	  git clone --depth 1 $(SITE_REPO) "$$tmp"; \

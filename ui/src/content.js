@@ -1,11 +1,15 @@
 // Interface strings in both languages; the long texts come from content/*.toml via the Rust core.
 import katex from 'katex'
-import { laws, metric_ids, spread_texts, story, structure_kinds, structure_texts, texts } from './wasm/webcore.js'
+import { film_texts, laws, metric_ids, spread_texts, story, structure_kinds, structure_texts, texts } from './wasm/webcore.js'
 
 export const N = 400
 export const M = 2
 export const LANGS = ['de', 'en']
 export const MODEL_IDS = ['ba', 'er', 'fitness']
+/** Licence of the English voice "Alba" (CC BY 4.0). */
+export const VOICE_LICENCE = 'https://creativecommons.org/licenses/by/4.0/'
+/** Inline link style, shared by the prerendered pages and HTML the app renders from them. */
+export const LINK = 'ix underline decoration-hair underline-offset-4 hover:decoration-ink'
 /** The operator's imprint and privacy policy (German law: one click from every page). */
 export const LEGAL = { imprint: 'https://solytics.de/impressum/', privacy: 'https://solytics.de/datenschutz/' }
 
@@ -82,6 +86,17 @@ export const UI = {
     network: 'Netz mit {n} Punkten.',
     structures: 'Strukturen',
     spreading: 'Ausbreitung',
+    film: 'Film',
+    transcript: 'Transkript',
+    voiceCredit: 'Stimmen: Deutsch „Thorsten“ (Thorsten Müller, CC0), Englisch „Alba“ (CSTR, University of Edinburgh, CC BY 4.0).',
+    voiceLicence: 'Lizenz CC BY 4.0',
+    oneRun: 'ein Lauf',
+    runs: '{n} Läufe',
+    average: 'Durchschnitt',
+    measured: 'Gemessen',
+    insight: 'Erkenntnis',
+    sceneOf: 'Szene {n} von {total}',
+    treeDistance: 'Mittlerer Abstand im Baum',
     seedFrom: 'Start bei',
     pickHint: 'Wo startet die Idee? Tippe auf einen Punkt oder wähle „Start bei“.',
     contact: 'Kontakt',
@@ -177,6 +192,17 @@ export const UI = {
     network: 'Network with {n} dots.',
     structures: 'Structures',
     spreading: 'Spreading',
+    film: 'Film',
+    transcript: 'Transcript',
+    voiceCredit: 'Voices: German “Thorsten” (Thorsten Müller, CC0), English “Alba” (CSTR, University of Edinburgh, CC BY 4.0).',
+    voiceLicence: 'Licence CC BY 4.0',
+    oneRun: 'one run',
+    runs: '{n} runs',
+    average: 'Average',
+    measured: 'Measured',
+    insight: 'Insight',
+    sceneOf: 'Scene {n} of {total}',
+    treeDistance: 'Mean distance in the tree',
     seedFrom: 'Start at',
     pickHint: 'Where does the idea start? Tap a dot or choose “Start at”.',
     contact: 'contact',
@@ -208,7 +234,7 @@ export const UI = {
 /** Texts per language; call after the wasm module is initialised. */
 export const loadTexts = () =>
   Object.fromEntries(
-    LANGS.map((l) => [l, { metrics: JSON.parse(texts(l)), laws: JSON.parse(laws(l)), story: JSON.parse(story(l)), structures: JSON.parse(structure_texts(l)), spread: JSON.parse(spread_texts(l)) }]),
+    LANGS.map((l) => [l, { metrics: JSON.parse(texts(l)), laws: JSON.parse(laws(l)), story: JSON.parse(story(l)), structures: JSON.parse(structure_texts(l)), spread: JSON.parse(spread_texts(l)), film: JSON.parse(film_texts(l)) }]),
   )
 export const loadMetrics = () => JSON.parse(metric_ids())
 export const loadKinds = () => JSON.parse(structure_kinds())
