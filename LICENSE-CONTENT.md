@@ -23,4 +23,4 @@ English film voice ("Alba", CSTR, University of Edinburgh) is CC BY 4.0 and need
 
 This is an independent project. It reproduces published findings of Albert-László Barabási and others
 as simulations; it is not affiliated with, endorsed or reviewed by them. The studies it draws on are
-cited on each page and in `analysis/references.bib`.
+cited on the tour, structures, spreading and film pages, in every report and in `analysis/references.bib`.

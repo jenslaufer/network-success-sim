@@ -6,8 +6,11 @@ cd /app/webcore
 mkdir -p ../ui/licenses/crates
 cargo metadata -q --format-version 1 --filter-platform wasm32-unknown-unknown > ../ui/licenses/cargo.json
 grep -o '"manifest_path":"[^"]*"' ../ui/licenses/cargo.json | cut -d'"' -f4 | while read -r m; do
+  case "$m" in /cargo/*) ;; *) continue ;; esac # registry crates only; ours are MIT (LICENSE)
   d=$(dirname "$m")
   out=../ui/licenses/crates/$(basename "$d")
   mkdir -p "$out"
-  find "$d" -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' -o -iname 'notice*' \) -exec cp {} "$out"/ \;
+  # depth 2: font crates keep OFL/UFL texts in fonts/; some crates name files after the licence (MPL-2.0.txt)
+  find "$d" -maxdepth 2 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' -o -iname 'notice*' \
+    -o -iname 'mpl*' -o -iname 'lgpl*' -o -iname 'ofl*' -o -iname 'ufl*' \) -exec cp {} "$out"/ \;
 done

@@ -6,7 +6,7 @@ export function cargoEntries(meta) {
   const resolved = new Set(meta.resolve.nodes.map((n) => n.id))
   return meta.packages
     .filter((p) => resolved.has(p.id) && p.source)
-    .map((p) => ({ name: p.name, version: p.version, license: p.license ?? 'unknown', dir: p.manifest_path.split('/').at(-2) }))
+    .map((p) => ({ name: p.name, version: p.version, license: p.license ?? 'unknown', authors: p.authors ?? [], dir: p.manifest_path.split('/').at(-2) }))
     .sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version))
 }
 
@@ -25,9 +25,12 @@ export function npmNames(read, roots) {
 /** One block per component; a licence text already printed is referred to by its first owner. */
 export function noticeText(entries) {
   const first = new Map()
-  const blocks = entries.map(({ name, version, license, texts }) => {
+  const blocks = entries.map(({ name, version, license, authors = [], texts }) => {
     const head = `${name} ${version} (${license})`
-    if (!texts.length) return `${head}\nNo licence file shipped; licensed under ${license} (standard texts: https://spdx.org/licenses/).`
+    if (!texts.length) {
+      const by = authors.length ? `Copyright: ${authors.join(', ')}. ` : ''
+      return `${head}\n${by}No licence file shipped; licensed under ${license}. The standard texts of these licences are printed with other components in this file and at https://spdx.org/licenses/.`
+    }
     const body = texts.map((t) => {
       if (first.has(t)) return `Same licence text as ${first.get(t)}.`
       first.set(t, `${name} ${version}`)

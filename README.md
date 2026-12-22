@@ -51,12 +51,12 @@ browser, in German and English.
 - Code: [MIT](LICENSE). Use it for anything; keep the copyright notice.
 - Content (texts, reports, figures, films, screenshots): [CC BY 4.0](LICENSE-CONTENT.md). Share and
   adapt it, also commercially, with credit: *Jens Laufer, network-success-sim, https://network.solytics.de*.
-- Third-party parts keep their own licences: [THIRD_PARTY.md](THIRD_PARTY.md); the site serves all
-  their texts at `/third-party-licenses.txt`.
+- Third-party parts keep their own licences: [THIRD_PARTY.md](THIRD_PARTY.md); the site serves their
+  notices at `/third-party-licenses.txt`.
 
 This is an independent project. It reproduces published findings of Albert-László Barabási and
-others; it is not affiliated with, endorsed or reviewed by them. Every page and report cites the
-studies it draws on.
+others; it is not affiliated with, endorsed or reviewed by them. The tour, structures, spreading
+and film pages and every report cite the studies they draw on.
 
 # For developers
 
@@ -171,10 +171,10 @@ No page loads anything from another host: the reports use MathJax from `/mathjax
 `ui/node_modules/mathjax` by `make web`), fonts are self-hosted, and the site check fails on any
 third-party script, stylesheet, font, image or fetch in `web/`. Every page links the operator's
 Impressum and Datenschutz (solytics.de) in its footer.
-The footer also links the source code and `/third-party-licenses.txt`, and says the project is independent.
+Every app page and report footer also links the source code and `/third-party-licenses.txt`, and says the project is independent.
 `make web` writes that file: `webcore/licenses.sh` (in Docker) copies the licence files of every crate in the
 wasm core's `cargo metadata` graph to `ui/licenses/` (git-ignored), then `ui/scripts/licenses.mjs` adds the
-npm packages in the build (production dependencies plus MathJax) and prints each licence text once.
+npm packages in the build (production dependencies plus MathJax and Tailwind) and prints each licence text once; it fails if most crates lack a text.
 `LICENSE` is copied to `web/LICENSE.txt`; the site check fails if either file is missing.
 
 ## Results
