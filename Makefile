@@ -42,8 +42,10 @@ web:
 	$(RUN) sh -c 'cd webcore && cargo build --release --target wasm32-unknown-unknown \
 	  && wasm-bindgen --target web --no-typescript --out-dir ../ui/src/wasm /target/wasm32-unknown-unknown/release/webcore.wasm \
 	  && wasm-opt -Oz --strip-debug --strip-producers -o ../ui/src/wasm/webcore_bg.wasm ../ui/src/wasm/webcore_bg.wasm'
+	$(RUN) sh webcore/licenses.sh
 	cd ui && npm ci && npm test && rm -rf ../web/assets ../web/mathjax && npm run build && node scripts/prerender.mjs \
-	  && cp -r node_modules/mathjax/es5 ../web/mathjax && node scripts/check-site.mjs
+	  && cp -r node_modules/mathjax/es5 ../web/mathjax && cp ../LICENSE ../web/LICENSE.txt && node scripts/licenses.mjs \
+	  && node scripts/check-site.mjs
 
 # The film as MP4 (1920×1080, 30 fps): records the built web/ in Chromium and lays the voice under it → film/virality.<lang>.mp4.
 # Needs `make voice` and `make web` first; takes about the film's length per language.

@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { beforeAll, expect, test } from 'vitest'
 import { Sim, initSync, structure } from '../wasm/webcore.js'
-import { LANGS, LEGAL, MODEL_IDS, UI, escape, fill, loadKinds, loadMetrics, loadTexts, paragraphs, rich } from '../content.js'
+import { LANGS, LEGAL, MODEL_IDS, SOURCE, UI, escape, fill, loadKinds, loadMetrics, loadTexts, paragraphs, rich } from '../content.js'
 import { buildSite, pageBody, renderPage, siteFacts, structureFacts } from './prerender.js'
 import { tableRows } from './structures.js'
 import { filmTranscript } from './transcript.js'
@@ -153,6 +153,20 @@ test('every page links imprint and privacy policy in its footer', () => {
     expect(footer).toContain(`>${ui.imprint}</a>`)
     expect(footer).toContain(`href="${LEGAL.privacy}"`)
     expect(footer).toContain(`>${ui.privacy}</a>`)
+  }
+})
+
+// Open source: the code, the licences of what the site bundles, and no claimed endorsement.
+test('every page footer links the source code and third-party licences and says the project is independent', () => {
+  for (const p of pages(OPTS)) {
+    const html = body(p.path)
+    const footer = html.slice(html.indexOf('<footer'))
+    const ui = UI[p.lang]
+    expect(footer).toContain(`href="${SOURCE.code}"`)
+    expect(footer).toContain(`>${escape(ui.sourceCode)}</a>`)
+    expect(footer).toContain(`href="${SOURCE.licences}"`)
+    expect(footer).toContain(`>${escape(ui.thirdParty)}</a>`)
+    expect(footer).toContain(escape(ui.independent))
   }
 })
 

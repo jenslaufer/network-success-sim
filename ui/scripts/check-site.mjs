@@ -38,7 +38,7 @@ const durationsFile = new URL('film/audio/durations.json', web)
 const durations = existsSync(durationsFile) ? JSON.parse(readFileSync(durationsFile, 'utf8')) : null
 errors.push(...filmAudioErrors(durations, scenes, (f) => existsSync(new URL(f, web))))
 
-for (const name of ['robots.txt', 'CNAME', '404.html', 'og.png', '.nojekyll'])
+for (const name of ['robots.txt', 'CNAME', '404.html', 'og.png', '.nojekyll', 'LICENSE.txt', 'third-party-licenses.txt'])
   if (!existsSync(new URL(name, web))) errors.push(`${name}: missing in web/`)
 
 if (errors.length) {
