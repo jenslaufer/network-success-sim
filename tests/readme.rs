@@ -28,3 +28,13 @@ fn the_readme_shows_screenshots_and_names_both_licences() {
         assert!(Path::new(f).exists(), "{f} missing");
     }
 }
+
+#[test]
+fn report_footers_link_the_source_and_licences_and_say_the_project_is_independent() {
+    for (lang, independent) in [("de", "Unabhängiges Projekt"), ("en", "Independent project")] {
+        let html = std::fs::read_to_string(format!("analysis/partials/legal.{lang}.html")).unwrap();
+        for needle in ["https://github.com/jenslaufer/network-success-sim", "/third-party-licenses.txt", independent] {
+            assert!(html.contains(needle), "legal.{lang}.html lacks {needle}");
+        }
+    }
+}

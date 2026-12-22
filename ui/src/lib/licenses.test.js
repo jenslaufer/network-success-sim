@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { cargoEntries, npmNames, noticeText } from './licenses.js'
+import { cargoEntries, npmNames, noticeText, tooFewTexts } from './licenses.js'
 
 // Only third-party crates in the wasm build's resolve graph: no path crates (ours), no unresolved ones.
 test('cargoEntries keeps resolved registry crates, sorted, and drops our own', () => {
@@ -13,8 +13,8 @@ test('cargoEntries keeps resolved registry crates, sorted, and drops our own', (
     resolve: { nodes: [{ id: 'a' }, { id: 'b' }, { id: 'w' }] },
   }
   expect(cargoEntries(meta)).toEqual([
-    { name: 'anyhow', version: '1.2.0', license: 'MIT', authors: [], dir: 'anyhow-1.2.0' },
-    { name: 'serde', version: '1.0.0', license: 'MIT OR Apache-2.0', authors: ['D. Tolnay'], dir: 'serde-1.0.0' },
+    { name: 'anyhow', version: '1.2.0', license: 'MIT', authors: [], dir: 'anyhow-1.2.0', source: 'https://crates.io/crates/anyhow/1.2.0' },
+    { name: 'serde', version: '1.0.0', license: 'MIT OR Apache-2.0', authors: ['D. Tolnay'], dir: 'serde-1.0.0', source: 'https://crates.io/crates/serde/1.0.0' },
   ])
 })
 
@@ -35,4 +35,15 @@ test('noticeText prints each licence text once and refers back to it', () => {
   expect(out).toContain('b 2 (MIT)\nSame licence text as a 1.')
   // no file: name the copyright holders and the licence, point to the standard texts
   expect(out).toContain('c 3 (Zlib)\nCopyright: C. Author. No licence file shipped; licensed under Zlib.')
+})
+
+// MPL-2.0 §3.2 and good practice: say where the source of each shipped component is.
+test('noticeText names the source of a component', () => {
+  const out = noticeText([{ name: 'pq', version: '2', license: 'MPL-2.0', source: 'https://crates.io/crates/pq/2', texts: ['MPL text'] }])
+  expect(out).toContain('pq 2 (MPL-2.0)\nSource: https://crates.io/crates/pq/2\nMPL text')
+})
+
+test('tooFewTexts flags a notice where most crates lack a text', () => {
+  expect(tooFewTexts([{ texts: [] }, { texts: [] }, { texts: ['x'] }])).toBe(true)
+  expect(tooFewTexts([{ texts: ['x'] }, { texts: [] }])).toBe(false)
 })

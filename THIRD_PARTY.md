@@ -3,9 +3,13 @@
 The site at https://network.solytics.de bundles or copies the components below. `make web` writes
 the licence notices into `web/third-party-licenses.txt` (served at `/third-party-licenses.txt`):
 all crates compiled into the wasm core (`webcore/licenses.sh`, from `cargo metadata`) and all npm
-packages in the build (`ui/scripts/licenses.mjs`), each with the licence files it ships. Some crates
-ship none; for those the file names authors and licence, and the standard texts appear with other
-components. All are under permissive licences.
+packages in the build (`ui/scripts/licenses.mjs`), each with its source address and the licence and
+copyright files it ships. Some crates ship none; for those the file names authors and licence, and the
+standard texts appear with other components.
+
+All are permissive, except `priority-queue` (MPL-2.0, a file-level copyleft; its source is on
+crates.io, linked in the notice, and we did not change it) and the font licences (OFL-1.1, Ubuntu Font
+Licence) of fonts bundled by a crate.
 
 | Component | Use | Licence |
 |---|---|---|

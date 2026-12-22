@@ -172,9 +172,9 @@ No page loads anything from another host: the reports use MathJax from `/mathjax
 third-party script, stylesheet, font, image or fetch in `web/`. Every page links the operator's
 Impressum and Datenschutz (solytics.de) in its footer.
 Every app page and report footer also links the source code and `/third-party-licenses.txt`, and says the project is independent.
-`make web` writes that file: `webcore/licenses.sh` (in Docker) copies the licence files of every crate in the
+`make web` writes that file: `webcore/licenses.sh` (in Docker) copies the licence and copyright files of every crate in the
 wasm core's `cargo metadata` graph to `ui/licenses/` (git-ignored), then `ui/scripts/licenses.mjs` adds the
-npm packages in the build (production dependencies plus MathJax and Tailwind) and prints each licence text once; it fails if most crates lack a text.
+npm packages in the build (production dependencies plus MathJax and Tailwind) and prints each component with its source address and each licence text once; it fails if most crates lack a text.
 `LICENSE` is copied to `web/LICENSE.txt`; the site check fails if either file is missing.
 
 ## Results
