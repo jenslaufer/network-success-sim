@@ -1,6 +1,6 @@
 // Static HTML per URL: the chapter's real text inside the mount element, read by crawlers and
 // readers without JavaScript; the app mounts over it. Pure; scripts/prerender.mjs writes web/.
-import { LANGS, LEGAL, LINK, M, MODEL_IDS, N, UI, VOICE_LICENCE, escape as e, fill, paragraphs, rich, siteHref, volume2Href } from '../content.js'
+import { LANGS, LEGAL, LINK, SOURCE, M, MODEL_IDS, N, UI, VOICE_LICENCE, escape as e, fill, paragraphs, rich, siteHref, volume2Href } from '../content.js'
 import { lawChapters } from './story.js'
 import { headTags, pageMeta, pages, reportPaths, sitemap } from './site.js'
 import { tableRows } from './structures.js'
@@ -196,7 +196,9 @@ ${filmTranscript(f, ui)}
 export function pageBody(p, { texts, facts, metrics, structures }) {
   const ctx = { ui: UI[p.lang], t: texts[p.lang], facts: facts[p.lang], metrics, structures, total: texts[p.lang].story.length, seen: lawChapters(texts[p.lang].story) }
   const inner = { tour: chapterBody, explore: exploreBody, structures: structureBody, spreading: spreadingBody, film: filmBody }[p.route.mode](p, ctx)
-  const footer = `<footer class="mt-12 text-note text-muted">${a(LEGAL.imprint, e(ctx.ui.imprint))} <span aria-hidden="true">·</span> ${a(LEGAL.privacy, e(ctx.ui.privacy))}</footer>`
+  const dot = ' <span aria-hidden="true">·</span> '
+  const links = [a(LEGAL.imprint, e(ctx.ui.imprint)), a(LEGAL.privacy, e(ctx.ui.privacy)), a(SOURCE.code, e(ctx.ui.sourceCode)), a(SOURCE.licences, e(ctx.ui.thirdParty))]
+  const footer = `<footer class="mt-12 text-note text-muted"><p>${links.join(dot)}</p><p class="mt-2">${e(ctx.ui.independent)}</p></footer>`
   return `<div class="mx-auto box-content max-w-prose px-6 pb-16 lg:px-10">\n${header(p, ctx.ui)}\n<main>\n${inner}\n</main>\n${footer}\n</div>`
 }
 

@@ -12,6 +12,8 @@ export const VOICE_LICENCE = 'https://creativecommons.org/licenses/by/4.0/'
 export const LINK = 'ix underline decoration-hair underline-offset-4 hover:decoration-ink'
 /** The operator's imprint and privacy policy (German law: one click from every page). */
 export const LEGAL = { imprint: 'https://solytics.de/impressum/', privacy: 'https://solytics.de/datenschutz/' }
+/** Open source: the repository (code MIT, content CC BY 4.0) and the licences of what web/ bundles (make web). */
+export const SOURCE = { code: 'https://github.com/jenslaufer/network-success-sim', licences: '/third-party-licenses.txt' }
 
 /** Volume 2 of the series, opened at its tour in the same language. */
 export const volume2Href = (lang) => `https://scaling.solytics.de/${lang}/tour/1/`
@@ -56,6 +58,9 @@ export const UI = {
     otherLang: 'English',
     imprint: 'Impressum',
     privacy: 'Datenschutz',
+    sourceCode: 'Quellcode (MIT), Inhalte CC BY 4.0',
+    thirdParty: 'Lizenzen Dritter',
+    independent: 'Unabhängiges Projekt, nicht mit Albert-László Barabási verbunden oder von ihm geprüft.',
     reports: 'Ganze Reports (100.000 Punkte)',
     reportsHref: '/reports/ba_powerlaw.html',
     skip: 'Zum Text springen',
@@ -162,6 +167,9 @@ export const UI = {
     otherLang: 'Deutsch',
     imprint: 'Imprint',
     privacy: 'Privacy',
+    sourceCode: 'Source code (MIT), content CC BY 4.0',
+    thirdParty: 'Third-party licences',
+    independent: 'Independent project, not affiliated with or reviewed by Albert-László Barabási.',
     reports: 'Full reports (100,000 dots)',
     reportsHref: '/reports/en/ba_powerlaw.html',
     skip: 'Skip to the text',

@@ -1,8 +1,64 @@
 # network-success-sim
 
-Agent-based simulations of Albert-László Barabási's network science and his "laws of success"
-(*The Formula*), built on [krABMaga](https://github.com/krABMaga/krABMaga) (Rust ABM framework),
-watched in a browser app in German and English.
+**Why do a few get almost everything?** This project rebuilds Albert-László Barabási's network science
+and his "laws of success" (*The Formula*) as agent-based simulations, and lets you watch them in the
+browser, in German and English.
+
+**Open it:** https://network.solytics.de · **Film** (about 5 minutes, with voice-over):
+[English](https://network.solytics.de/en/film/) · [Deutsch](https://network.solytics.de/de/film/)
+
+![Tour, chapter 1: a network grows dot by dot; newcomers prefer dots that already have many links, and a few hubs end up with a large share of all links.](docs/screens/tour.png)
+
+## How it works
+
+1. **Simulate.** A network grows one dot at a time. Each newcomer links to a few others, by a rule:
+   *rich get richer* (Barabási–Albert), *pure chance* (Erdős–Rényi), or *quality times popularity*
+   (Bianconi–Barabási fitness). The models are written in Rust on the
+   [krABMaga](https://github.com/krABMaga/krABMaga) framework.
+2. **Measure.** The same models run headless with up to 100,000 dots and several seeds. They write
+   CSV files; R and Quarto fit the distributions and write five reports with figures, sources and
+   the maths.
+3. **Watch.** The Rust code is compiled to WebAssembly and runs in your browser. You see a small
+   network (400 to 625 dots) grow live, with the numbers next to it in everyday words. The browser
+   is for seeing what happens; every number the texts rely on comes from the reports.
+
+## What you can do
+
+- **Tour:** six chapters, from "rich get richer" to Barabási's five laws of success, each with a
+  takeaway for everyday life and its source.
+- **Explore:** pick a rule and a question (who gets the links, how far apart are people, who holds
+  the network together) and watch the answer form.
+- **Structures:** four kinds of network side by side: random, small world, scale-free and
+  hierarchical, with a table of their key numbers.
+
+  ![Structures: the hierarchical network, small tight groups grouped into larger ones around one centre, next to a table comparing all four structures.](docs/screens/structures.png)
+
+- **Spreading:** where should you place an idea so it spreads? Set how convincing it is, how many
+  friends must have it first and how long people talk about it, then tap a dot to start there.
+
+  ![Spreading: started at the biggest hub of a scale-free network (ringed), the idea reached 98 % of the dots.](docs/screens/spreading.png)
+
+- **Reports:** the measurements behind every claim, in German and English.
+
+  ![Report on spreading: share reached against contagion strength for the four structures.](docs/screens/report.png)
+
+- **Film:** the virality story in eight scenes, built from the simulation's own runs.
+
+  ![Film, scene 4: 200 runs with the same settings either die out or reach 50 to 65 %; the average of 35 % hides that.](docs/screens/film.png)
+
+## Licence
+
+- Code: [MIT](LICENSE). Use it for anything; keep the copyright notice.
+- Content (texts, reports, figures, films, screenshots): [CC BY 4.0](LICENSE-CONTENT.md). Share and
+  adapt it, also commercially, with credit: *Jens Laufer, network-success-sim, https://network.solytics.de*.
+- Third-party parts keep their own licences: [THIRD_PARTY.md](THIRD_PARTY.md); the site serves their
+  notices at `/third-party-licenses.txt`.
+
+This is an independent project. It reproduces published findings of Albert-László Barabási and
+others; it is not affiliated with, endorsed or reviewed by them. The tour, structures, spreading
+and film pages and every report cite the studies they draw on.
+
+# For developers
 
 ## Research questions
 
@@ -115,6 +171,11 @@ No page loads anything from another host: the reports use MathJax from `/mathjax
 `ui/node_modules/mathjax` by `make web`), fonts are self-hosted, and the site check fails on any
 third-party script, stylesheet, font, image or fetch in `web/`. Every page links the operator's
 Impressum and Datenschutz (solytics.de) in its footer.
+Every app page and report footer also links the source code and `/third-party-licenses.txt`, and says the project is independent.
+`make web` writes that file: `webcore/licenses.sh` (in Docker) copies the licence and copyright files of every crate in the
+wasm core's `cargo metadata` graph to `ui/licenses/` (git-ignored), then `ui/scripts/licenses.mjs` adds the
+npm packages in the build (production dependencies plus MathJax and Tailwind) and prints each component with its source address and each licence text once; it fails if most crates lack a text.
+`LICENSE` is copied to `web/LICENSE.txt`; the site check fails if either file is missing.
 
 ## Results
 
